@@ -126,7 +126,14 @@ fn put_service(map: &mut ConfigMap, section: &ServiceSection) {
     put_str(map, "PIDFile", &section.pid_file);
     put_str(map, "Restart", section.restart.as_str());
     put_u32(map, "RestartSec", section.restart_sec);
-    put_u32(map, "TimeoutStartSec", section.timeout_start_sec);
+    // `None` (no start timeout) travels as `0`, systemd's spelling of an
+    // infinite timeout, so an explicit "disable" survives the round trip
+    // instead of looking like a directive that was never carried.
+    put_u32(
+        map,
+        "TimeoutStartSec",
+        section.timeout_start_sec.unwrap_or(0),
+    );
     put_u32(map, "TimeoutStopSec", section.timeout_stop_sec);
     put_bool(map, "RemainAfterExit", section.remain_after_exit);
     put_strings(map, "Sockets", &section.sockets);
@@ -411,7 +418,10 @@ fn apply_service(section: &mut ServiceSection, map: &ConfigMap) {
         section.restart = RestartPolicy::from(value.as_str());
     }
     apply_u32(map, "RestartSec", &mut section.restart_sec);
-    apply_u32(map, "TimeoutStartSec", &mut section.timeout_start_sec);
+    if let Some(value) = config::get_u32(map, "TimeoutStartSec") {
+        // `0` is systemd's spelling of an infinite timeout.
+        section.timeout_start_sec = (value != 0).then_some(value);
+    }
     apply_u32(map, "TimeoutStopSec", &mut section.timeout_stop_sec);
     apply_bool(map, "RemainAfterExit", &mut section.remain_after_exit);
     apply_strings(map, "Sockets", &mut section.sockets);

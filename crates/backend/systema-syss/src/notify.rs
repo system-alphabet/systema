@@ -290,15 +290,26 @@ impl NotifyManager {
     }
 
     /// Wait until the service reports `READY=1` (startup), its main PID
-    /// exits, or `timeout_secs` elapses.
-    pub async fn wait_ready(&self, unit_name: &str, pid: u32, timeout_secs: u64) -> Result<()> {
+    /// exits, or `timeout_secs` elapses.  `None` waits without a deadline.
+    pub async fn wait_ready(
+        &self,
+        unit_name: &str,
+        pid: u32,
+        timeout_secs: Option<u64>,
+    ) -> Result<()> {
         self.wait_until(unit_name, pid, timeout_secs, |e| e.start_ready, "READY=1")
             .await
     }
 
     /// Wait for a reload cycle to complete: `RELOADING=1` (validated against
-    /// `MONOTONIC_USEC`) followed by `READY=1`.
-    pub async fn wait_reload(&self, unit_name: &str, pid: u32, timeout_secs: u64) -> Result<()> {
+    /// `MONOTONIC_USEC`) followed by `READY=1`.  `None` waits without a
+    /// deadline.
+    pub async fn wait_reload(
+        &self,
+        unit_name: &str,
+        pid: u32,
+        timeout_secs: Option<u64>,
+    ) -> Result<()> {
         self.wait_until(
             unit_name,
             pid,
@@ -315,11 +326,11 @@ impl NotifyManager {
         &self,
         unit_name: &str,
         pid: u32,
-        timeout_secs: u64,
+        timeout_secs: Option<u64>,
         done: impl Fn(&Entry) -> bool,
         what: &str,
     ) -> Result<()> {
-        let deadline = Instant::now() + Duration::from_secs(timeout_secs.max(1));
+        let deadline = timeout_secs.map(|secs| Instant::now() + Duration::from_secs(secs.max(1)));
         loop {
             let finished = {
                 let map = self.tracker.lock().unwrap();
@@ -350,7 +361,7 @@ impl NotifyManager {
                     ]
                 )));
             }
-            if Instant::now() >= deadline {
+            if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
                 let mut map = self.tracker.lock().unwrap();
                 map.by_pid.remove(&pid);
                 return Err(anyhow!(sysa::l10n::fmt(
@@ -358,7 +369,10 @@ impl NotifyManager {
                     &[
                         ("unit_name", &unit_name.to_string()),
                         ("what", &what.to_string()),
-                        ("timeout_secs", &timeout_secs.to_string())
+                        (
+                            "timeout_secs",
+                            &timeout_secs.unwrap_or_default().to_string()
+                        )
                     ]
                 )));
             }
@@ -629,7 +643,9 @@ mod tests {
     async fn wait_ready_fails_when_process_is_gone() {
         let manager = NotifyManager::default();
         manager.register_start("svc.service", 999_999_999);
-        let err = manager.wait_ready("svc.service", 999_999_999, 10).await;
+        let err = manager
+            .wait_ready("svc.service", 999_999_999, Some(10))
+            .await;
         assert!(err.is_err());
         let err = err.unwrap_err().to_string();
         assert!(err.contains("exited before READY=1"), "{err}");
@@ -654,7 +670,10 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(100)).await;
             apply_message(&tracker, pid, b"READY=1\nSTATUS=Reached basic.target.").unwrap();
         });
-        manager.wait_ready("svc.service", pid, 10).await.unwrap();
+        manager
+            .wait_ready("svc.service", pid, Some(10))
+            .await
+            .unwrap();
         // The entry is cleaned up on success.
         assert!(!manager.tracker.lock().unwrap().by_pid.contains_key(&pid));
     }
@@ -686,7 +705,10 @@ mod tests {
             .send(b"READY=1\nSTATUS=Reached basic.target.")
             .unwrap();
 
-        manager.wait_ready("svc.service", pid, 10).await.unwrap();
+        manager
+            .wait_ready("svc.service", pid, Some(10))
+            .await
+            .unwrap();
         let _ = std::fs::remove_file(&sock_path);
     }
 }

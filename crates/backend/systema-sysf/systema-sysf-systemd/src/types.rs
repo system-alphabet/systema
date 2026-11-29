@@ -617,7 +617,12 @@ pub struct ServiceSection {
     pub pid_file: String,
     pub restart: RestartPolicy,
     pub restart_sec: u32,
-    pub timeout_start_sec: u32,
+    /// Effective `TimeoutStartSec=` in seconds; `None` means no start timeout
+    /// (systemd's `USEC_INFINITY`).  This is already resolved for the service
+    /// type: `Type=oneshot` without the directive and an explicit `0` or
+    /// `infinity` all arrive here as `None`, while every other service type
+    /// without the directive carries the 90 s manager default.
+    pub timeout_start_sec: Option<u32>,
     pub timeout_stop_sec: u32,
     pub remain_after_exit: bool,
     pub bus_name: String,
@@ -659,6 +664,17 @@ impl ServiceType {
             ServiceType::Notify => "notify",
             ServiceType::NotifyReload => "notify-reload",
             ServiceType::Idle => "idle",
+        }
+    }
+
+    /// The effective start timeout when `TimeoutStartSec=` is absent.
+    ///
+    /// systemd disables the start timeout for `Type=oneshot` by default and
+    /// otherwise falls back to `DefaultTimeoutStartSec=` (90 s).
+    pub fn default_start_timeout_secs(&self) -> Option<u32> {
+        match self {
+            ServiceType::Oneshot => None,
+            _ => Some(90),
         }
     }
 }

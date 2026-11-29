@@ -2902,10 +2902,7 @@ fn build_unit_config(
     };
 
     let (socket_units, socket_fd_names) = match accept_socket {
-        Some(_) => (
-            vec![uf.name.clone()],
-            vec!["connection".to_string()],
-        ),
+        Some(_) => (vec![uf.name.clone()], vec!["connection".to_string()]),
         None => {
             let mut socket_units: Vec<String> = uf
                 .unit
@@ -2997,16 +2994,13 @@ fn spawn_job_timeout(
 
     match kind {
         JobKind::Start | JobKind::Restart => {
-            let start_timeout = svc.and_then(|s| {
-                let t = s.timeout_start_sec;
-                if t > 0 {
-                    Some(t as u64)
-                } else {
-                    None
-                }
-            });
-            start_timeout?;
-            let start_secs = start_timeout.unwrap();
+            // `None` (no start timeout) means the job must not be reaped by a
+            // watchdog; the Finder has already resolved the type-dependent
+            // systemd default into the option.
+            let start_secs = svc
+                .and_then(|s| s.timeout_start_sec)
+                .filter(|secs| *secs > 0)
+                .map(u64::from)?;
             let alloc = allocator.clone();
             let name_clone = name.to_string();
             let handle = tokio::spawn(async move {

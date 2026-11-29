@@ -2,8 +2,7 @@ use crate::config::ServiceConfig;
 use crate::dbus::DbusWaiter;
 use crate::notify::NotifyManager;
 use crate::process::{
-    run_exec_reload, start_service, start_timeout_secs, start_timeout_secs_or_infinite,
-    stop_service, ManagerScope,
+    run_exec_reload, start_service, start_timeout_secs_or_infinite, stop_service, ManagerScope,
 };
 use crate::state::{ServiceRegistry, ServiceState};
 use anyhow::{anyhow, Context, Result};
@@ -80,7 +79,7 @@ impl ServiceController {
             self.mark_ready(unit_name);
             return Ok(());
         };
-        let timeout = start_timeout_secs(cfg);
+        let timeout = start_timeout_secs_or_infinite(cfg);
         notify.register_start(unit_name, pid);
         match notify.wait_ready(unit_name, pid, timeout).await {
             Ok(()) => {
@@ -344,9 +343,15 @@ impl ServiceController {
         cfg: &UnitConfig,
         svc: &ServiceConfig,
     ) -> Result<Option<u32>> {
-        let timeout = start_timeout_secs(cfg);
+        let timeout = start_timeout_secs_or_infinite(cfg);
         let started = std::time::Instant::now();
-        match tokio::time::timeout(std::time::Duration::from_secs(timeout), child.wait()).await {
+        let waited = match timeout {
+            Some(secs) => {
+                tokio::time::timeout(std::time::Duration::from_secs(secs), child.wait()).await
+            }
+            None => Ok(child.wait().await),
+        };
+        match waited {
             Ok(Ok(status)) => {
                 info!(
                     "Forking service {} (PID {}) parent exited: code={:?}, success={}",
@@ -386,9 +391,10 @@ impl ServiceController {
 
                 // The daemon writes its PID file around the fork; give it the
                 // rest of the start budget instead of failing on the first
-                // miss.
-                let remaining =
-                    std::time::Duration::from_secs(timeout).saturating_sub(started.elapsed());
+                // miss.  No budget means no deadline.
+                let remaining = timeout.map(|secs| {
+                    std::time::Duration::from_secs(secs).saturating_sub(started.elapsed())
+                });
                 let main_pid = if svc.pid_file.is_empty() {
                     Self::guess_main_pid(unit_name, cfg, pid)
                 } else {
@@ -419,6 +425,7 @@ impl ServiceController {
                 )))
             }
             Err(_) => {
+                let timeout = timeout.unwrap_or_default();
                 warn!(
                     "Timeout waiting for the parent of forking service {} ({}s), stopping",
                     unit_name, timeout
@@ -438,9 +445,10 @@ impl ServiceController {
     }
 
     /// `service_load_pid_file()`: read the daemon PID from `PIDFile=`,
-    /// polling until the daemon has written it (bounded by the start budget).
-    async fn wait_for_pid_file(path: &str, budget: std::time::Duration) -> Result<u32> {
-        let deadline = std::time::Instant::now() + budget;
+    /// polling until the daemon has written it (bounded by the start budget;
+    /// `None` means no deadline).
+    async fn wait_for_pid_file(path: &str, budget: Option<std::time::Duration>) -> Result<u32> {
+        let deadline = budget.map(|budget| std::time::Instant::now() + budget);
         loop {
             match std::fs::read_to_string(path) {
                 Ok(contents) => {
@@ -461,7 +469,9 @@ impl ServiceController {
                     }
                     return Ok(pid);
                 }
-                Err(_) if std::time::Instant::now() < deadline => {
+                Err(_)
+                    if deadline.map_or(true, |deadline| std::time::Instant::now() < deadline) =>
+                {
                     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
                 }
                 Err(e) => {
@@ -544,7 +554,7 @@ impl ServiceController {
         Self::validate_dbus_config(cfg)?;
         let svc = ServiceConfig::from_unit_config(cfg).expect("dbus type implies service");
         let bus_name = svc.bus_name.as_str();
-        let timeout = start_timeout_secs(cfg);
+        let timeout = start_timeout_secs_or_infinite(cfg);
         match self.dbus.wait_name_owned(bus_name, pid, timeout).await {
             Ok(()) => {
                 info!(
@@ -1003,7 +1013,7 @@ impl UnitController for ServiceController {
             }
         }
         if wait_reload {
-            let timeout = start_timeout_secs(&cfg);
+            let timeout = start_timeout_secs_or_infinite(&cfg);
             let notify = self.notify.as_ref().unwrap();
             notify
                 .wait_reload(unit_name, pid, timeout)

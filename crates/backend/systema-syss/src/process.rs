@@ -146,43 +146,16 @@ fn open_service_log(name: &str) -> Option<std::fs::File> {
     Some(file)
 }
 
-/// systemd's `DefaultTimeoutStartSec=`: the start budget for a unit that does
-/// not set `TimeoutStartSec=` itself.
-pub(crate) const DEFAULT_TIMEOUT_START_SECS: u64 = 90;
-
-/// `TimeoutStartSec=` in seconds, falling back to
-/// [`DEFAULT_TIMEOUT_START_SECS`] when the unit leaves it unset.
+/// The effective start budget in seconds, where `None` means "unbounded".
 ///
-/// An unset directive reaches us as `0`; reading that as "one second" killed
-/// every unit that did not spell out its timeout the moment it started.  A
-/// transient `dde-system-power-control.service` issued during a poweroff was
-/// stopped that way, which aborted the shutdown and left the
-/// `plymouthd --mode=shutdown` it had started running for the rest of the
-/// session.
-pub(crate) fn start_timeout_secs(config: &UnitConfig) -> u64 {
-    ServiceConfig::from_unit_config(config)
-        .map(|svc| {
-            if svc.timeout_start_secs > 0 {
-                svc.timeout_start_secs as u64
-            } else {
-                DEFAULT_TIMEOUT_START_SECS
-            }
-        })
-        .unwrap_or(DEFAULT_TIMEOUT_START_SECS)
-}
-
-/// The start budget for waiters in the start phase, where `None` means
-/// "unbounded".
-///
-/// systemd disables the implicit start timeout for `Type=oneshot`
-/// (`service_verify()`: "Oneshot services have disabled start timeout by
-/// default"), so a oneshot that leaves `TimeoutStartSec=` unset must run to
-/// completion instead of being killed after the 90 s manager default.
+/// The Finder already resolved systemd's type-dependent default into
+/// `TimeoutStartSec=`: a `Type=oneshot` without the directive and an explicit
+/// `0`/`infinity` arrive as `0` (unbounded), while every other service type
+/// without the directive carries the 90 s manager default.  A non-zero value
+/// is therefore used verbatim and `0` disables the timeout.
 pub(crate) fn start_timeout_secs_or_infinite(config: &UnitConfig) -> Option<u64> {
-    match ServiceConfig::from_unit_config(config) {
-        Some(svc) if svc.timeout_start_secs == 0 && svc.service_type == "oneshot" => None,
-        _ => Some(start_timeout_secs(config)),
-    }
+    ServiceConfig::from_unit_config(config)
+        .and_then(|svc| (svc.timeout_start_secs > 0).then_some(u64::from(svc.timeout_start_secs)))
 }
 
 /// Launch the service described by `config`.
@@ -3182,7 +3155,7 @@ mod tests {
     }
 
     #[test]
-    fn unset_start_timeout_falls_back_to_systemd_default() {
+    fn unset_start_timeout_is_unbounded() {
         let cfg = UnitConfig {
             config_json: ServiceConfig {
                 timeout_start_secs: 0,
@@ -3191,7 +3164,7 @@ mod tests {
             .to_config_json(),
             ..Default::default()
         };
-        assert_eq!(start_timeout_secs(&cfg), DEFAULT_TIMEOUT_START_SECS);
+        assert_eq!(start_timeout_secs_or_infinite(&cfg), None);
 
         let cfg = UnitConfig {
             config_json: ServiceConfig {
@@ -3201,7 +3174,7 @@ mod tests {
             .to_config_json(),
             ..Default::default()
         };
-        assert_eq!(start_timeout_secs(&cfg), 5);
+        assert_eq!(start_timeout_secs_or_infinite(&cfg), Some(5));
     }
 
     #[test]

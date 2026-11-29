@@ -1764,8 +1764,19 @@ fn transient_service_from_props(props: &[TransientProperty]) -> ServiceSection {
         "exec" => ServiceType::Simple,
         other => ServiceType::from(other),
     };
+    // The bus carries the timeout in microseconds; `0` (and the u32 ceiling)
+    // is systemd's spelling of an infinite timeout.  Without the property the
+    // type-dependent manager default applies, as in the Finder.
+    let timeout_start_sec = match prop_u64(props, "TimeoutStartUSec") {
+        Some(usecs) => {
+            let secs = secs_from_usecs_value(usecs);
+            (secs != 0 && secs != u32::MAX).then_some(secs)
+        }
+        None => service_type.default_start_timeout_secs(),
+    };
     ServiceSection {
         service_type,
+        timeout_start_sec,
         exec_start: commands,
         exec_stop: Vec::new(),
         exec_reload: Vec::new(),

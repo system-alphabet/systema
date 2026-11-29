@@ -52,9 +52,14 @@ impl DbusWaiter {
     /// `NameHasOwner` every 100 ms.
     ///
     /// Fails with an error when the process exits or the `timeout_secs`
-    /// deadline elapses first.
-    pub async fn wait_name_owned(&self, bus_name: &str, pid: u32, timeout_secs: u64) -> Result<()> {
-        let deadline = Instant::now() + Duration::from_secs(timeout_secs);
+    /// deadline elapses first.  `None` waits without a deadline.
+    pub async fn wait_name_owned(
+        &self,
+        bus_name: &str,
+        pid: u32,
+        timeout_secs: Option<u64>,
+    ) -> Result<()> {
+        let deadline = timeout_secs.map(|secs| Instant::now() + Duration::from_secs(secs));
         loop {
             // The service died without acquiring its name: the monitor
             // reaps it, so fail the start immediately (systemd fails the
@@ -66,7 +71,7 @@ impl DbusWaiter {
             let conn = match self.connection().await {
                 Some(conn) => conn,
                 None => {
-                    if Instant::now() >= deadline {
+                    if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
                         break;
                     }
                     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -89,7 +94,7 @@ impl DbusWaiter {
             if owned {
                 return Ok(());
             }
-            if Instant::now() >= deadline {
+            if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
                 break;
             }
             tokio::time::sleep(Duration::from_millis(100)).await;
@@ -146,7 +151,7 @@ mod tests {
             .spawn()
             .expect("spawn helper process");
         let err = DbusWaiter::default()
-            .wait_name_owned("org.example.NeverOwned", child.id(), 30)
+            .wait_name_owned("org.example.NeverOwned", child.id(), Some(30))
             .await
             .expect_err("process death must abort the wait");
         assert!(
@@ -161,7 +166,7 @@ mod tests {
         // The test process itself stays alive; a name nobody owns can never
         // appear, so the wait must end at the TimeoutStartSec deadline.
         let err = DbusWaiter::default()
-            .wait_name_owned("org.example.NeverOwned", std::process::id(), 1)
+            .wait_name_owned("org.example.NeverOwned", std::process::id(), Some(1))
             .await
             .expect_err("unowned name must time out");
         assert!(

@@ -1203,6 +1203,20 @@ fn get_i32(config: &Ini, section: &str, key: &str, default: i32) -> i32 {
         .unwrap_or(default)
 }
 
+/// Resolve the effective `TimeoutStartSec=`, mirroring systemd.
+///
+/// An explicit `0` or `infinity` disables the start timeout for every service
+/// type; any other explicit value is used as-is.  When the directive is absent
+/// (or unparseable) the service type decides: `Type=oneshot` has no start
+/// timeout, everything else falls back to the 90 s manager default.
+fn resolve_start_timeout(service_type: &ServiceType, raw: &str) -> Option<u32> {
+    match parse_time_secs(raw) {
+        Some(0) | Some(u32::MAX) => None,
+        Some(secs) => Some(secs),
+        None => service_type.default_start_timeout_secs(),
+    }
+}
+
 /// Parse a systemd time span into whole seconds.
 ///
 /// `systemd.time(7)` accepts far more than `Xs`/`Xmin`/`Xh`: `m` is a synonym
@@ -1597,14 +1611,10 @@ fn parse_service_section(config: &Ini, svc: &mut ServiceSection, name: &str) -> 
         }
     };
 
-    svc.timeout_start_sec = {
-        let raw = get_str(config, "service", "timeoutstartsec");
-        if raw.is_empty() {
-            90
-        } else {
-            parse_time_secs(&raw).unwrap_or(90)
-        }
-    };
+    svc.timeout_start_sec = resolve_start_timeout(
+        &svc.service_type,
+        &get_str(config, "service", "timeoutstartsec"),
+    );
 
     svc.timeout_stop_sec = {
         let raw = get_str(config, "service", "timeoutstopsec");
@@ -2013,8 +2023,24 @@ WantedBy=multi-user.target
         assert_eq!(svc.exec_start[0].raw, "/usr/sbin/sshd -D");
         assert!(matches!(svc.restart, RestartPolicy::OnFailure));
         assert_eq!(svc.restart_sec, 5);
-        assert_eq!(svc.timeout_start_sec, 30);
+        assert_eq!(svc.timeout_start_sec, Some(30));
         assert_eq!(svc.user, "root");
+    }
+
+    #[test]
+    fn start_timeout_resolution_matches_systemd() {
+        // Oneshot without the directive has no start timeout.
+        assert_eq!(resolve_start_timeout(&ServiceType::Oneshot, ""), None);
+        // Other types fall back to the 90 s manager default.
+        assert_eq!(resolve_start_timeout(&ServiceType::Simple, ""), Some(90));
+        // An explicit 0 or infinity disables the timeout for every type.
+        assert_eq!(resolve_start_timeout(&ServiceType::Oneshot, "0"), None);
+        assert_eq!(
+            resolve_start_timeout(&ServiceType::Simple, "infinity"),
+            None
+        );
+        // An explicit value wins for every type.
+        assert_eq!(resolve_start_timeout(&ServiceType::Oneshot, "30"), Some(30));
     }
 
     #[test]
