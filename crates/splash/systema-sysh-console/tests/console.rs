@@ -71,8 +71,8 @@ fn plain(text: &str) -> String {
     out
 }
 
-/// Assert one `[<start>] <unit> <status> [<end>]` line and return its two
-/// timestamps.
+/// Assert one `[<start>] <unit> <status> [<elapsed>ms]` line and return its
+/// start timestamp and elapsed milliseconds.
 fn parse_line(line: &str, unit: &str, status: &str) -> (u64, u64) {
     assert!(
         line.starts_with('['),
@@ -83,12 +83,12 @@ fn parse_line(line: &str, unit: &str, status: &str) -> (u64, u64) {
     let start: u64 = start.trim().parse().expect("start timestamp");
 
     let rest = rest.strip_prefix(' ').expect("space after start bracket");
-    let (head, end) = rest.rsplit_once(" [").expect("completion bracket");
+    let (head, tail) = rest.rsplit_once(" [").expect("elapsed bracket");
     assert_eq!(head, format!("{unit} {status}"));
-    let end = end.strip_suffix(']').expect("closing bracket");
-    assert_eq!(end.len(), 10, "timestamp field is not 10 wide: {line:?}");
-    let end: u64 = end.trim().parse().expect("end timestamp");
-    (start, end)
+    let tail = tail.strip_suffix("ms]").expect("ms suffix");
+    assert_eq!(tail.len(), 10, "elapsed field is not 10 wide: {line:?}");
+    let elapsed: u64 = tail.trim().parse().expect("elapsed");
+    (start, elapsed)
 }
 
 #[test]
@@ -131,10 +131,15 @@ fn joins_the_event_stream_and_reports_completed_starts() {
     let lines: Vec<&str> = rendered.lines().filter(|l| !l.is_empty()).collect();
     assert_eq!(lines.len(), 2, "unexpected output: {rendered:?}");
 
-    let (start, end) = parse_line(lines[0], "slow.service", "OK");
-    assert!(start <= end, "start {start} after completion {end}");
-    let (late_start, late_end) = parse_line(lines[1], "late.service", "FAIL");
-    assert_eq!(late_start, late_end);
+    let (start, elapsed) = parse_line(lines[0], "slow.service", "OK");
+    assert!(start > 0);
+    assert!(
+        elapsed >= 25,
+        "elapsed {elapsed} ms does not cover the 30 ms delay"
+    );
+    let (late_start, late_elapsed) = parse_line(lines[1], "late.service", "FAIL");
+    assert!(late_start > 0);
+    assert_eq!(late_elapsed, 0, "an unannounced start reports 0 ms");
 
     // stdout is a pipe here, so this also proves the escapes are forced.
     assert!(stdout.contains("\x1b[90m["), "no gray bracket: {stdout:?}");

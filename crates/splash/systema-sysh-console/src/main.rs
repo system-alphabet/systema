@@ -4,8 +4,8 @@
 //! success or failure:
 //!
 //! ```text
-//! [      4821] sshd.service OK [      4903]
-//! [      5102] NetworkManager.service FAIL [      6118]
+//! [      4821] sshd.service OK [        82ms]
+//! [      5102] NetworkManager.service FAIL [      1016ms]
 //! ```
 //!
 //! # Joining the notify channel
@@ -21,17 +21,20 @@
 //!
 //! # Output contract
 //!
-//! * timestamps are milliseconds on the monotonic clock (time since boot,
+//! * the start time is milliseconds on the monotonic clock (time since boot,
 //!   suspend excluded), right-aligned in a ten-column field;
-//! * `OK` is green, `FAIL` is red, the unit name is white and the two
-//!   bracketed timestamps are gray;
+//! * the duration is the elapsed milliseconds since the start was announced
+//!   (completion minus starting), right-aligned in the same ten-column field
+//!   before the `ms` suffix;
+//! * `OK` is green, `FAIL` is red, the unit name is white and both bracketed
+//!   fields are gray;
 //! * ANSI sequences are emitted unconditionally — stdout is never probed
 //!   for a tty, so redirecting to a file or a pipe keeps the escapes.
 //!
 //! A completion whose announcement was never seen (the console joined
 //! mid-job, or the datagram was dropped) is still printed, with its
-//! completion time standing in for the start, so every completed start
-//! appears exactly once.
+//! completion time standing in for the start and a 0 ms duration, so every
+//! completed start appears exactly once.
 
 use std::collections::HashMap;
 use std::io::{self, Write};
@@ -195,13 +198,13 @@ fn monotonic_ms() -> u64 {
 struct Line {
     unit: String,
     start: u64,
-    end: u64,
+    elapsed: u64,
     ok: bool,
 }
 
 impl Line {
-    /// `[<start>] <unit> <OK|FAIL> [<end>]`, with the color contract of the
-    /// module documentation.  Padding is computed on the digits, so the
+    /// `[<start>] <unit> <OK|FAIL> [<elapsed>ms]`, with the color contract of
+    /// the module documentation.  Padding is computed on the digits, so the
     /// escape sequences never disturb the ten-column alignment.
     fn render(&self) -> String {
         let status = if self.ok {
@@ -210,10 +213,10 @@ impl Line {
             format!("{RED}FAIL{RESET}")
         };
         format!(
-            "{GRAY}[{:>WIDTH$}]{RESET} {WHITE}{}{RESET} {status} {GRAY}[{:>WIDTH$}]{RESET}",
+            "{GRAY}[{:>WIDTH$}]{RESET} {WHITE}{}{RESET} {status} {GRAY}[{:>WIDTH$}ms]{RESET}",
             self.start,
             self.unit,
-            self.end,
+            self.elapsed,
             WIDTH = TIME_WIDTH,
         )
     }
@@ -270,7 +273,7 @@ impl Console {
         Some(Line {
             unit: unit.to_string(),
             start,
-            end: now,
+            elapsed: now.saturating_sub(start),
             ok: result == Some("success"),
         })
     }
@@ -309,7 +312,7 @@ mod tests {
             .expect("completion prints a line");
         assert_eq!(
             plain(&line.render()),
-            "[      1234] sshd.service OK [      1300]"
+            "[      1234] sshd.service OK [        66ms]"
         );
     }
 
@@ -323,7 +326,7 @@ mod tests {
         assert!(!line.ok);
         assert_eq!(
             plain(&line.render()),
-            "[        10] broken.service FAIL [        20]"
+            "[        10] broken.service FAIL [        10ms]"
         );
     }
 
@@ -334,7 +337,7 @@ mod tests {
             .on_datagram("UNIT_STARTED=late.service\nRESULT=success\n", 4_821)
             .unwrap();
         assert_eq!(line.start, 4_821);
-        assert_eq!(line.end, 4_821);
+        assert_eq!(line.elapsed, 0);
     }
 
     #[test]
@@ -366,22 +369,22 @@ mod tests {
     }
 
     #[test]
-    fn timestamps_are_right_aligned_in_ten_columns() {
+    fn times_are_right_aligned_in_ten_columns() {
         let line = Line {
             unit: "a.service".to_string(),
             start: 7,
-            end: 1_234_567_890,
+            elapsed: 1_234_567_890,
             ok: true,
         };
         assert_eq!(
             plain(&line.render()),
-            "[         7] a.service OK [1234567890]"
+            "[         7] a.service OK [1234567890ms]"
         );
         // Ten-digit values are not truncated: the field simply grows.
         let wide = Line {
             unit: "b.service".to_string(),
             start: 12_345_678_901,
-            end: 12_345_678_902,
+            elapsed: 12_345_678_902,
             ok: true,
         };
         assert!(plain(&wide.render()).starts_with("[12345678901] b.service OK ["));
@@ -392,7 +395,7 @@ mod tests {
         let line = Line {
             unit: "a.service".to_string(),
             start: 1,
-            end: 2,
+            elapsed: 2,
             ok: true,
         };
         let rendered = line.render();
@@ -403,7 +406,7 @@ mod tests {
         let failed = Line {
             unit: "a.service".to_string(),
             start: 1,
-            end: 2,
+            elapsed: 2,
             ok: false,
         };
         assert!(failed.render().contains("\x1b[91mFAIL\x1b[0m"));
