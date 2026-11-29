@@ -1162,7 +1162,7 @@ pub struct SliceSection {
 /// Scopes are cgroup-based units that wrap externally created processes
 /// (not spawned by systemd). They are used for resource management of
 /// processes started by other means.
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ScopeSection {
     /// Processes to include in the scope (`PIDs=`).
     pub pids: Vec<String>,
@@ -1178,6 +1178,23 @@ pub struct ScopeSection {
     pub send_sighup: bool,
     /// Resource-control directives (same directives as `[Slice]`).
     pub rc: ResourceControl,
+}
+
+impl Default for ScopeSection {
+    fn default() -> Self {
+        Self {
+            pids: Vec::new(),
+            // When a scope does not set `TimeoutStopSec=`, systemd applies
+            // `DefaultTimeoutStopSec=` (90 s) — the same fallback the unit-file
+            // parser uses for an absent `[Scope] TimeoutStopSec=`.
+            timeout_stop_sec: 90,
+            runtime_max_sec: 0,
+            kill_mode: String::new(),
+            kill_signal: String::new(),
+            send_sighup: false,
+            rc: ResourceControl::default(),
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

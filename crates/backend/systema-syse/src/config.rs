@@ -31,7 +31,9 @@ impl ScopeConfig {
                 .iter()
                 .filter_map(|pid| pid.trim().parse().ok())
                 .collect(),
-            timeout_stop_secs: get_u32_or(map, "TimeoutStopSec", 0),
+            // An absent `TimeoutStopSec=` means systemd's
+            // `DefaultTimeoutStopSec=` (90 s), never an instant SIGKILL.
+            timeout_stop_secs: get_u32_or(map, "TimeoutStopSec", 90),
             runtime_max_secs: get_u32_or(map, "RuntimeMaxSec", 0),
             kill_signal: get_string(map, "KillSignal").unwrap_or_default(),
             send_sighup: get_bool(map, "SendSIGHUP"),

@@ -1659,6 +1659,12 @@ fn transient_unit_from_properties(
     // of 0) denote the *sender* of the call.
     if uf.kind == UnitKind::Scope {
         let mut scope = ScopeSection::default();
+        // A transient scope can override the default with the D-Bus property
+        // (`systemd-run --property=TimeoutStopUSec=…`); like every other
+        // `*USec` setting it arrives in microseconds.
+        if let Some(usecs) = prop_u64(props, "TimeoutStopUSec") {
+            scope.timeout_stop_sec = secs_from_usecs_value(usecs);
+        }
         if let Some(pids) = scope_pids(props) {
             if pids.is_empty() {
                 if let Some(pid) = sender_pid {
