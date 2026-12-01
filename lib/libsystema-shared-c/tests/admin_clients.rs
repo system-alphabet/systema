@@ -23,9 +23,8 @@ use systema_shared_c::finder::{
 };
 use systema_shared_c::staging_admin::{
     sysa_staging_admin_commit, sysa_staging_admin_free, sysa_staging_admin_list,
-    sysa_staging_admin_new, sysa_staging_admin_query, sysa_staging_admin_query_all,
-    sysa_staging_admin_query_by_name, sysa_staging_admin_query_by_uid, sysa_staging_list_free,
-    sysa_staging_list_len, sysa_staging_list_name, sysa_staging_list_uid, SysaStagingAdmin,
+    sysa_staging_admin_new, sysa_staging_admin_query_all, sysa_staging_admin_query_by_name,
+    sysa_staging_list_free, sysa_staging_list_len, sysa_staging_list_name, SysaStagingAdmin,
     SysaStagingList,
 };
 use systema_shared_c::status::SysaStatus;
@@ -215,7 +214,6 @@ async fn reply_staging(framed: &mut EnvelopeFramed, request_id: u64, op: &str, e
         message: op.to_string(),
         entries: if entries {
             vec![StagingAreaEntry {
-                uid: 1000,
                 name: "area".to_string(),
                 unit_count: 1,
                 units_json: b"{}".to_vec(),
@@ -233,7 +231,7 @@ async fn reply_staging(framed: &mut EnvelopeFramed, request_id: u64, op: &str, e
 }
 
 async fn serve_staging(listener: tokio::net::UnixListener) {
-    let expected = ["list", "by_uid", "by_name", "by_id", "all", "commit"];
+    let expected = ["list", "by_name", "all", "commit"];
     for op in expected {
         let (stream, _) = listener.accept().await.unwrap();
         let mut framed = frame_stream(stream);
@@ -242,12 +240,7 @@ async fn serve_staging(listener: tokio::net::UnixListener) {
         let request = AdminStagingOp::decode(env.payload.as_slice()).unwrap();
         assert_eq!(request.op, op);
         match op {
-            "by_uid" => assert_eq!(request.uid, 1000),
-            "by_name" => assert_eq!(request.name, "area"),
-            "by_id" | "commit" => {
-                assert_eq!(request.uid, 1000);
-                assert_eq!(request.name, "area");
-            }
+            "by_name" | "commit" => assert_eq!(request.name, "area"),
             _ => {}
         }
         reply_staging(&mut framed, env.request_id, op, true).await;
@@ -267,7 +260,6 @@ fn staging_admin_operations_round_trip() {
     let mut list: *mut SysaStagingList = ptr::null_mut();
     assert_eq!(sysa_staging_admin_list(admin, &mut list), SysaStatus::Ok);
     assert_eq!(sysa_staging_list_len(list), 1);
-    assert_eq!(sysa_staging_list_uid(list, 0), 1000);
     let name = sysa_staging_list_name(list, 0);
     assert_eq!(unsafe { CStr::from_ptr(name) }.to_str().unwrap(), "area");
     sysa_staging_list_free(list);
@@ -276,23 +268,7 @@ fn staging_admin_operations_round_trip() {
     let mut out = ptr::null_mut();
     let mut len = 0usize;
     assert_eq!(
-        sysa_staging_admin_query_by_uid(admin, 1000, &mut out, &mut len),
-        SysaStatus::Ok
-    );
-    let _ = AdminStagingResult::decode(take_bytes(out, len).as_slice()).unwrap();
-
-    let mut out = ptr::null_mut();
-    let mut len = 0usize;
-    assert_eq!(
         sysa_staging_admin_query_by_name(admin, name.as_ptr(), &mut out, &mut len),
-        SysaStatus::Ok
-    );
-    let _ = AdminStagingResult::decode(take_bytes(out, len).as_slice()).unwrap();
-
-    let mut out = ptr::null_mut();
-    let mut len = 0usize;
-    assert_eq!(
-        sysa_staging_admin_query(admin, 1000, name.as_ptr(), &mut out, &mut len),
         SysaStatus::Ok
     );
     let _ = AdminStagingResult::decode(take_bytes(out, len).as_slice()).unwrap();
@@ -308,7 +284,7 @@ fn staging_admin_operations_round_trip() {
     let mut out = ptr::null_mut();
     let mut len = 0usize;
     assert_eq!(
-        sysa_staging_admin_commit(admin, 1000, name.as_ptr(), &mut out, &mut len),
+        sysa_staging_admin_commit(admin, name.as_ptr(), &mut out, &mut len),
         SysaStatus::Ok
     );
     let _ = AdminStagingResult::decode(take_bytes(out, len).as_slice()).unwrap();

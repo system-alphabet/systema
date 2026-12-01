@@ -293,11 +293,10 @@ pub struct WorkerEntry {
     pub envelope_tx: mpsc::Sender<bytes::Bytes>,
 }
 
-/// A staging area bound to a single worker UID.
+/// A named staging area.
 #[derive(Debug, Clone)]
 pub struct StagingArea {
     pub name: String,
-    pub uid: u32,
     pub units: HashMap<String, UnitIR>,
 }
 
@@ -394,15 +393,13 @@ pub struct AllocatorState {
     /// inside `tokio::spawn`-ed tasks (parking_lot guards are not `Send`).
     pub event_bus: Arc<TokioRwLock<EventBus>>,
 
-    /// Staging areas for unit registration, keyed by the (uid, name) pair.
+    /// Staging areas for unit registration, keyed by name.
     ///
-    /// Each entry is the minimal unit of identity: a worker UID may own
-    /// several staging areas distinguished by name, and every UID can access
-    /// all areas it owns (regardless of name).  Areas are created by
-    /// `RegisterUnits`, queried by `StagingQuery`, committed by `CommitUnits`
-    /// (which removes the area), and are inaccessible to callers whose UID
-    /// does not match the area's owner.
-    pub staging_areas: HashMap<(u32, String), StagingArea>,
+    /// The name is the minimal unit of identity.  Areas are created by
+    /// `RegisterUnits`, queried by `StagingQuery`, and committed by
+    /// `CommitUnits` (which removes the area).  Access control (root or the
+    /// `systema-sysa` UID) is enforced at the IPC boundary, not here.
+    pub staging_areas: HashMap<String, StagingArea>,
 
     /// Reference counts between units — maps target unit name to the set of
     /// source unit names that hold a reference to it.
@@ -587,8 +584,7 @@ impl AllocatorState {
             .insert(ROOT_SLICE_NAME.to_string(), DesiredState::Active);
     }
 
-    /// Commit the staging area identified by the (uid, name) pair into the
-    /// active unit set.
+    /// Commit the staging area identified by `name` into the active unit set.
     ///
     /// The commit is atomic:
     ///
@@ -602,8 +598,8 @@ impl AllocatorState {
     ///   created from the IR.
     ///
     /// The staging area is removed only after a fully successful merge.
-    pub fn commit_staging(&mut self, uid: u32, name: &str) -> Result<u32, String> {
-        let Some(area) = self.staging_areas.get(&(uid, name.to_string())) else {
+    pub fn commit_staging(&mut self, name: &str) -> Result<u32, String> {
+        let Some(area) = self.staging_areas.get(name) else {
             // Idempotent by design: a successful commit consumes the staging
             // area, and finders drive register → commit cycles under a fixed
             // per-finder staging name (System R additionally runs them from
@@ -612,14 +608,14 @@ impl AllocatorState {
             // legitimately finds it already consumed.  Treat that as a repeat
             // of an already-satisfied commit, not an error.
             info!(
-                "commit_staging(UID={uid}, name={name}): staging area already consumed \
+                "commit_staging(name={name}): staging area already consumed \
                  (idempotent commit)"
             );
             return Ok(0);
         };
 
         let unit_count = area.units.len() as u32;
-        info!("commit_staging(UID={uid}, name={name}): merging {unit_count} units");
+        info!("commit_staging(name={name}): merging {unit_count} units");
 
         let (created, updated) = {
             let units: HashMap<String, UnitIR> = area.units.clone();
@@ -627,12 +623,12 @@ impl AllocatorState {
         };
 
         // Phase 3 (finalize): consume the staging area.
-        self.staging_areas.remove(&(uid, name.to_string()));
+        self.staging_areas.remove(name);
         if created > 0 {
-            info!("commit_staging(UID={uid}, name={name}): created {created} new unit(s)");
+            info!("commit_staging(name={name}): created {created} new unit(s)");
         }
         if updated > 0 {
-            info!("commit_staging(UID={uid}, name={name}): updated {updated} existing unit(s)");
+            info!("commit_staging(name={name}): updated {updated} existing unit(s)");
         }
 
         Ok(unit_count)
@@ -792,18 +788,17 @@ impl AllocatorState {
         format!("{target_stem}@{instance}{target_suffix}")
     }
 
-    /// Create a staging area for a given UID, or merge into an existing one.
+    /// Create a staging area, or merge into an existing one.
     ///
-    /// Re-registering under an already-existing (uid, name) pair reuses that
-    /// area, git-index style: units whose name already exists are overwritten
-    /// by the incoming ones, and new units are added (the union of both).
+    /// Re-registering under an already-existing name reuses that area,
+    /// git-index style: units whose name already exists are overwritten by
+    /// the incoming ones, and new units are added (the union of both).
     /// Returns the total number of units staged after the merge.
     ///
     /// Returns an error only if `name` does not conform to the staging area
     /// naming rules.
     pub fn init_staging_area(
         &mut self,
-        uid: u32,
         name: &str,
         units: HashMap<String, UnitIR>,
     ) -> Result<u32, String> {
@@ -819,10 +814,9 @@ impl AllocatorState {
         let count = {
             let area = self
                 .staging_areas
-                .entry((uid, name.to_string()))
+                .entry(name.to_string())
                 .or_insert_with(|| StagingArea {
                     name: name.to_string(),
-                    uid,
                     units: HashMap::new(),
                 });
             for (id, ir) in units {
@@ -830,42 +824,22 @@ impl AllocatorState {
             }
             area.units.len() as u32
         };
-        info!("init_staging_area(UID={uid}, name={name}): {count} units");
+        info!("init_staging_area(name={name}): {count} units");
         Ok(count)
     }
 
-    /// Return the staging area identified by the (uid, name) pair.
-    pub fn get_staging_area(&self, uid: u32, name: &str) -> Option<&StagingArea> {
-        self.staging_areas.get(&(uid, name.to_string()))
+    /// Return the staging area identified by `name`.
+    pub fn get_staging_area(&self, name: &str) -> Option<&StagingArea> {
+        self.staging_areas.get(name)
     }
 
-    /// Find every staging area owned by the given UID.
-    pub fn get_staging_areas_by_uid(&self, uid: u32) -> Vec<&StagingArea> {
-        self.staging_areas
-            .iter()
-            .filter(|((owner, _), _)| *owner == uid)
-            .map(|(_, a)| a)
-            .collect()
-    }
-
-    /// Find staging areas whose name matches (across all UIDs).
-    pub fn get_staging_areas_by_name(&self, name: &str) -> Vec<&StagingArea> {
-        self.staging_areas
-            .values()
-            .filter(|a| a.name == name)
-            .collect()
-    }
-
-    /// List every staging area as (uid, name) pairs (no units).
-    pub fn list_staging_areas(&self) -> Vec<(u32, String)> {
-        self.staging_areas
-            .iter()
-            .map(|((uid, name), _)| (*uid, name.clone()))
-            .collect()
+    /// List every staging area name.
+    pub fn list_staging_areas(&self) -> Vec<String> {
+        self.staging_areas.keys().cloned().collect()
     }
 
     /// Return all staging areas (full data).
-    pub fn all_staging_areas(&self) -> &HashMap<(u32, String), StagingArea> {
+    pub fn all_staging_areas(&self) -> &HashMap<String, StagingArea> {
         &self.staging_areas
     }
 
@@ -1354,11 +1328,11 @@ mod tests {
         }
     }
 
-    fn stage(state: &mut AllocatorState, uid: u32, irs: Vec<UnitIR>) {
+    fn stage(state: &mut AllocatorState, irs: Vec<UnitIR>) {
         let units: HashMap<String, UnitIR> =
             irs.into_iter().map(|ir| (ir.id.clone(), ir)).collect();
         state
-            .init_staging_area(uid, "test", units)
+            .init_staging_area("test", units)
             .expect("staging area created");
     }
 
@@ -1367,14 +1341,13 @@ mod tests {
         let mut state = AllocatorState::new();
         stage(
             &mut state,
-            7,
             vec![
                 mount_ir("tmp.mount", "/tmp"),
                 mount_ir("boot.mount", "/boot"),
             ],
         );
 
-        let count = state.commit_staging(7, "test").unwrap();
+        let count = state.commit_staging("test").unwrap();
         assert_eq!(count, 2);
         let tmp = state.units.get("tmp.mount").unwrap();
         assert_eq!(tmp.kind, UnitKind::Mount);
@@ -1396,9 +1369,9 @@ mod tests {
             config: Some(config),
             ..Default::default()
         };
-        stage(&mut state, 7, vec![ir]);
+        stage(&mut state, vec![ir]);
 
-        state.commit_staging(7, "test").unwrap();
+        state.commit_staging("test").unwrap();
 
         let service = state.units["deepin-authenticate.service"]
             .service
@@ -1424,9 +1397,9 @@ mod tests {
             "PathExists",
             "/",
         )]);
-        stage(&mut state, 7, vec![ir]);
+        stage(&mut state, vec![ir]);
 
-        state.commit_staging(7, "test").unwrap();
+        state.commit_staging("test").unwrap();
 
         let unit = &state.units["tpm2-abrmd.service"];
         assert_eq!(unit.unit.conditions.len(), 2, "conditions survive commit");
@@ -1484,8 +1457,8 @@ mod tests {
     #[test]
     fn root_slice_survives_commits() {
         let mut state = AllocatorState::new();
-        stage(&mut state, 7, vec![mount_ir("tmp.mount", "/tmp")]);
-        state.commit_staging(7, "test").unwrap();
+        stage(&mut state, vec![mount_ir("tmp.mount", "/tmp")]);
+        state.commit_staging("test").unwrap();
         assert!(state.units.contains_key(ROOT_SLICE_NAME));
         assert_eq!(
             state.unit_states.get(ROOT_SLICE_NAME).unwrap().active_state,
@@ -1506,9 +1479,9 @@ mod tests {
             ..Default::default()
         });
         state.units.insert("tmp.mount".to_string(), existing);
-        stage(&mut state, 7, vec![mount_ir("tmp.mount", "/mnt/tmp")]);
+        stage(&mut state, vec![mount_ir("tmp.mount", "/mnt/tmp")]);
 
-        state.commit_staging(7, "test").unwrap();
+        state.commit_staging("test").unwrap();
 
         let merged = state.units.get("tmp.mount").unwrap();
         // Description and documentation are not part of the commit → untouched.
@@ -1526,14 +1499,14 @@ mod tests {
         let mut state = AllocatorState::new();
         let mut ir = mount_ir("mystery.mount", "/x");
         ir.unit_type = None;
-        stage(&mut state, 7, vec![ir]);
+        stage(&mut state, vec![ir]);
 
-        let err = state.commit_staging(7, "test").unwrap_err();
+        let err = state.commit_staging("test").unwrap_err();
         assert!(err.contains("mystery.mount"), "unexpected error: {err}");
         assert!(err.contains("unit_type"), "unexpected error: {err}");
         assert!(!state.units.contains_key("mystery.mount"));
         // Atomicity: the staging area survives a failed commit.
-        assert!(state.get_staging_area(7, "test").is_some());
+        assert!(state.get_staging_area("test").is_some());
     }
 
     #[test]
@@ -1545,9 +1518,9 @@ mod tests {
 
         let mut ir = mount_ir("tmp.mount", "/tmp");
         ir.unit_type = None;
-        stage(&mut state, 7, vec![ir]);
+        stage(&mut state, vec![ir]);
 
-        state.commit_staging(7, "test").unwrap();
+        state.commit_staging("test").unwrap();
         // Existing unit is patched without needing unit_type.
         assert_eq!(
             state
@@ -1583,8 +1556,8 @@ mod tests {
             .insert("graphical.target".to_string(), graphical);
 
         // Commit any unit to trigger the alias-table rebuild.
-        stage(&mut state, 7, vec![mount_ir("tmp.mount", "/tmp")]);
-        state.commit_staging(7, "test").unwrap();
+        stage(&mut state, vec![mount_ir("tmp.mount", "/tmp")]);
+        state.commit_staging("test").unwrap();
 
         assert_eq!(
             state.resolve_unit_name("display-manager.service"),
@@ -1621,8 +1594,8 @@ mod tests {
             UnitFile::new("display-manager.service"),
         );
 
-        stage(&mut state, 7, vec![mount_ir("tmp.mount", "/tmp")]);
-        state.commit_staging(7, "test").unwrap();
+        stage(&mut state, vec![mount_ir("tmp.mount", "/tmp")]);
+        state.commit_staging("test").unwrap();
 
         assert_eq!(
             state.resolve_unit_name("display-manager.service"),
@@ -1680,8 +1653,8 @@ mod tests {
         state.units.insert("zz-late.service".to_string(), first);
         state.units.insert("aa-early.service".to_string(), second);
 
-        stage(&mut state, 7, vec![mount_ir("tmp.mount", "/tmp")]);
-        state.commit_staging(7, "test").unwrap();
+        stage(&mut state, vec![mount_ir("tmp.mount", "/tmp")]);
+        state.commit_staging("test").unwrap();
         assert_eq!(
             state.resolve_unit_name("allocator-alias-collision.service"),
             "allocator-alias-collision.service"
@@ -2108,9 +2081,9 @@ mod tests {
             (ir.id.clone(), ir)
         })
         .collect();
-        state.init_staging_area(7, "test", units).unwrap();
+        state.init_staging_area("test", units).unwrap();
 
-        let err = state.commit_staging(7, "test").unwrap_err();
+        let err = state.commit_staging("test").unwrap_err();
         assert!(err.contains("unit_type"), "unexpected error: {err}");
         // The existing unit was not patched.
         assert_eq!(
@@ -2119,7 +2092,7 @@ mod tests {
         );
         assert!(state.units.get("tmp.mount").unwrap().mount.is_none());
         // The staging area survives for a retry.
-        assert!(state.get_staging_area(7, "test").is_some());
+        assert!(state.get_staging_area("test").is_some());
     }
 
     #[test]
@@ -2143,28 +2116,25 @@ mod tests {
     fn init_staging_area_rejects_invalid_name() {
         let mut state = AllocatorState::new();
         let err = state
-            .init_staging_area(9, "system-m mount discovery", HashMap::new())
+            .init_staging_area("system-m mount discovery", HashMap::new())
             .unwrap_err();
         assert!(
             err.contains("invalid staging area name"),
             "unexpected error: {err}"
         );
-        assert!(!state
-            .staging_areas
-            .contains_key(&(9, "system-m mount discovery".to_string())));
+        assert!(!state.staging_areas.contains_key("system-m mount discovery"));
     }
 
     #[test]
-    fn multiple_staging_areas_per_uid_coexist() {
+    fn multiple_staging_areas_coexist() {
         let mut state = AllocatorState::new();
         state
-            .init_staging_area(7, "systema-sysd/discovery", HashMap::new())
+            .init_staging_area("systema-sysd/discovery", HashMap::new())
             .unwrap();
         state
-            .init_staging_area(7, "systema-sysm/discovery", HashMap::new())
+            .init_staging_area("systema-sysm/discovery", HashMap::new())
             .unwrap();
-        assert_eq!(state.get_staging_areas_by_uid(7).len(), 2);
-        assert_eq!(state.get_staging_areas_by_uid(7).len(), 2);
+        assert_eq!(state.staging_areas.len(), 2);
     }
 
     #[test]
@@ -2173,7 +2143,7 @@ mod tests {
         let mut first = HashMap::new();
         first.insert("a.service".to_string(), mount_ir("a.service", "/a"));
         state
-            .init_staging_area(7, "systema-sysd/discovery", first)
+            .init_staging_area("systema-sysd/discovery", first)
             .unwrap();
 
         // Re-registering under the same name must not error: units with a
@@ -2182,11 +2152,11 @@ mod tests {
         second.insert("a.service".to_string(), mount_ir("a.service", "/a-new"));
         second.insert("b.service".to_string(), mount_ir("b.service", "/b"));
         let count = state
-            .init_staging_area(7, "systema-sysd/discovery", second)
+            .init_staging_area("systema-sysd/discovery", second)
             .unwrap();
         assert_eq!(count, 2);
 
-        let area = state.get_staging_area(7, "systema-sysd/discovery").unwrap();
+        let area = state.get_staging_area("systema-sysd/discovery").unwrap();
         assert_eq!(area.units.len(), 2);
         let a = &area.units["a.service"];
         assert_eq!(
@@ -2200,45 +2170,6 @@ mod tests {
     }
 
     #[test]
-    fn staging_areas_isolated_by_uid() {
-        let mut state = AllocatorState::new();
-        state
-            .init_staging_area(7, "systema-sysd/discovery", HashMap::new())
-            .unwrap();
-        state
-            .init_staging_area(8, "systema-sysd/discovery", HashMap::new())
-            .unwrap();
-
-        assert!(state
-            .get_staging_area(7, "systema-sysd/discovery")
-            .is_some());
-        assert!(state
-            .get_staging_area(8, "systema-sysd/discovery")
-            .is_some());
-        assert_eq!(
-            state
-                .get_staging_areas_by_name("systema-sysd/discovery")
-                .len(),
-            2
-        );
-
-        // Committing a staging area that was never created is an idempotent
-        // no-op (a consumed area must not be reported as a refused commit
-        // when concurrent finder cycles share a fixed staging name).
-        assert_eq!(
-            state.commit_staging(7, "systema-sysm/discovery").unwrap(),
-            0
-        );
-        assert_eq!(
-            state.commit_staging(7, "systema-sysd/discovery").unwrap(),
-            0
-        );
-        assert!(state
-            .get_staging_area(8, "systema-sysd/discovery")
-            .is_some());
-    }
-
-    #[test]
     fn concurrent_cycles_shared_area_commit_is_idempotent() {
         let mut state = AllocatorState::new();
         // Reproduces the systema-sysr.linux race: its reconnect registration task
@@ -2248,14 +2179,12 @@ mod tests {
         // whole shared area (both units) and consumes it.
         state
             .init_staging_area(
-                0,
                 "systema-sysr/slices",
                 HashMap::from([("user.slice".to_string(), mount_ir("user.slice", "/tmp"))]),
             )
             .unwrap();
         state
             .init_staging_area(
-                0,
                 "systema-sysr/slices",
                 HashMap::from([(
                     "user-1000.slice".to_string(),
@@ -2265,17 +2194,17 @@ mod tests {
             .unwrap();
 
         // A's commit publishes the whole area and removes it.
-        assert_eq!(state.commit_staging(0, "systema-sysr/slices").unwrap(), 2);
+        assert_eq!(state.commit_staging("systema-sysr/slices").unwrap(), 2);
         assert!(state.units.contains_key("user.slice"));
         assert!(state.units.contains_key("user-1000.slice"));
-        assert!(state.get_staging_area(0, "systema-sysr/slices").is_none());
+        assert!(state.get_staging_area("systema-sysr/slices").is_none());
 
         // B's commit finds the area already consumed: an idempotent no-op,
         // not a refused commit (the "no staging area" regression).
-        assert_eq!(state.commit_staging(0, "systema-sysr/slices").unwrap(), 0);
+        assert_eq!(state.commit_staging("systema-sysr/slices").unwrap(), 0);
         assert!(state.units.contains_key("user.slice"));
         assert!(state.units.contains_key("user-1000.slice"));
-        assert!(state.get_staging_area(0, "systema-sysr/slices").is_none());
+        assert!(state.get_staging_area("systema-sysr/slices").is_none());
     }
 
     #[test]

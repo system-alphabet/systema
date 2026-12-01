@@ -33,7 +33,7 @@ const STAGING_NAME: &str = "systema-sysr/slices";
 /// both call [`commit_slice`] — must not interleave: if a sibling commit
 /// lands between this cycle's `register_units` and `commit_units`, the
 /// staging area is already gone and System A refuses the commit with
-/// `no staging area for UID ... with name '...'`.  Holding the lock across
+/// `no staging area with name '...'`.  Holding the lock across
 /// the whole cycle makes each commit atomic.
 static STAGING_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 
@@ -299,7 +299,7 @@ mod tests {
     /// and tripping the refusal.
     async fn serve_finder_connection(
         stream: UnixStream,
-        areas: Arc<Mutex<HashMap<(u32, String), HashMap<String, UnitIR>>>>,
+        areas: Arc<Mutex<HashMap<String, HashMap<String, UnitIR>>>>,
         committed: Arc<Mutex<HashSet<String>>>,
     ) -> Result<()> {
         let mut framed = frame_stream(stream);
@@ -319,7 +319,7 @@ mod tests {
                 let units: HashMap<String, UnitIR> =
                     serde_json::from_slice(&msg.units_json).context("bad units_json")?;
                 let mut areas = areas.lock().unwrap();
-                let area = areas.entry((0, msg.name.clone())).or_default();
+                let area = areas.entry(msg.name.clone()).or_default();
                 area.extend(units);
                 UnitRegistrationAck {
                     success: true,
@@ -329,7 +329,7 @@ mod tests {
             }
             "finder.commit_units" => {
                 let msg = CommitUnits::decode(env.payload.as_slice())?;
-                let area = areas.lock().unwrap().remove(&(msg.uid, msg.name.clone()));
+                let area = areas.lock().unwrap().remove(&msg.name);
                 match area {
                     Some(units) => {
                         committed.lock().unwrap().extend(units.keys().cloned());
@@ -341,10 +341,7 @@ mod tests {
                     }
                     None => UnitRegistrationAck {
                         success: false,
-                        message: format!(
-                            "no staging area for UID {} with name '{}'",
-                            msg.uid, msg.name
-                        ),
+                        message: format!("no staging area with name '{}'", msg.name),
                         unit_count: 0,
                     },
                 }
@@ -364,7 +361,7 @@ mod tests {
         let _ = std::fs::remove_file(&sock);
 
         let listener = UnixListener::bind(&sock).unwrap();
-        let areas: Arc<Mutex<HashMap<(u32, String), HashMap<String, UnitIR>>>> =
+        let areas: Arc<Mutex<HashMap<String, HashMap<String, UnitIR>>>> =
             Arc::new(Mutex::new(HashMap::new()));
         let committed: Arc<Mutex<HashSet<String>>> = Arc::new(Mutex::new(HashSet::new()));
 

@@ -46,24 +46,22 @@ message UnitStatus {
 // --- Staging area administration (root / systema-uid only) ---
 // Query a staging area or list all areas.
 message AdminStagingOp {
-    // "list"         → return (uid, name) for every area
-    // "by_uid"       → return full data for every area owned by the given uid
-    // "by_name"      → return full data for every area with the given name
-    // "by_id"        → return full data for the (uid, name) area
+    // "list"         → return name and unit count for every area
+    // "by_name"      → return full data for the area with the given name
     // "all"          → return full data for every area
-    // "commit"       → merge the (uid, name) area into the active set and
-    //                  consume it; with an empty name, commit every area
-    //                  owned by the given uid
+    // "commit"       → merge the named area into the active set and consume
+    //                  it; with an empty name, commit every area
     string op = 1;
-    // UID filter for "by_uid" / "by_id" / "commit" operations.
-    uint32 uid = 2;
-    // Name filter for "by_name" / "by_id" / "commit" operations.
+    // Former staging-owner UID: staging areas are now identified by name only.
+    reserved 2;
+    // Name filter for "by_name" / "commit" operations.
     string name = 3;
 }
 
 // One entry in an AdminStagingResult.
 message StagingAreaEntry {
-    uint32 uid = 1;
+    // Former staging-owner UID: staging areas are now identified by name only.
+    reserved 1;
     string name = 2;
     uint32 unit_count = 3;
     // JSON-serialized map of unit_id → UnitIR (empty for "list").

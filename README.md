@@ -38,7 +38,7 @@ interface is a set of small single-purpose workers that can be swapped out.
    Sys S service  Sys T target  Sys C timer  Sys K socket   Sys N path
    Sys D device   Sys E scope   Sys R slice  Sys M mount    …
         ▲
-        │ finder.register_units / finder.commit_units  (staging, UID-bound)
+        │ finder.register_units / finder.commit_units  (staging, by name)
  systema-sysf  ── spawns ──▶  systema-sysf.systemd  (parses systemd unit files)
 ```
 

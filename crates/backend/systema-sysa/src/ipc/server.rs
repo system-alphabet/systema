@@ -260,11 +260,6 @@ pub(crate) fn peer_cred(stream: &UnixStream) -> Result<(u32, u32)> {
     }
 }
 
-/// The system UID (the UID running the allocator).
-pub(crate) fn system_uid() -> u32 {
-    unsafe { libc::getuid() }
-}
-
 async fn handle_worker(
     stream: tokio::net::UnixStream,
     allocator: AllocatorHandle,
@@ -1224,6 +1219,22 @@ async fn apply_worker_subscription(
     Some(id)
 }
 
+/// Localized message for a peer that may not touch staging areas.
+///
+/// Applies to every staging operation (register / commit / query): only root
+/// or the `systema-sysa` UID is allowed to submit to the staging area.
+fn staging_permission_denied(peer_uid: u32) -> String {
+    sysa::l10n::fmt(
+        sysa::l10n::t_(
+            "Permission denied (UID {uid}): only root or UID {sys_uid} may access staging areas.",
+        ),
+        &[
+            ("uid", &peer_uid.to_string()),
+            ("sys_uid", &sysa::auth::current_uid().to_string()),
+        ],
+    )
+}
+
 async fn handle_finder_register(
     mut framed: sysa::ipc::EnvelopeFramed,
     env: Envelope,
@@ -1253,6 +1264,13 @@ async fn try_finder_register(
     allocator: AllocatorHandle,
     uid: u32,
 ) -> Result<UnitRegistrationAck> {
+    if !sysa::auth::can_access_staging(uid) {
+        return Ok(UnitRegistrationAck {
+            success: false,
+            message: staging_permission_denied(uid),
+            unit_count: 0,
+        });
+    }
     let reg_msg = RegisterUnits::decode(env.payload.as_slice())?;
     let name = reg_msg.name;
     info!("Finder (UID={uid}) registering units (name='{name}')");
@@ -1266,14 +1284,14 @@ async fn try_finder_register(
         })?;
 
     let mut state = allocator.write();
-    match state.init_staging_area(uid, &name, units) {
+    match state.init_staging_area(&name, units) {
         Ok(count) => {
             drop(state);
             Ok(UnitRegistrationAck {
                 success: true,
                 message: sysa::l10n::fmt(
-                    sysa::l10n::t_("{count} units staged for UID {uid}."),
-                    &[("count", &count.to_string()), ("uid", &uid.to_string())],
+                    sysa::l10n::t_("{count} units staged in area '{name}'."),
+                    &[("count", &count.to_string()), ("name", name.as_str())],
                 ),
                 unit_count: count,
             })
@@ -1319,30 +1337,20 @@ async fn try_finder_commit(
     allocator: AllocatorHandle,
     client_uid: u32,
 ) -> Result<UnitRegistrationAck> {
-    let commit_msg = CommitUnits::decode(env.payload.as_slice())?;
-    let name = &commit_msg.name;
-    let target_uid = if commit_msg.uid == 0 {
-        client_uid
-    } else {
-        commit_msg.uid
-    };
-    if client_uid != 0 && target_uid != client_uid {
+    if !sysa::auth::can_access_staging(client_uid) {
         return Ok(UnitRegistrationAck {
             success: false,
-            message: sysa::l10n::fmt(
-                sysa::l10n::t_(
-                    "permission denied (UID {client_uid}): may only commit own staging areas",
-                ),
-                &[("client_uid", &client_uid.to_string())],
-            ),
+            message: staging_permission_denied(client_uid),
             unit_count: 0,
         });
     }
-    info!("Finder (UID={client_uid}) committing staging area (uid={target_uid}, name='{name}')");
+    let commit_msg = CommitUnits::decode(env.payload.as_slice())?;
+    let name = &commit_msg.name;
+    info!("Finder (UID={client_uid}) committing staging area (name='{name}')");
 
     let count = {
         let mut state = allocator.write();
-        match state.commit_staging(target_uid, name) {
+        match state.commit_staging(name) {
             Ok(count) => count,
             Err(msg) => {
                 drop(state);
@@ -1369,11 +1377,8 @@ async fn try_finder_commit(
     Ok(UnitRegistrationAck {
         success: true,
         message: sysa::l10n::fmt(
-            sysa::l10n::t_("{count} units committed for UID {uid}."),
-            &[
-                ("count", &count.to_string()),
-                ("uid", &target_uid.to_string()),
-            ],
+            sysa::l10n::t_("{count} unit(s) committed from staging area '{name}'."),
+            &[("count", &count.to_string()), ("name", name.as_str())],
         ),
         unit_count: count,
     })
@@ -1414,28 +1419,18 @@ async fn try_finder_query(
     allocator: AllocatorHandle,
     client_uid: u32,
 ) -> Result<StagingQueryResult> {
-    let query_msg = StagingQuery::decode(env.payload.as_slice())?;
-    let name = &query_msg.name;
-    let target_uid = if query_msg.uid == 0 {
-        client_uid
-    } else {
-        query_msg.uid
-    };
-    if client_uid != 0 && target_uid != client_uid {
+    if !sysa::auth::can_access_staging(client_uid) {
         return Ok(StagingQueryResult {
             success: false,
-            message: sysa::l10n::fmt(
-                sysa::l10n::t_(
-                    "permission denied (UID {client_uid}): may only query own staging areas",
-                ),
-                &[("client_uid", &client_uid.to_string())],
-            ),
+            message: staging_permission_denied(client_uid),
             units_json: vec![],
             unit_count: 0,
         });
     }
+    let query_msg = StagingQuery::decode(env.payload.as_slice())?;
+    let name = &query_msg.name;
     let state = allocator.read();
-    match state.get_staging_area(target_uid, name) {
+    match state.get_staging_area(name) {
         Some(area) => {
             let count = area.units.len() as u32;
             let json = serde_json::to_vec(&area.units).map_err(|e| {
@@ -1453,11 +1448,8 @@ async fn try_finder_query(
         }
         None => {
             let msg = sysa::l10n::fmt(
-                sysa::l10n::t_("no staging area for UID {target_uid} with name '{name}'"),
-                &[
-                    ("target_uid", &target_uid.to_string()),
-                    ("name", &name.to_string()),
-                ],
+                sysa::l10n::t_("no staging area with name '{name}'"),
+                &[("name", &name.to_string())],
             );
             warn!("{msg}");
             Ok(StagingQueryResult {
@@ -1485,14 +1477,13 @@ pub(crate) fn build_admin_result(
             let entries: Vec<StagingAreaEntry> = state
                 .list_staging_areas()
                 .into_iter()
-                .map(|(uid, name)| {
+                .map(|name| {
                     let count = state
                         .staging_areas
-                        .get(&(uid, name.clone()))
+                        .get(&name)
                         .map(|a| a.units.len() as u32)
                         .unwrap_or(0);
                     StagingAreaEntry {
-                        uid,
                         name,
                         unit_count: count,
                         units_json: vec![],
@@ -1505,45 +1496,13 @@ pub(crate) fn build_admin_result(
                 entries,
             }
         }
-        "by_uid" => {
-            let areas = state.get_staging_areas_by_uid(op.uid);
-            if areas.is_empty() {
-                AdminStagingResult {
-                    success: false,
-                    message: sysa::l10n::fmt(
-                        sysa::l10n::t_("no staging area for UID {uid}"),
-                        &[("uid", &(op.uid).to_string())],
-                    ),
-                    entries: vec![],
-                }
-            } else {
-                let entries = areas
-                    .into_iter()
-                    .map(|a| {
-                        let json = serde_json::to_vec(&a.units).unwrap_or_default();
-                        StagingAreaEntry {
-                            uid: a.uid,
-                            name: a.name.clone(),
-                            unit_count: a.units.len() as u32,
-                            units_json: json,
-                        }
-                    })
-                    .collect();
-                AdminStagingResult {
-                    success: true,
-                    message: String::new(),
-                    entries,
-                }
-            }
-        }
-        "by_id" => match state.get_staging_area(op.uid, &op.name) {
+        "by_name" => match state.get_staging_area(&op.name) {
             Some(area) => {
                 let json = serde_json::to_vec(&area.units).unwrap_or_default();
                 AdminStagingResult {
                     success: true,
                     message: String::new(),
                     entries: vec![StagingAreaEntry {
-                        uid: area.uid,
                         name: area.name.clone(),
                         unit_count: area.units.len() as u32,
                         units_json: json,
@@ -1553,46 +1512,12 @@ pub(crate) fn build_admin_result(
             None => AdminStagingResult {
                 success: false,
                 message: sysa::l10n::fmt(
-                    sysa::l10n::t_("no staging area for UID {uid} with name '{name}'"),
-                    &[
-                        ("uid", &(op.uid).to_string()),
-                        ("name", &(op.name).to_string()),
-                    ],
+                    sysa::l10n::t_("no staging area with name '{name}'"),
+                    &[("name", &(op.name).to_string())],
                 ),
                 entries: vec![],
             },
         },
-        "by_name" => {
-            let areas = state.get_staging_areas_by_name(&op.name);
-            if areas.is_empty() {
-                AdminStagingResult {
-                    success: false,
-                    message: sysa::l10n::fmt(
-                        sysa::l10n::t_("no staging area with name '{name}'"),
-                        &[("name", &(op.name).to_string())],
-                    ),
-                    entries: vec![],
-                }
-            } else {
-                let entries = areas
-                    .iter()
-                    .map(|a| {
-                        let json = serde_json::to_vec(&a.units).unwrap_or_default();
-                        StagingAreaEntry {
-                            uid: a.uid,
-                            name: a.name.clone(),
-                            unit_count: a.units.len() as u32,
-                            units_json: json,
-                        }
-                    })
-                    .collect();
-                AdminStagingResult {
-                    success: true,
-                    message: String::new(),
-                    entries,
-                }
-            }
-        }
         "all" => {
             let entries: Vec<StagingAreaEntry> = state
                 .all_staging_areas()
@@ -1600,7 +1525,6 @@ pub(crate) fn build_admin_result(
                 .map(|a| {
                     let json = serde_json::to_vec(&a.units).unwrap_or_default();
                     StagingAreaEntry {
-                        uid: a.uid,
                         name: a.name.clone(),
                         unit_count: a.units.len() as u32,
                         units_json: json,

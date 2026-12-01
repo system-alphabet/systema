@@ -390,8 +390,8 @@ fn admin_replies(
     env: &Envelope,
     client_uid: u32,
 ) -> Result<Vec<Envelope>> {
-    let sys_uid = super::server::system_uid();
-    let authorized = client_uid == 0 || client_uid == sys_uid;
+    let sys_uid = sysa::auth::current_uid();
+    let authorized = sysa::auth::can_access_staging(client_uid);
     match env.method.as_str() {
         "admin.staging" => {
             let result = if !authorized {
@@ -401,7 +401,7 @@ fn admin_replies(
                         "{} {}",
                         sysa::l10n::fmt(
                             sysa::l10n::t_(
-                                "Permission denied (UID {uid}): only root or UID {sys_uid} may query staging areas.",
+                                "Permission denied (UID {uid}): only root or UID {sys_uid} may access staging areas.",
                             ),
                             &[
                                 ("uid", &client_uid.to_string()),
@@ -497,29 +497,21 @@ fn admin_replies(
 /// Mirrors `finder.commit_units`: the merge is idempotent, consumes the
 /// staging area(s), and triggers a `ReloadRequest::FromCommit` pass so any
 /// newly created units gain their default dependencies (e.g. sysinit.target
-/// ordering).  With an empty `name`, every area owned by `op.uid` is
-/// committed.
+/// ordering).  With an empty `name`, every staging area is committed.
 fn admin_staging_commit(op: &AdminStagingOp, allocator: &AllocatorHandle) -> AdminStagingResult {
     if op.name.is_empty() {
         let mut state = allocator.write();
-        let areas: Vec<(u32, String)> = state
-            .get_staging_areas_by_uid(op.uid)
-            .into_iter()
-            .map(|a| (a.uid, a.name.clone()))
-            .collect();
-        if areas.is_empty() {
+        let names = state.list_staging_areas();
+        if names.is_empty() {
             return AdminStagingResult {
                 success: false,
-                message: sysa::l10n::fmt(
-                    sysa::l10n::t_("no staging area for UID {uid}"),
-                    &[("uid", &(op.uid).to_string())],
-                ),
+                message: sysa::l10n::t_("No staging areas found."),
                 entries: vec![],
             };
         }
         let mut committed = 0u32;
-        for (uid, name) in &areas {
-            match state.commit_staging(*uid, name) {
+        for name in &names {
+            match state.commit_staging(name) {
                 Ok(count) => committed += count,
                 Err(msg) => {
                     drop(state);
@@ -527,7 +519,7 @@ fn admin_staging_commit(op: &AdminStagingOp, allocator: &AllocatorHandle) -> Adm
                         success: false,
                         message: sysa::l10n::fmt(
                             sysa::l10n::t_("commit of '{name}' failed: {msg}"),
-                            &[("name", &name.to_string()), ("msg", &msg.to_string())],
+                            &[("name", name.as_str()), ("msg", msg.as_str())],
                         ),
                         entries: vec![],
                     };
@@ -539,18 +531,15 @@ fn admin_staging_commit(op: &AdminStagingOp, allocator: &AllocatorHandle) -> Adm
         AdminStagingResult {
             success: true,
             message: sysa::l10n::fmt(
-                sysa::l10n::t_("committed {committed} unit(s) for UID {uid}"),
-                &[
-                    ("committed", &committed.to_string()),
-                    ("uid", &(op.uid).to_string()),
-                ],
+                sysa::l10n::t_("committed {committed} unit(s)"),
+                &[("committed", &committed.to_string())],
             ),
             entries: vec![],
         }
     } else {
         let count = {
             let mut state = allocator.write();
-            match state.commit_staging(op.uid, &op.name) {
+            match state.commit_staging(&op.name) {
                 Ok(count) => count,
                 Err(msg) => {
                     drop(state);
@@ -558,7 +547,7 @@ fn admin_staging_commit(op: &AdminStagingOp, allocator: &AllocatorHandle) -> Adm
                         success: false,
                         message: sysa::l10n::fmt(
                             sysa::l10n::t_("commit of '{name}' failed: {msg}"),
-                            &[("name", &(op.name).to_string()), ("msg", &msg.to_string())],
+                            &[("name", op.name.as_str()), ("msg", msg.as_str())],
                         ),
                         entries: vec![],
                     };
@@ -569,12 +558,8 @@ fn admin_staging_commit(op: &AdminStagingOp, allocator: &AllocatorHandle) -> Adm
         AdminStagingResult {
             success: true,
             message: sysa::l10n::fmt(
-                sysa::l10n::t_("committed {count} unit(s) from staging area '{name}' (UID {uid})"),
-                &[
-                    ("count", &count.to_string()),
-                    ("name", &(op.name).to_string()),
-                    ("uid", &(op.uid).to_string()),
-                ],
+                sysa::l10n::t_("committed {count} unit(s) from staging area '{name}'"),
+                &[("count", &count.to_string()), ("name", op.name.as_str())],
             ),
             entries: vec![],
         }
@@ -2411,7 +2396,6 @@ mod tests {
             "admin.staging",
             AdminStagingOp {
                 op: "list".to_string(),
-                uid: 0,
                 name: String::new(),
             },
             0,
@@ -2431,7 +2415,6 @@ mod tests {
             "admin.staging",
             AdminStagingOp {
                 op: "list".to_string(),
-                uid: 0,
                 name: String::new(),
             },
             0xdead00d,
@@ -2474,7 +2457,6 @@ mod tests {
         // Send admin.staging as the first envelope — no manager.hello.
         let op = AdminStagingOp {
             op: "list".to_string(),
-            uid: 0,
             name: String::new(),
         };
         sysa::ipc::send_envelope(&mut client, &req_env("admin.staging", op))
@@ -2528,10 +2510,9 @@ mod tests {
         {
             let mut state = alloc.write();
             state.staging_areas.insert(
-                (0, "system-f1".to_string()),
+                "system-f1".to_string(),
                 StagingArea {
                     name: "system-f1".to_string(),
-                    uid: 0,
                     units: HashMap::from([(
                         "graphical.target".to_string(),
                         staging_target_ir("graphical.target"),
@@ -2544,7 +2525,6 @@ mod tests {
             "admin.staging",
             AdminStagingOp {
                 op: "commit".to_string(),
-                uid: 0,
                 name: String::new(),
             },
             0,
@@ -2554,9 +2534,7 @@ mod tests {
         assert!(result.success, "commit must succeed: {}", result.message);
         let state = alloc.read();
         assert!(
-            !state
-                .staging_areas
-                .contains_key(&(0, "system-f1".to_string())),
+            !state.staging_areas.contains_key("system-f1"),
             "staging area must be consumed after commit"
         );
     }
@@ -2567,10 +2545,9 @@ mod tests {
         {
             let mut state = alloc.write();
             state.staging_areas.insert(
-                (1000, "sysv-nginx".to_string()),
+                "sysv-nginx".to_string(),
                 StagingArea {
                     name: "sysv-nginx".to_string(),
-                    uid: 1000,
                     units: HashMap::from([(
                         "nginx.service".to_string(),
                         staging_target_ir("nginx.service"),
@@ -2584,7 +2561,6 @@ mod tests {
             "admin.staging",
             AdminStagingOp {
                 op: "commit".to_string(),
-                uid: 1000,
                 name: "sysv-nginx".to_string(),
             },
             0,
@@ -2601,7 +2577,6 @@ mod tests {
             "admin.staging",
             AdminStagingOp {
                 op: "commit".to_string(),
-                uid: 1000,
                 name: "sysv-nginx".to_string(),
             },
             0,
@@ -2612,13 +2587,12 @@ mod tests {
             "idempotent re-commit must succeed: {}",
             result.message
         );
-        // Committing for a UID with no areas reports failure.
+        // Committing with no staging areas present reports failure.
         let replies = run_admin_replies(
             alloc.clone(),
             "admin.staging",
             AdminStagingOp {
                 op: "commit".to_string(),
-                uid: 4242,
                 name: String::new(),
             },
             0,

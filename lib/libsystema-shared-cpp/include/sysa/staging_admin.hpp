@@ -15,14 +15,7 @@
 namespace sysa
 {
 
-/// One staging area reported by `StagingAdmin::list`.
-struct StagingEntry
-{
-    std::uint32_t uid = 0;
-    std::string_view name;
-};
-
-/// An owned list of `(uid, name)` staging areas.
+/// An owned list of staging-area names.
 class StagingList
 {
 public:
@@ -51,7 +44,7 @@ public:
     [[nodiscard]] bool empty() const noexcept { return size() == 0; }
 
     /// Borrow entry `index`; `std::nullopt` when the index is out of range.
-    [[nodiscard]] std::optional<StagingEntry> try_at(std::size_t index) const noexcept
+    [[nodiscard]] std::optional<std::string_view> try_at(std::size_t index) const noexcept
     {
         if (handle_ == nullptr)
         {
@@ -62,7 +55,7 @@ public:
         {
             return std::nullopt;
         }
-        return StagingEntry{sysa_staging_list_uid(handle_, index), std::string_view{name}};
+        return std::string_view{name};
     }
 
 private:
@@ -112,7 +105,7 @@ public:
         return StagingAdmin{handle};
     }
 
-    /// List every staging area as `(uid, name)` pairs.
+    /// List the name of every staging area.
     [[nodiscard]] Expected<StagingList> list() const
     {
         detail::clear_last_error();
@@ -125,20 +118,6 @@ public:
         return StagingList{list};
     }
 
-    /// Query every staging area owned by a UID (protobuf `AdminStagingResult`).
-    [[nodiscard]] Expected<Bytes> query_by_uid(std::uint32_t uid) const
-    {
-        detail::clear_last_error();
-        std::uint8_t* data = nullptr;
-        std::size_t size = 0;
-        const auto raw_status = sysa_staging_admin_query_by_uid(handle_, uid, &data, &size);
-        if (raw_status != SYSA_STATUS_OK)
-        {
-            return std::unexpected(detail::take_error(detail::to_status(raw_status)));
-        }
-        return Bytes{data, size};
-    }
-
     /// Run a staging-area query by name (protobuf `AdminStagingResult`).
     template <StringLike Name> [[nodiscard]] Expected<Bytes> query_by_name(Name const& name) const
     {
@@ -147,21 +126,6 @@ public:
         std::uint8_t* data = nullptr;
         std::size_t size = 0;
         const auto raw_status = sysa_staging_admin_query_by_name(handle_, name_text.get(), &data, &size);
-        if (raw_status != SYSA_STATUS_OK)
-        {
-            return std::unexpected(detail::take_error(detail::to_status(raw_status)));
-        }
-        return Bytes{data, size};
-    }
-
-    /// Run a staging-area query by `(uid, name)` (protobuf `AdminStagingResult`).
-    template <StringLike Name> [[nodiscard]] Expected<Bytes> query(std::uint32_t uid, Name const& name) const
-    {
-        detail::CString name_text{name};
-        detail::clear_last_error();
-        std::uint8_t* data = nullptr;
-        std::size_t size = 0;
-        const auto raw_status = sysa_staging_admin_query(handle_, uid, name_text.get(), &data, &size);
         if (raw_status != SYSA_STATUS_OK)
         {
             return std::unexpected(detail::take_error(detail::to_status(raw_status)));
@@ -183,14 +147,14 @@ public:
         return Bytes{data, size};
     }
 
-    /// Commit a staging area; an empty `name` commits every area of `uid`.
-    template <StringLike Name> [[nodiscard]] Expected<Bytes> commit(std::uint32_t uid, Name const& name) const
+    /// Commit a staging area; an empty `name` commits every area.
+    template <StringLike Name> [[nodiscard]] Expected<Bytes> commit(Name const& name) const
     {
         detail::CString name_text{name};
         detail::clear_last_error();
         std::uint8_t* data = nullptr;
         std::size_t size = 0;
-        const auto raw_status = sysa_staging_admin_commit(handle_, uid, name_text.get(), &data, &size);
+        const auto raw_status = sysa_staging_admin_commit(handle_, name_text.get(), &data, &size);
         if (raw_status != SYSA_STATUS_OK)
         {
             return std::unexpected(detail::take_error(detail::to_status(raw_status)));

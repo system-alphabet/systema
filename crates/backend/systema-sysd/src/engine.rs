@@ -5,7 +5,7 @@
 //! 1. re-enumerate `/dev` (+ sysfs metadata when available),
 //! 2. upsert real-device units and re-evaluate match rules,
 //! 3. inject newly-materialised real devices into System A via the finder
-//!    staging area (UID-bound, timeless — safe to re-run),
+//!    staging area (name-keyed, timeless — safe to re-run),
 //! 4. publish `unit.state_update` for every unit whose state changed.
 
 use std::collections::{HashMap, HashSet};
@@ -173,7 +173,7 @@ fn reconcile(shared: &Arc<EngineShared>, devices: &[DeviceMeta]) -> Vec<String> 
 }
 
 /// Inject the given unit identities into System A via the finder staging
-/// area.  Staging is keyed by the caller's UID, so this process simply
+/// area.  Staging is keyed by name, so this process simply
 /// registers, commits, and both connections resolve to the same staging.
 async fn inject_units(shared: &Arc<EngineShared>, names: &[String]) {
     if names.is_empty() {

@@ -24,6 +24,7 @@ pub use systema_shared::{
     controller, error_code, finder, ir, manager, proto, staging_admin, unitstate_admin, worker_ipc,
 };
 
+pub mod auth;
 pub mod errors;
 pub mod event_bus;
 pub mod firstboot;

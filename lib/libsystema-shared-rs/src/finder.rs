@@ -58,7 +58,7 @@ impl UnitFinder {
         Ok(ack)
     }
 
-    /// Commit the staging area identified by the caller's UID and `name`.
+    /// Commit the staging area identified by `name`.
     pub async fn commit_units(&self, name: &str) -> Result<UnitRegistrationAck> {
         let stream = tokio::net::UnixStream::connect(&self.socket_path)
             .await
@@ -73,7 +73,6 @@ impl UnitFinder {
 
         let commit_msg = CommitUnits {
             name: name.to_string(),
-            uid: 0,
         };
         let commit_env =
             make_envelope(1, "system-f", "system-a", "finder.commit_units", commit_msg)?;
@@ -94,7 +93,7 @@ impl UnitFinder {
         Ok(ack)
     }
 
-    /// Query the staging area identified by the caller's UID and `name`.
+    /// Query the staging area identified by `name`.
     pub async fn query_staging(&self, name: &str) -> Result<StagingQueryResult> {
         let stream = tokio::net::UnixStream::connect(&self.socket_path)
             .await
@@ -109,7 +108,6 @@ impl UnitFinder {
 
         let query = StagingQuery {
             name: name.to_string(),
-            uid: 0,
         };
         let query_env = make_envelope(1, "system-f", "system-a", "staging.query", query)?;
         send_envelope(&mut framed, &query_env).await?;

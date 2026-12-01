@@ -159,31 +159,27 @@ message UnitSyncReport {
 // Sent by a System Worker to register discovered units as JSON-serialized
 // UnitIR values bound to the caller's PID.
 message RegisterUnits {
-    // Name for the staging area (not used for identity).
+    // Name of the staging area; it identifies the area.
     string name = 1;
     // JSON-serialized map of unit_id → UnitIR.
     bytes units_json = 2;
 }
 
 // Sent by a System Worker to commit its staging area.
-// The area is identified by the (uid, name) pair.
+// The area is identified by its name.
 message CommitUnits {
     // Name of the staging area to commit.
     string name = 1;
-    // Owner UID of the staging area to commit; 0 = caller's own UID.
-    // Non-root callers may only commit areas owned by their own UID;
-    // root may commit any staging area.
-    uint32 uid = 2;
+    // Former staging-owner UID: staging areas are now identified by name only.
+    reserved 2;
 }
 
 // Sent by a System Worker to query a staging area.
 message StagingQuery {
     // Name of the staging area to query.
     string name = 1;
-    // Owner UID of the staging area to query; 0 = caller's own UID.
-    // Non-root callers may only query areas owned by their own UID;
-    // root may query any staging area.
-    uint32 uid = 2;
+    // Former staging-owner UID: staging areas are now identified by name only.
+    reserved 2;
 }
 
 // Response to a StagingQuery (worker's own area).

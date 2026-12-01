@@ -12,9 +12,9 @@ pub struct SysaStagingAdmin {
     socket_path: String,
 }
 
-/// Opaque list of `(uid, name)` staging areas.
+/// Opaque list of staging-area names.
 pub struct SysaStagingList {
-    entries: Vec<(u32, CString)>,
+    entries: Vec<CString>,
 }
 
 /// Create a staging-admin client for the given control socket path.
@@ -29,7 +29,7 @@ pub extern "C" fn sysa_staging_admin_new(socket_path: *const c_char) -> *mut Sys
     })
 }
 
-/// List every staging area as `(uid, name)` pairs.
+/// List the name of every staging area.
 #[no_mangle]
 pub extern "C" fn sysa_staging_admin_list(
     admin: *const SysaStagingAdmin,
@@ -49,38 +49,10 @@ pub extern "C" fn sysa_staging_admin_list(
         };
         let entries = entries
             .into_iter()
-            .map(|(uid, name)| (uid, crate::ffi::sanitize(&name)))
+            .map(|name| crate::ffi::sanitize(&name))
             .collect();
         unsafe { *out = Box::into_raw(Box::new(SysaStagingList { entries })) };
         SysaStatus::Ok
-    })
-}
-
-/// Query every staging area owned by a UID (protobuf `AdminStagingResult`).
-#[no_mangle]
-pub extern "C" fn sysa_staging_admin_query_by_uid(
-    admin: *const SysaStagingAdmin,
-    uid: u32,
-    out: *mut *mut u8,
-    out_len: *mut usize,
-) -> SysaStatus {
-    ffi_try!(SysaStatus::Internal, {
-        if admin.is_null() {
-            return crate::error::fail(SysaStatus::InvalidArgument, "admin is null");
-        }
-        let path = unsafe { &*admin }.socket_path.clone();
-        let result = match crate::runtime::block_on(
-            async move { StagingAdmin::with_socket(path).query_by_uid(uid).await },
-            crate::runtime::DEFAULT_WAIT,
-        ) {
-            Ok(result) => result,
-            Err(status) => return status,
-        };
-        crate::ffi::check(crate::ffi::write_out_bytes(
-            out,
-            out_len,
-            result.encode_to_vec(),
-        ))
     })
 }
 
@@ -103,39 +75,6 @@ pub extern "C" fn sysa_staging_admin_query_by_name(
         let path = unsafe { &*admin }.socket_path.clone();
         let result = match crate::runtime::block_on(
             async move { StagingAdmin::with_socket(path).query_by_name(&name).await },
-            crate::runtime::DEFAULT_WAIT,
-        ) {
-            Ok(result) => result,
-            Err(status) => return status,
-        };
-        crate::ffi::check(crate::ffi::write_out_bytes(
-            out,
-            out_len,
-            result.encode_to_vec(),
-        ))
-    })
-}
-
-/// Run a staging-area query by `(uid, name)` (protobuf `AdminStagingResult`).
-#[no_mangle]
-pub extern "C" fn sysa_staging_admin_query(
-    admin: *const SysaStagingAdmin,
-    uid: u32,
-    name: *const c_char,
-    out: *mut *mut u8,
-    out_len: *mut usize,
-) -> SysaStatus {
-    ffi_try!(SysaStatus::Internal, {
-        if admin.is_null() {
-            return crate::error::fail(SysaStatus::InvalidArgument, "admin is null");
-        }
-        let name = match unsafe { crate::ffi::require_str(name, "name") } {
-            Ok(value) => value.to_string(),
-            Err(status) => return status,
-        };
-        let path = unsafe { &*admin }.socket_path.clone();
-        let result = match crate::runtime::block_on(
-            async move { StagingAdmin::with_socket(path).query(uid, &name).await },
             crate::runtime::DEFAULT_WAIT,
         ) {
             Ok(result) => result,
@@ -177,10 +116,11 @@ pub extern "C" fn sysa_staging_admin_query_all(
 }
 
 /// Commit a staging area (protobuf `AdminStagingResult`).
+///
+/// An empty `name` commits every staging area.
 #[no_mangle]
 pub extern "C" fn sysa_staging_admin_commit(
     admin: *const SysaStagingAdmin,
-    uid: u32,
     name: *const c_char,
     out: *mut *mut u8,
     out_len: *mut usize,
@@ -195,7 +135,7 @@ pub extern "C" fn sysa_staging_admin_commit(
         };
         let path = unsafe { &*admin }.socket_path.clone();
         let result = match crate::runtime::block_on(
-            async move { StagingAdmin::with_socket(path).commit(uid, &name).await },
+            async move { StagingAdmin::with_socket(path).commit(&name).await },
             crate::runtime::DEFAULT_WAIT,
         ) {
             Ok(result) => result,
@@ -221,22 +161,6 @@ pub extern "C" fn sysa_staging_list_len(list: *const SysaStagingList) -> usize {
     })
 }
 
-/// The UID of entry `index`; 0 when the index is out of range.
-#[no_mangle]
-pub extern "C" fn sysa_staging_list_uid(list: *const SysaStagingList, index: usize) -> u32 {
-    ffi_try!(0, {
-        if list.is_null() {
-            crate::error::fail(SysaStatus::InvalidArgument, "list is null");
-            return 0;
-        }
-        unsafe { &*list }
-            .entries
-            .get(index)
-            .map(|(uid, _)| *uid)
-            .unwrap_or(0)
-    })
-}
-
 /// The name of entry `index`; null when the index is out of range.
 #[no_mangle]
 pub extern "C" fn sysa_staging_list_name(
@@ -251,7 +175,7 @@ pub extern "C" fn sysa_staging_list_name(
         unsafe { &*list }
             .entries
             .get(index)
-            .map(|(_, name)| name.as_ptr())
+            .map(|name| name.as_ptr())
             .unwrap_or(std::ptr::null())
     })
 }

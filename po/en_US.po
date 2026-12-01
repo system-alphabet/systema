@@ -272,8 +272,8 @@ msgstr  "System-domain operations need root: re-run with sudo, or pass --user to
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 321
 #, rust-format
-msgid   "Permission denied (UID {uid}): only root or UID {sys_uid} may query staging areas."
-msgstr  "Permission denied (UID {uid}): only root or UID {sys_uid} may query staging areas."
+msgid   "Permission denied (UID {uid}): only root or UID {sys_uid} may access staging areas."
+msgstr  "Permission denied (UID {uid}): only root or UID {sys_uid} may access staging areas."
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 358
 #, rust-format
@@ -285,12 +285,6 @@ msgstr  "Permission denied (UID {uid}): only root or UID {sys_uid} may inspect u
 msgid   "unknown admin method '{other}'"
 msgstr  "unknown admin method '{other}'"
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1379
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 425
-#, rust-format
-msgid   "no staging area for UID {uid}"
-msgstr  "no staging area for UID {uid}"
-#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 440
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 471
 #, rust-format
@@ -299,13 +293,13 @@ msgstr  "commit of '{name}' failed: {msg}"
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 453
 #, rust-format
-msgid   "committed {committed} unit(s) for UID {uid}"
-msgstr  "committed {committed} unit(s) for UID {uid}"
+msgid   "committed {committed} unit(s)"
+msgstr  "committed {committed} unit(s)"
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 483
 #, rust-format
-msgid   "committed {count} unit(s) from staging area '{name}' (UID {uid})"
-msgstr  "committed {count} unit(s) from staging area '{name}' (UID {uid})"
+msgid   "committed {count} unit(s) from staging area '{name}'"
+msgstr  "committed {count} unit(s) from staging area '{name}'"
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 531
 #, rust-format
@@ -467,38 +461,18 @@ msgstr  "Failed to deserialize UnitIR JSON: {error}"
 #
 # File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1143
 #, rust-format
-msgid   "{count} units staged for UID {uid}."
-msgstr  "{count} units staged for UID {uid}."
-#
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1202
-#, rust-format
-msgid   "permission denied (UID {client_uid}): may only commit own staging areas"
-msgstr  "permission denied (UID {client_uid}): may only commit own staging areas"
+msgid   "{count} units staged in area '{name}'."
+msgstr  "{count} units staged in area '{name}'."
 #
 # File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1240
 #, rust-format
-msgid   "{count} units committed for UID {uid}."
-msgstr  "{count} units committed for UID {uid}."
-#
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1297
-#, rust-format
-msgid   "permission denied (UID {client_uid}): may only query own staging areas"
-msgstr  "permission denied (UID {client_uid}): may only query own staging areas"
+msgid   "{count} unit(s) committed from staging area '{name}'."
+msgstr  "{count} unit(s) committed from staging area '{name}'."
 #
 # File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1311
 #, rust-format
 msgid   "Failed to serialize staging units: {e}"
 msgstr  "Failed to serialize staging units: {e}"
-#
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1324
-#, rust-format
-msgid   "no staging area for UID {target_uid} with name '{name}'"
-msgstr  "no staging area for UID {target_uid} with name '{name}'"
-#
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1421
-#, rust-format
-msgid   "no staging area for UID {uid} with name '{name}'"
-msgstr  "no staging area for UID {uid} with name '{name}'"
 #
 # File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1436
 #, rust-format
@@ -833,12 +807,12 @@ msgid   "Run only the selected finders: file names, file paths, or directories; 
 msgstr  ""
 #
 # File: ../crates/backend/systema-sysf/src/main.rs, line: 78
-msgid   "Commit the UID-bound staging area."
-msgstr  "Commit the UID-bound staging area."
+msgid   "Commit the staging area."
+msgstr  "Commit the staging area."
 #
 # File: ../crates/backend/systema-sysf/src/main.rs, line: 81
-msgid   "Query the UID-bound staging area."
-msgstr  "Query the UID-bound staging area."
+msgid   "Query the staging area."
+msgstr  "Query the staging area."
 #
 # File: ../crates/backend/systema-sysf/src/main.rs, line: 85
 msgid   "Listen for reload notifications from System A."
@@ -2535,19 +2509,9 @@ msgstr  "(null)"
 msgid   "Invalid regex '{pattern}'."
 msgstr  "Invalid regex '{pattern}'."
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 213
-#, rust-format
-msgid   "Warning: UID {uid}: {message}"
-msgstr  "Warning: UID {uid}: {message}"
-#
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 246
 msgid   "No staging areas found."
 msgstr  "No staging areas found."
-#
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 268
-#, rust-format
-msgid   "Staging areas for UID {uid}: {message}"
-msgstr  "Staging areas for UID {uid}: {message}"
 #
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 277
 #, rust-format
@@ -2586,10 +2550,6 @@ msgstr  "When to use colors (always, auto, never)."
 msgid   "List staging areas and their contents."
 msgstr  "List staging areas and their contents."
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 304
-msgid   "Filter by UID (can be specified multiple times)."
-msgstr  "Filter by UID (can be specified multiple times)."
-#
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 307
 msgid   "Regex pattern(s) to match staging area name."
 msgstr  "Regex pattern(s) to match staging area name."
@@ -2597,10 +2557,6 @@ msgstr  "Regex pattern(s) to match staging area name."
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 311
 msgid   "Commit staging areas into the active unit set."
 msgstr  "Commit staging areas into the active unit set."
-#
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 347
-msgid   "Commit every staging area owned by this UID (default: 0, or the calling user's UID with --user)."
-msgstr  "Commit every staging area owned by this UID (default: 0, or the calling user's UID with --user)."
 #
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 399
 # File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 266

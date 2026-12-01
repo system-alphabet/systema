@@ -71,9 +71,9 @@ struct Args {
 
 #[derive(clap::Subcommand)]
 enum Command {
-    /// Commit the UID-bound staging area into the active set
+    /// Commit the staging area into the active set
     Commit,
-    /// Query the current UID-bound staging area contents
+    /// Query the current staging area contents
     Query,
     /// Listen for reload notifications from System A and re-run finders
     DaemonReload,
@@ -111,10 +111,10 @@ async fn main() -> Result<()> {
                 ))
             })
             .mut_subcommand("commit", |cmd| {
-                cmd.about(sysa::l10n::t_("Commit the UID-bound staging area."))
+                cmd.about(sysa::l10n::t_("Commit the staging area."))
             })
             .mut_subcommand("query", |cmd| {
-                cmd.about(sysa::l10n::t_("Query the UID-bound staging area."))
+                cmd.about(sysa::l10n::t_("Query the staging area."))
             })
             .mut_subcommand("daemon-reload", |cmd| {
                 cmd.about(sysa::l10n::t_(
@@ -252,7 +252,7 @@ fn is_executable(path: &Path) -> bool {
 /// Each finder is spawned and waited for before the next one starts, so the
 /// configured order (search-path order, or file-name order inside a
 /// directory) is also the execution order.  Each finder receives `--name`
-/// so all of them stage into the same UID-bound staging area.  A failing
+/// so all of them stage into the same named staging area.  A failing
 /// finder does not stop the others; the commit runs after every finder has
 /// exited.
 async fn run_finders(name: &str, filters: &[String]) -> Result<()> {

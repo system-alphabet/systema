@@ -86,22 +86,12 @@ enum ColorChoice {
 enum Commands {
     #[command(about = "List staging areas and their contents")]
     List {
-        #[arg(long, help = "Filter by UID (can be specified multiple times)")]
-        uid: Vec<u32>,
-
         #[arg(help = "Regex pattern(s) to match staging area name")]
         regex: Vec<String>,
     },
 
     #[command(about = "Commit staging areas into the active unit set")]
-    Commit {
-        #[arg(
-            short,
-            long,
-            help = "Commit every staging area owned by this UID (default: 0, or the calling user's UID with --user)"
-        )]
-        uid: Option<u32>,
-    },
+    Commit,
 }
 
 fn parse_units_json(bytes: &[u8]) -> Result<BTreeMap<String, Value>> {
@@ -117,7 +107,6 @@ fn print_json(entries: &[StagingAreaEntry]) -> Result<()> {
         .map(|e| {
             let units = parse_units_json(&e.units_json).unwrap_or_default();
             serde_json::json!({
-                "uid": e.uid,
                 "name": e.name,
                 "unit_count": e.unit_count,
                 "units": units,
@@ -130,13 +119,7 @@ fn print_json(entries: &[StagingAreaEntry]) -> Result<()> {
 }
 
 fn print_entry_friendly(entry: &StagingAreaEntry) -> Result<()> {
-    pager_println!(
-        "  {} {}  {} {}",
-        "UID:".bold().cyan(),
-        entry.uid.to_string().bold(),
-        "Name:".bold().cyan(),
-        entry.name.bold(),
-    );
+    pager_println!("  {} {}", "Name:".bold().cyan(), entry.name.bold(),);
 
     let units = parse_units_json(&entry.units_json)?;
     if units.is_empty() {
@@ -207,7 +190,7 @@ fn print_value(value: &Value, indent: &str) {
     }
 }
 
-async fn run_list(json: bool, uids: Vec<u32>, regex_strs: Vec<String>) -> Result<()> {
+async fn run_list(json: bool, regex_strs: Vec<String>) -> Result<()> {
     let admin = StagingAdmin::with_socket(sysa::paths::instance().control_socket_path);
 
     let regexes: Vec<Regex> = regex_strs
@@ -219,49 +202,17 @@ async fn run_list(json: bool, uids: Vec<u32>, regex_strs: Vec<String>) -> Result
         })
         .collect::<Result<Vec<_>>>()?;
 
-    let has_uid_filter = !uids.is_empty();
-    let has_regex_filter = !regexes.is_empty();
-
-    let entries: Vec<StagingAreaEntry> = if has_uid_filter {
-        let mut results = Vec::new();
-        for uid in &uids {
-            let result = admin.query_by_uid(*uid).await?;
-            if result.success {
-                results.extend(result.entries);
-            } else {
-                pager_eprintln!(
-                    "{}",
-                    l10n::fmt(
-                        l10n::t_("Warning: UID {uid}: {message}"),
-                        &[("uid", &uid.to_string()), ("message", &result.message)]
-                    )
-                    .yellow()
-                );
-            }
-        }
-        if has_regex_filter {
-            results
-                .into_iter()
-                .filter(|e| regexes.iter().any(|r| r.is_match(&e.name)))
-                .collect()
-        } else {
-            results
-        }
-    } else if has_regex_filter {
-        let all = admin.query_all().await?;
-        if !all.success {
-            anyhow::bail!("{}", all.message);
-        }
+    let all = admin.query_all().await?;
+    if !all.success {
+        anyhow::bail!("{}", all.message);
+    }
+    let entries: Vec<StagingAreaEntry> = if regexes.is_empty() {
+        all.entries
+    } else {
         all.entries
             .into_iter()
             .filter(|e| regexes.iter().any(|r| r.is_match(&e.name)))
             .collect()
-    } else {
-        let all = admin.query_all().await?;
-        if !all.success {
-            anyhow::bail!("{}", all.message);
-        }
-        all.entries
     };
 
     if entries.is_empty() {
@@ -280,18 +231,11 @@ async fn run_list(json: bool, uids: Vec<u32>, regex_strs: Vec<String>) -> Result
     Ok(())
 }
 
-async fn run_commit(uid: u32) -> Result<()> {
+async fn run_commit() -> Result<()> {
     let admin = StagingAdmin::with_socket(sysa::paths::instance().control_socket_path);
-    let result = admin.commit(uid, "").await?;
+    let result = admin.commit("").await?;
     if result.success {
-        pager_println!(
-            "{}",
-            l10n::fmt(
-                l10n::t_("Staging areas for UID {uid}: {message}"),
-                &[("uid", &uid.to_string()), ("message", &result.message)]
-            )
-            .green()
-        );
+        pager_println!("{}", result.message.green());
     } else {
         pager_eprintln!(
             "{}",
@@ -339,20 +283,12 @@ fn build_localized_cli() -> clap::Command {
         })
         .mut_subcommand("list", |cmd| {
             cmd.about(l10n::t_("List staging areas and their contents."))
-                .mut_arg("uid", |a| {
-                    a.help(l10n::t_("Filter by UID (can be specified multiple times)."))
-                })
                 .mut_arg("regex", |a| {
                     a.help(l10n::t_("Regex pattern(s) to match staging area name."))
                 })
         })
         .mut_subcommand("commit", |cmd| {
             cmd.about(l10n::t_("Commit staging areas into the active unit set."))
-                .mut_arg("uid", |a| {
-                    a.help(l10n::t_(
-                        "Commit every staging area owned by this UID (default: 0, or the calling user's UID with --user).",
-                    ))
-                })
         })
 }
 
@@ -374,7 +310,7 @@ async fn main_impl() -> Result<()> {
     // socket paths: scan argv first, then point the control socket at the
     // per-user instance.  clap still registers the flag (so `--help`
     // documents it); its parsed value is used below for the
-    // "instance not running" check and the `commit --uid` default.
+    // "instance not running" check.
     if std::env::args().any(|a| a == "--user") {
         std::env::set_var("SYSTEMA_CONTROL_SOCKET", sysa::paths::user_control_socket());
     }
@@ -450,31 +386,15 @@ async fn main_impl() -> Result<()> {
 
     let result = match matches.subcommand() {
         Some(("list", sub_m)) => {
-            let uids: Vec<u32> = sub_m
-                .get_many::<u32>("uid")
-                .unwrap_or_default()
-                .copied()
-                .collect();
             let regex_strs: Vec<String> = sub_m
                 .get_many::<String>("regex")
                 .unwrap_or_default()
                 .cloned()
                 .collect();
-            run_list(json, uids, regex_strs).await
+            run_list(json, regex_strs).await
         }
-        Some(("commit", sub_m)) => {
-            // Without `--uid` the system domain commits UID 0's areas (as
-            // before); with `--user` the natural default is the calling
-            // user's own UID — the per-user instance only ever sees the
-            // caller's staging areas anyway.
-            let uid = sub_m.get_one::<u32>("uid").copied().unwrap_or(if user {
-                unsafe { libc::geteuid() }
-            } else {
-                0
-            });
-            run_commit(uid).await
-        }
-        None => run_list(json, vec![], vec![]).await,
+        Some(("commit", _)) => run_commit().await,
+        None => run_list(json, vec![]).await,
         _ => {
             let mut cmd = build_localized_cli();
             cmd.print_help()?;

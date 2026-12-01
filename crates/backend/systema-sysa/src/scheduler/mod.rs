@@ -3270,8 +3270,8 @@ mod tests {
             .into_iter()
             .map(|ir| (ir.id.clone(), ir))
             .collect();
-        state.init_staging_area(42, "finder", units).unwrap();
-        state.commit_staging(42, "finder").unwrap();
+        state.init_staging_area("finder", units).unwrap();
+        state.commit_staging("finder").unwrap();
         let path = build_unit_config(&state.units["acpid.path"], &state.units, "");
         let path = sysa::ir::config::parse_json(&path.config_json).unwrap();
         assert_eq!(
