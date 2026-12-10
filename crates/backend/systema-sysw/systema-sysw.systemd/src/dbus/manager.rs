@@ -9,6 +9,7 @@
 //! every other request made against logind queues up behind that one reply.
 
 use std::os::fd::AsRawFd;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use tracing::{debug, info};
 use zbus::interface;
@@ -694,6 +695,20 @@ impl ManagerInterface {
         }
     }
 }
+
+// --------------------------------------------------------------------------
+// Writable manager state
+// --------------------------------------------------------------------------
+
+// The shim arms no hardware or kernel watchdog, so the timeout overrides are
+// recorded — and reported back verbatim — without arming anything.
+static RUNTIME_WATCHDOG_USEC: AtomicU64 = AtomicU64::new(0);
+static REBOOT_WATCHDOG_USEC: AtomicU64 = AtomicU64::new(0);
+static KEXEC_WATCHDOG_USEC: AtomicU64 = AtomicU64::new(0);
+
+// Nothing pings a service watchdog yet, but the flag is writable like
+// systemd's so `systemctl` can toggle it without an error.
+static SERVICE_WATCHDOGS: AtomicBool = AtomicBool::new(true);
 
 #[interface(name = "org.freedesktop.systemd1.Manager")]
 impl ManagerInterface {
@@ -1909,13 +1924,23 @@ impl ManagerInterface {
     }
 
     #[zbus(property)]
-    fn log_level(&self) -> &str {
-        "warn"
+    fn log_level(&self) -> String {
+        sysa::logging::log_level()
     }
 
     #[zbus(property)]
-    fn log_target(&self) -> &str {
-        "journal"
+    fn set_log_level(&self, level: String) -> zbus::fdo::Result<()> {
+        super::log_control::apply_log_level(&level, true)
+    }
+
+    #[zbus(property)]
+    fn log_target(&self) -> String {
+        super::log_control::log_target()
+    }
+
+    #[zbus(property)]
+    fn set_log_target(&self, target: String) -> zbus::fdo::Result<()> {
+        super::log_control::apply_log_target(&target)
     }
 
     #[zbus(property)]
@@ -1986,22 +2011,42 @@ impl ManagerInterface {
 
     #[zbus(property)]
     fn runtime_watchdog_u_sec(&self) -> u64 {
-        0
+        RUNTIME_WATCHDOG_USEC.load(Ordering::Relaxed)
+    }
+
+    #[zbus(property)]
+    fn set_runtime_watchdog_u_sec(&self, usec: u64) {
+        RUNTIME_WATCHDOG_USEC.store(usec, Ordering::Relaxed);
     }
 
     #[zbus(property)]
     fn reboot_watchdog_u_sec(&self) -> u64 {
-        0
+        REBOOT_WATCHDOG_USEC.load(Ordering::Relaxed)
+    }
+
+    #[zbus(property)]
+    fn set_reboot_watchdog_u_sec(&self, usec: u64) {
+        REBOOT_WATCHDOG_USEC.store(usec, Ordering::Relaxed);
     }
 
     #[zbus(property)]
     fn k_exec_watchdog_u_sec(&self) -> u64 {
-        0
+        KEXEC_WATCHDOG_USEC.load(Ordering::Relaxed)
+    }
+
+    #[zbus(property)]
+    fn set_k_exec_watchdog_u_sec(&self, usec: u64) {
+        KEXEC_WATCHDOG_USEC.store(usec, Ordering::Relaxed);
     }
 
     #[zbus(property)]
     fn service_watchdogs(&self) -> bool {
-        true
+        SERVICE_WATCHDOGS.load(Ordering::Relaxed)
+    }
+
+    #[zbus(property)]
+    fn set_service_watchdogs(&self, enabled: bool) {
+        SERVICE_WATCHDOGS.store(enabled, Ordering::Relaxed);
     }
 
     #[zbus(property)]

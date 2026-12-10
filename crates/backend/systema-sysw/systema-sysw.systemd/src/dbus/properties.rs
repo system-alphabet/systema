@@ -816,12 +816,72 @@ impl ManagerProperties {
 
     async fn handle_set(
         &self,
+        server: &ObjectServer,
         connection: &Connection,
         msg: &zbus::message::Message,
+        emitter: &SignalEmitter<'_>,
     ) -> zbus::Result<()> {
-        let err =
-            fdo::Error::PropertyReadOnly(sysa::l10n::t_("Properties are read-only").to_string());
-        connection.reply_dbus_error(&msg.header(), err).await?;
+        let header = msg.header();
+        let body = msg.body();
+        let (iface_name, prop_name, value): (String, String, OwnedValue) = match body.deserialize()
+        {
+            Ok(r) => r,
+            Err(e) => {
+                let err = fdo::Error::InvalidArgs(sysa::l10n::fmt(
+                    sysa::l10n::t_("Bad arguments: {e}."),
+                    &[("e", &e.to_string())],
+                ));
+                connection.reply_dbus_error(&msg.header(), err).await?;
+                return Ok(());
+            }
+        };
+        if iface_name != "org.freedesktop.systemd1.Manager" {
+            let err = fdo::Error::UnknownInterface(sysa::l10n::fmt(
+                sysa::l10n::t_("Unknown interface '{iface_name}'."),
+                &[("iface_name", &iface_name.to_string())],
+            ));
+            connection.reply_dbus_error(&msg.header(), err).await?;
+            return Ok(());
+        }
+
+        // Only the manager's writable properties have a setter.  Driving
+        // zbus's own dispatch keeps the setter's error names and its
+        // `PropertiesChanged` emission identical to a plain zbus object.
+        let obj = ManagerInterface::new(self.ctx.clone());
+        let value: zbus::Variant<'_> = value.into();
+        match Interface::set(
+            &obj,
+            &prop_name,
+            &value,
+            server,
+            connection,
+            Some(&header),
+            emitter,
+        ) {
+            DispatchResult::Async(setter) => match setter.await {
+                Ok(()) => connection.reply(&header, &()).await?,
+                Err(e) => connection.reply_dbus_error(&msg.header(), e).await?,
+            },
+            _ => {
+                // `set` reports an unknown name and a read-only property the
+                // same way, so ask the interface which of the two it is.
+                let known = Interface::get(&obj, &prop_name, server, connection, None, emitter)
+                    .await
+                    .is_some();
+                let err = if known {
+                    fdo::Error::PropertyReadOnly(sysa::l10n::fmt(
+                        sysa::l10n::t_("Property '{prop_name}' is read-only."),
+                        &[("prop_name", &prop_name.to_string())],
+                    ))
+                } else {
+                    fdo::Error::UnknownProperty(sysa::l10n::fmt(
+                        sysa::l10n::t_("Unknown property '{prop_name}'."),
+                        &[("prop_name", &prop_name.to_string())],
+                    ))
+                };
+                connection.reply_dbus_error(&msg.header(), err).await?;
+            }
+        }
         Ok(())
     }
 }
@@ -895,11 +955,14 @@ impl Interface for ManagerProperties {
                         .map_err(box_dbus_error)
                 }))
             }
-            "Set" => DispatchResult::Async(Box::pin(async move {
-                self.handle_set(connection, msg)
-                    .await
-                    .map_err(box_dbus_error)
-            })),
+            "Set" => {
+                let emitter = emitter.clone();
+                DispatchResult::Async(Box::pin(async move {
+                    self.handle_set(server, connection, msg, &emitter)
+                        .await
+                        .map_err(box_dbus_error)
+                }))
+            }
             _ => DispatchResult::NotFound,
         }
     }

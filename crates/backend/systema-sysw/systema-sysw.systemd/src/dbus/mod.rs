@@ -10,6 +10,7 @@ pub mod automount_obj;
 pub mod device_obj;
 pub mod introspect;
 pub mod job_obj;
+pub mod log_control;
 pub mod manager;
 pub mod mount_obj;
 pub mod path_obj;
@@ -340,6 +341,16 @@ pub async fn run_dbus(ctx: &Arc<BridgeContext>) -> zbus::Result<zbus::Connection
     .map_err(|_| {
         zbus::Error::Handshake(sysa::l10n::t_("timed out connecting to the bus").to_string())
     })??;
+
+    // systemd serves `org.freedesktop.LogControl1` on its own path; clients
+    // (`systemctl log-level`, tests) look it up there, not on the manager.
+    if let Err(e) = conn
+        .object_server()
+        .at(log_control::LOG_CONTROL_PATH, log_control::LogControl1)
+        .await
+    {
+        warn!("Failed to register org.freedesktop.LogControl1: {}", e);
+    }
 
     // Replace zbus's built-in org.freedesktop.DBus.Properties on the manager
     // with our systemd-flavoured custom implementation.

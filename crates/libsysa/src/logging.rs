@@ -26,7 +26,9 @@
 use std::fs::File;
 use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{OnceLock, RwLock};
+use tracing_subscriber::layer::SubscriberExt as _;
+use tracing_subscriber::util::SubscriberInitExt as _;
 use tracing_subscriber::EnvFilter;
 
 /// Where this process's file sink went; set once by [`init`].
@@ -56,6 +58,104 @@ impl LogTarget {
 
 /// The target [`init`] resolved for this process, once it has run.
 static RESOLVED: OnceLock<LogTarget> = OnceLock::new();
+
+/// Swaps the active filter at runtime; installed by [`init`] when this process
+/// installed a subscriber.
+static RELOADER: OnceLock<Box<dyn Fn(EnvFilter) -> Result<(), String> + Send + Sync>> =
+    OnceLock::new();
+
+/// The log level name [`log_level`] reports back.
+static LEVEL_NAME: RwLock<String> = RwLock::new(String::new());
+
+/// The `--log-level` value this process started with, so a client can restore
+/// it by setting the level to the empty string.
+static INITIAL_LEVEL: RwLock<String> = RwLock::new(String::new());
+
+/// Canonical systemd log-level names, indexed by syslog severity.
+const LEVEL_NAMES: [&str; 8] = [
+    "emerg", "alert", "crit", "err", "warning", "notice", "info", "debug",
+];
+
+/// Why [`set_log_level`] refused a level name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SetLogLevelError {
+    /// Not a systemd log level name and not a severity number.
+    UnknownLevel,
+    /// The name was understood, but this process has no subscriber to filter.
+    NotApplied,
+}
+
+/// Map a syslog severity onto the closest `tracing` level directive.
+fn directive_for(severity: usize) -> &'static str {
+    match severity {
+        0..=3 => "error",
+        4 => "warn",
+        5..=6 => "info",
+        _ => "debug",
+    }
+}
+
+/// Resolve a systemd log level name — or its numeric spelling `0`–`7` — to the
+/// canonical name and the `tracing` directive implementing it.
+fn parse_level(name: &str) -> Option<(&'static str, &'static str)> {
+    let severity = match LEVEL_NAMES.iter().position(|known| *known == name) {
+        Some(severity) => severity,
+        None => name
+            .parse::<usize>()
+            .ok()
+            .filter(|n| *n < LEVEL_NAMES.len())?,
+    };
+    Some((LEVEL_NAMES[severity], directive_for(severity)))
+}
+
+fn set_level_name(name: &str) {
+    if let Ok(mut level) = LEVEL_NAME.write() {
+        *level = name.to_string();
+    }
+}
+
+fn apply_filter(directive: &str) -> Result<(), SetLogLevelError> {
+    match RELOADER.get() {
+        Some(reload) => reload(EnvFilter::new(directive)).map_err(|e| {
+            tracing::warn!("Cannot apply log level '{directive}': {e}");
+            SetLogLevelError::NotApplied
+        }),
+        None => Err(SetLogLevelError::NotApplied),
+    }
+}
+
+/// The log level name last reported by [`init`] or accepted by
+/// [`set_log_level`] — the value a `LogLevel` D-Bus property reads back.
+pub fn log_level() -> String {
+    LEVEL_NAME
+        .read()
+        .map(|level| level.clone())
+        .unwrap_or_default()
+}
+
+/// Switch the active filter to the systemd log level `name`.
+///
+/// Accepts the names systemd accepts (`emerg`, `alert`, `crit`, `err`,
+/// `warning`, `notice`, `info`, `debug`) and their numeric spellings, then
+/// reports the canonical name back through [`log_level`].  `tracing` has one
+/// level less than syslog, so `emerg`…`err` all select `error`.
+pub fn set_log_level(name: &str) -> Result<(), SetLogLevelError> {
+    let (canonical, directive) = parse_level(name).ok_or(SetLogLevelError::UnknownLevel)?;
+    apply_filter(directive)?;
+    set_level_name(canonical);
+    Ok(())
+}
+
+/// Return to the level this process was started with (its `--log-level`).
+pub fn restore_log_level() -> Result<(), SetLogLevelError> {
+    let initial = INITIAL_LEVEL
+        .read()
+        .map(|level| level.clone())
+        .unwrap_or_default();
+    apply_filter(&initial)?;
+    set_level_name(&initial);
+    Ok(())
+}
 
 /// [`LogTarget::child_file`] of this process's own target: the `--log-file`
 /// value to hand a child component `binary`.  Before [`init`] — or when
@@ -314,6 +414,10 @@ pub fn init(opts: Options<'_>) -> LogTarget {
             EnvFilter::new("warn")
         }
     };
+    if let Ok(mut initial) = INITIAL_LEVEL.write() {
+        *initial = opts.level.to_string();
+    }
+    set_level_name(opts.level);
 
     let writer: Option<Box<dyn Write + Send>> = match (opts.stderr, opened) {
         (true, Some((_, file))) => Some(Box::new(TeeWriter {
@@ -327,11 +431,18 @@ pub fn init(opts: Options<'_>) -> LogTarget {
     };
     if let Some(writer) = writer {
         let ansi = opts.stderr && std::io::stderr().is_terminal();
+        // A reload layer keeps the filter swappable: the D-Bus `LogLevel`
+        // property must change what is logged, not just what it reports.
+        let (filter_layer, handle) = tracing_subscriber::reload::Layer::new(filter);
         tracing_subscriber::fmt()
             .with_ansi(ansi)
-            .with_env_filter(filter)
             .with_writer(std::sync::Mutex::new(writer))
+            .finish()
+            .with(filter_layer)
             .init();
+        let _ = RELOADER.set(Box::new(move |filter: EnvFilter| {
+            handle.reload(filter).map_err(|e| e.to_string())
+        }));
         // Record the paths this run actually resolved: environments are
         // volatile, env vars and CLI flags can change them between runs.
         let record = match &target {
@@ -434,6 +545,24 @@ mod tests {
         );
         // Before init nothing is resolved: the child gets `-`.
         assert_eq!(child_log_file("systema-sysa"), PathBuf::from("-"));
+    }
+
+    #[test]
+    fn log_levels_map_onto_tracing_directives() {
+        assert_eq!(parse_level("debug"), Some(("debug", "debug")));
+        assert_eq!(parse_level("info"), Some(("info", "info")));
+        assert_eq!(parse_level("notice"), Some(("notice", "info")));
+        assert_eq!(parse_level("warning"), Some(("warning", "warn")));
+        assert_eq!(parse_level("err"), Some(("err", "error")));
+        assert_eq!(parse_level("emerg"), Some(("emerg", "error")));
+        // systemd also accepts the numeric severity.
+        assert_eq!(parse_level("7"), Some(("debug", "debug")));
+        assert_eq!(parse_level("4"), Some(("warning", "warn")));
+        // No trace level, no aliases, no filter expressions.
+        assert_eq!(parse_level("trace"), None);
+        assert_eq!(parse_level("warn"), None);
+        assert_eq!(parse_level("8"), None);
+        assert_eq!(parse_level(""), None);
     }
 
     #[test]

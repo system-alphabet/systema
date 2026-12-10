@@ -16,6 +16,7 @@ use zbus::object_server::Interface;
 use super::automount_obj::AutomountObject;
 use super::device_obj::DeviceObject;
 use super::job_obj::JobObject;
+use super::log_control::{LogControl1, LOG_CONTROL_INTERFACE, LOG_CONTROL_PATH};
 use super::manager::ManagerInterface;
 use super::mount_obj::MountObject;
 use super::path_obj::PathObject;
@@ -131,6 +132,7 @@ fn render_list() -> String {
     for interface in UNIT_TYPE_INTERFACES {
         writeln!(out, "{UNIT_PATH}\t{interface}").unwrap();
     }
+    writeln!(out, "{LOG_CONTROL_PATH}\t{LOG_CONTROL_INTERFACE}").unwrap();
     out
 }
 
@@ -150,6 +152,9 @@ fn resolve(pattern: &str) -> Result<(&'static str, Vec<&'static str>)> {
     }
     if let Some(interface) = UNIT_TYPE_INTERFACES.iter().find(|name| **name == pattern) {
         return Ok((UNIT_PATH, vec![UNIT_INTERFACE, interface]));
+    }
+    if pattern == LOG_CONTROL_PATH || pattern == LOG_CONTROL_INTERFACE {
+        return Ok((LOG_CONTROL_PATH, vec![LOG_CONTROL_INTERFACE]));
     }
 
     let kind = if zbus::names::InterfaceName::try_from(pattern).is_ok() {
@@ -210,6 +215,7 @@ fn interface_for(name: &str, ctx: &Arc<BridgeContext>) -> Box<dyn Interface> {
             unit_name,
         }),
         "org.freedesktop.systemd1.Target" => Box::new(TargetObject),
+        LOG_CONTROL_INTERFACE => Box::new(LogControl1),
         "org.freedesktop.systemd1.Timer" => Box::new(TimerObject {
             ctx: ctx.clone(),
             unit_name,
@@ -279,7 +285,7 @@ mod tests {
     fn list_has_one_tab_separated_pair_per_interface() {
         let list = render_list();
         let lines: Vec<&str> = list.lines().collect();
-        assert_eq!(lines.len(), 3 + UNIT_TYPE_INTERFACES.len());
+        assert_eq!(lines.len(), 4 + UNIT_TYPE_INTERFACES.len());
         assert_eq!(
             lines[0],
             "/org/freedesktop/systemd1\torg.freedesktop.systemd1.Manager"
@@ -292,11 +298,15 @@ mod tests {
             lines[2],
             "/org/freedesktop/systemd1/unit\torg.freedesktop.systemd1.Unit"
         );
-        for line in lines {
+        for line in &lines[..lines.len() - 1] {
             let (path, interface) = line.split_once('\t').unwrap();
             assert!(path.starts_with("/org/freedesktop/systemd1"));
             assert!(interface.starts_with("org.freedesktop.systemd1."));
         }
+        assert_eq!(
+            *lines.last().unwrap(),
+            "/org/freedesktop/LogControl1\torg.freedesktop.LogControl1"
+        );
     }
 
     #[test]
@@ -354,6 +364,40 @@ mod tests {
         let xml = render("org.freedesktop.systemd1.Service").unwrap();
         assert!(xml.contains("\n  <property name=\"BusName\" type=\"s\" access=\"read\"/>"));
         assert!(!xml.contains("\n   <property"));
+    }
+
+    #[test]
+    fn manager_exposes_systemds_writable_properties() {
+        let xml = render(MANAGER_PATH).unwrap();
+        for (property, ty) in [
+            ("LogLevel", "s"),
+            ("LogTarget", "s"),
+            ("RuntimeWatchdogUSec", "t"),
+            ("RebootWatchdogUSec", "t"),
+            ("KExecWatchdogUSec", "t"),
+            ("ServiceWatchdogs", "b"),
+        ] {
+            let declared =
+                format!("<property name=\"{property}\" type=\"{ty}\" access=\"readwrite\"/>");
+            assert!(xml.contains(&declared), "{property} is writable");
+        }
+        // Everything else stays read-only, as systemd declares it.
+        assert!(xml.contains("<property name=\"NNames\" type=\"u\" access=\"read\"/>"));
+    }
+
+    #[test]
+    fn log_control_properties_match_systemd() {
+        let xml = render(LOG_CONTROL_PATH).unwrap();
+        assert!(xml.contains("<interface name=\"org.freedesktop.LogControl1\">"));
+        assert!(xml.contains("<property name=\"LogLevel\" type=\"s\" access=\"readwrite\"/>"));
+        assert!(xml.contains("<property name=\"LogTarget\" type=\"s\" access=\"readwrite\"/>"));
+        assert!(xml.contains("<property name=\"SyslogIdentifier\" type=\"s\" access=\"read\"/>"));
+        // The interface is properties-only.
+        let start = xml
+            .find("<interface name=\"org.freedesktop.LogControl1\">")
+            .unwrap();
+        let block = &xml[start..];
+        assert!(!block[..block.find("</interface>").unwrap()].contains("<method"));
     }
 
     #[test]
