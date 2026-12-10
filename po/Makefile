@@ -42,8 +42,7 @@ $(POTFILE): $(SOURCES)
 		--output=$(abspath $(POTFILE)) \
 		--strict \
 		--indent \
-		--add-location \
-		--itstool \
+		--no-location \
 		--no-wrap \
 		--copyright-holder="$(COPYRIGHT_HOLDER)" \
 		--package-name="$(PACKAGE_NAME)" \
@@ -69,7 +68,7 @@ new-po:
 	$(ECHO) "Creating $$LANGUAGE.po (charset: $$CHARSET)"; \
 	$(MAKE) $(POTFILE); \
 	$(MSGINIT) --input=$(POTFILE) --no-wrap --locale=$$LANGUAGE --output=$$LANGUAGE.po --no-translator; \
-	$(SED) -i 's/charset=CHARSET/charset='$$CHARSET'/' $$LANGUAGE.po
+	$(SED) -i 's/charset=CHARSET/charset='$$CHARSET'/' $$LANGUAGE.po; \
 	$(SED) -i 's/Automatically generated/ChenPi11 <wushengwuxi-msctinoulk@outlook.com>/' $$LANGUAGE.po
 
 # --no-fuzzy-matching: a message that is new to the reference must land as
@@ -82,7 +81,7 @@ update-po: $(POTFILE)
 	@for po in *.po; do \
 		if [ -f "$$po" ]; then \
 			$(ECHO) "Updating $$po"; \
-			$(MSGMERGE) --update --indent --add-location --strict --no-fuzzy-matching --no-wrap --verbose --backup=off "$$po" $(POTFILE); \
+			$(MSGMERGE) --update --indent --no-location --strict --no-fuzzy-matching --no-wrap --verbose --backup=off "$$po" $(POTFILE); \
 		fi; \
 	done
 	@$(ECHO) "All po files updated."

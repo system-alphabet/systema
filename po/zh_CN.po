@@ -4,3379 +4,2531 @@
 # This file is distributed under the same license as the systema package.
 # ChenPi11 <wushengwuxi-msctinoulk@outlook.com>, 2026.
 #
-msgid   ""
-msgstr  "Project-Id-Version: systema 0.0.1\n"
-        "Report-Msgid-Bugs-To: https://github.com/system-alphabet/systema/issues\n"
-        "POT-Creation-Date: 2026-12-10 20:28+0800\n"
-        "PO-Revision-Date: 2026-10-03 18:07+0800\n"
-        "Last-Translator: ChenPi11 <wushengwuxi-msctinoulk@outlook.com>\n"
-        "Language-Team: none\n"
-        "Language: zh_CN\n"
-        "MIME-Version: 1.0\n"
-        "Content-Type: text/plain; charset=UTF-8\n"
-        "Content-Transfer-Encoding: 8bit\n"
+msgid ""
+msgstr ""
+"Project-Id-Version: systema 0.0.1\n"
+"Report-Msgid-Bugs-To: https://github.com/system-alphabet/systema/issues\n"
+"POT-Creation-Date: 2026-12-10 20:42+0800\n"
+"PO-Revision-Date: 2026-12-10 20:42+0800\n"
+"Last-Translator: ChenPi11 <wushengwuxi-msctinoulk@outlook.com>\n"
+"Language-Team: none\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
 #
-# File: ../crates/libsysa/src/logging.rs, line: 165
-# File: ../crates/libsysa/src/logging.rs, line: 262
 #, rust-format
-msgid   "Cannot open log file {path} ({e}); falling back to stderr"
-msgstr  "无法打开日志文件 {path}（{e}）；回退到 stderr"
+msgid "Cannot open log file {path} ({e}); falling back to stderr"
+msgstr "无法打开日志文件 {path}（{e}）；回退到 stderr"
+
 #
-# File: ../crates/libsysa/src/logging.rs, line: 304
 #, rust-format
-msgid   "Invalid log level '{level}' ({e}); using warn"
-msgstr  "无效的日志级别“{level}”（{e}）；使用 warn"
+msgid "Invalid log level '{level}' ({e}); using warn"
+msgstr "无效的日志级别“{level}”（{e}）；使用 warn"
+
 #
-# File: ../crates/libsysa/src/finder.rs, line: 37
-# File: ../crates/libsysa/src/finder.rs, line: 72
-# File: ../crates/libsysa/src/finder.rs, line: 108
-# File: ../crates/libsysa/src/staging_admin.rs, line: 69
-# File: ../crates/libsysa/src/unitstate_admin.rs, line: 44
 #, rust-format
-msgid   "Failed to connect to System A: {e}"
-msgstr  "无法连接到 System A：{e}"
+msgid "Failed to connect to System A: {e}"
+msgstr "无法连接到 System A：{e}"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 29
 #, rust-format
-msgid   "Failed to connect to System A: {e}. System-domain operations need root: re-run with sudo, or pass --user to manage the per-user instance."
-msgstr  "连接 System A 失败：{e}。系统域操作需要 root：请加 sudo 重新运行，或使用 --user 管理用户实例。"
+msgid "Failed to connect to System A: {e}. System-domain operations need root: re-run with sudo, or pass --user to manage the per-user instance."
+msgstr "连接 System A 失败：{e}。系统域操作需要 root：请加 sudo 重新运行，或使用 --user 管理用户实例。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 28
-# File: ../crates/libsysa/src/worker_ipc.rs, line: 255
-msgid   "Failed to encode Envelope."
-msgstr  "无法编码 Envelope。"
+msgid "Failed to encode Envelope."
+msgstr "无法编码 Envelope。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 32
-msgid   "Failed to send Envelope frame."
-msgstr  "无法发送 Envelope 帧。"
+msgid "Failed to send Envelope frame."
+msgstr "无法发送 Envelope 帧。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 43
-msgid   "Frame receive error."
-msgstr  "帧接收错误。"
+msgid "Frame receive error."
+msgstr "帧接收错误。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 46
-msgid   "Failed to decode Envelope."
-msgstr  "无法解码 Envelope。"
+msgid "Failed to decode Envelope."
+msgstr "无法解码 Envelope。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 63
-msgid   "Failed to encode payload."
-msgstr  "无法编码载荷。"
+msgid "Failed to encode payload."
+msgstr "无法编码载荷。"
+
 #
-# File: ../crates/libsysa-ipc/src/ipc.rs, line: 143
-msgid   "peer closed the connection during the IPC version exchange"
-msgstr  ""
+msgid "peer closed the connection during the IPC version exchange"
+msgstr "对端在 IPC 版本交换期间关闭了连接"
+
 #
-# File: ../crates/libsysa-ipc/src/ipc.rs, line: 148
 #, rust-format
-msgid   "unexpected reply '{method}' during the IPC version exchange"
-msgstr  ""
+msgid "unexpected reply '{method}' during the IPC version exchange"
+msgstr "IPC 版本交换期间收到意外回复“{method}”"
+
 #
-# File: ../crates/libsysa-ipc/src/ipc.rs, line: 153
-msgid   "unreadable ipc.version.result payload"
-msgstr  ""
+msgid "unreadable ipc.version.result payload"
+msgstr "无法读取 ipc.version.result 载荷"
+
 #
-# File: ../crates/libsysa-ipc/src/ipc.rs, line: 157
 #, rust-format
-msgid   "incompatible IPC version: we speak {mine}, the peer announced {theirs}: {message}"
-msgstr  ""
+msgid "incompatible IPC version: we speak {mine}, the peer announced {theirs}: {message}"
+msgstr "IPC 版本不兼容：我们使用 {mine}，对端声明 {theirs}：{message}"
+
 #
-# File: ../crates/libsysa-ipc/src/ipc.rs, line: 195
 #, rust-format
-msgid   "this build pins IPC version {have}; the peer announced {want}"
-msgstr  ""
+msgid "this build pins IPC version {have}; the peer announced {want}"
+msgstr "此构建固定使用 IPC 版本 {have}；对端声明 {want}"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 83
-msgid   "SCM_RIGHTS send task panicked."
-msgstr  "SCM_RIGHTS 发送任务发生 panic。"
+msgid "SCM_RIGHTS send task panicked."
+msgstr "SCM_RIGHTS 发送任务发生 panic。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 92
-msgid   "SCM_RIGHTS recv task panicked."
-msgstr  "SCM_RIGHTS 接收任务发生 panic。"
+msgid "SCM_RIGHTS recv task panicked."
+msgstr "SCM_RIGHTS 接收任务发生 panic。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 117
-msgid   "CMSG_FIRSTHDR returned null."
-msgstr  "CMSG_FIRSTHDR 返回空指针。"
+msgid "CMSG_FIRSTHDR returned null."
+msgstr "CMSG_FIRSTHDR 返回空指针。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 135
 #, rust-format
-msgid   "sendmsg (SCM_RIGHTS) failed: {e}."
-msgstr  "sendmsg (SCM_RIGHTS) 失败：{e}。"
+msgid "sendmsg (SCM_RIGHTS) failed: {e}."
+msgstr "sendmsg (SCM_RIGHTS) 失败：{e}。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 174
 #, rust-format
-msgid   "recvmsg (SCM_RIGHTS) failed: {e}."
-msgstr  "recvmsg (SCM_RIGHTS) 失败：{e}。"
+msgid "recvmsg (SCM_RIGHTS) failed: {e}."
+msgstr "recvmsg (SCM_RIGHTS) 失败：{e}。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 182
-msgid   "fdpass connection closed while waiting for a listener fd."
-msgstr  "等待监听 fd 时 fdpass 连接已关闭。"
+msgid "fdpass connection closed while waiting for a listener fd."
+msgstr "等待监听 fd 时 fdpass 连接已关闭。"
+
 #
-# File: ../crates/libsysa/src/ipc.rs, line: 199
-msgid   "recvmsg did not contain SCM_RIGHTS fd."
-msgstr  "recvmsg 未包含 SCM_RIGHTS fd。"
+msgid "recvmsg did not contain SCM_RIGHTS fd."
+msgstr "recvmsg 未包含 SCM_RIGHTS fd。"
+
 #
-# File: ../crates/libsysa/src/finder.rs, line: 51
-# File: ../crates/libsysa/src/finder.rs, line: 87
-msgid   "System A disconnected before sending ack."
-msgstr  "System A 在发送 ack 之前断开连接。"
+msgid "System A disconnected before sending ack."
+msgstr "System A 在发送 ack 之前断开连接。"
+
 #
-# File: ../crates/libsysa/src/finder.rs, line: 56
-# File: ../crates/libsysa/src/finder.rs, line: 92
 #, rust-format
-msgid   "Expected 'finder.ack', got '{method}'"
-msgstr  "期望“finder.ack”，实际“{method}”"
+msgid "Expected 'finder.ack', got '{method}'"
+msgstr "期望“finder.ack”，实际“{method}”"
+
 #
-# File: ../crates/libsysa/src/finder.rs, line: 62
-# File: ../crates/libsysa/src/finder.rs, line: 98
-msgid   "Failed to decode UnitRegistrationAck"
-msgstr  "无法解码 UnitRegistrationAck"
+msgid "Failed to decode UnitRegistrationAck"
+msgstr "无法解码 UnitRegistrationAck"
+
 #
-# File: ../crates/libsysa/src/finder.rs, line: 123
-msgid   "System A disconnected before sending query result."
-msgstr  "System A 在发送查询结果之前断开连接。"
+msgid "System A disconnected before sending query result."
+msgstr "System A 在发送查询结果之前断开连接。"
+
 #
-# File: ../crates/libsysa/src/finder.rs, line: 129
 #, rust-format
-msgid   "Expected 'staging.query_result', got '{method}'"
-msgstr  "期望“staging.query_result”，实际“{method}”"
+msgid "Expected 'staging.query_result', got '{method}'"
+msgstr "期望“staging.query_result”，实际“{method}”"
+
 #
-# File: ../crates/libsysa/src/finder.rs, line: 135
-msgid   "Failed to decode StagingQueryResult"
-msgstr  "无法解码 StagingQueryResult"
+msgid "Failed to decode StagingQueryResult"
+msgstr "无法解码 StagingQueryResult"
+
 #
-# File: ../crates/libsysa/src/staging_admin.rs, line: 85
-msgid   "System A disconnected before admin result."
-msgstr  "System A 在返回管理结果之前断开连接。"
+msgid "System A disconnected before admin result."
+msgstr "System A 在返回管理结果之前断开连接。"
+
 #
-# File: ../crates/libsysa/src/staging_admin.rs, line: 91
 #, rust-format
-msgid   "Expected 'admin.staging.result', got '{method}'"
-msgstr  "期望“admin.staging.result”，实际“{method}”"
+msgid "Expected 'admin.staging.result', got '{method}'"
+msgstr "期望“admin.staging.result”，实际“{method}”"
+
 #
-# File: ../crates/libsysa/src/staging_admin.rs, line: 97
-msgid   "Failed to decode AdminStagingResult"
-msgstr  "无法解码 AdminStagingResult"
+msgid "Failed to decode AdminStagingResult"
+msgstr "无法解码 AdminStagingResult"
+
 #
-# File: ../crates/libsysa/src/unitstate_admin.rs, line: 62
-msgid   "System A disconnected before unit-state EOF."
-msgstr  "System A 在 unit-state EOF 之前断开连接。"
+msgid "System A disconnected before unit-state EOF."
+msgstr "System A 在 unit-state EOF 之前断开连接。"
+
 #
-# File: ../crates/libsysa/src/unitstate_admin.rs, line: 69
-msgid   "Failed to decode UnitStateEntry"
-msgstr  "无法解码 UnitStateEntry"
+msgid "Failed to decode UnitStateEntry"
+msgstr "无法解码 UnitStateEntry"
+
 #
-# File: ../crates/libsysa/src/unitstate_admin.rs, line: 76
-msgid   "Failed to decode UnitStateEof"
-msgstr  "无法解码 UnitStateEof"
+msgid "Failed to decode UnitStateEof"
+msgstr "无法解码 UnitStateEof"
+
 #
-# File: ../crates/libsysa/src/unitstate_admin.rs, line: 85
 #, rust-format
-msgid   "Expected 'admin.unitstate.entry'/'admin.unitstate.eof', got '{other}'"
-msgstr  "期望“admin.unitstate.entry”/“admin.unitstate.eof”，实际“{other}”"
+msgid "Expected 'admin.unitstate.entry'/'admin.unitstate.eof', got '{other}'"
+msgstr "期望“admin.unitstate.entry”/“admin.unitstate.eof”，实际“{other}”"
+
 #
-# File: ../crates/libsysa/src/controller.rs, line: 8
-msgid   "failed to decode UnitConfig"
-msgstr  "无法解码 UnitConfig"
+msgid "failed to decode UnitConfig"
+msgstr "无法解码 UnitConfig"
+
 #
-# File: ../crates/libsysa/src/worker_ipc.rs, line: 535
 #, rust-format
-msgid   "Cannot connect to {path}."
-msgstr  "无法连接到 {path}。"
+msgid "Cannot connect to {path}."
+msgstr "无法连接到 {path}。"
+
 #
-# File: ../crates/libsysa-ipc/src/worker_ipc.rs, line: 172
-# File: ../crates/libsysa-ipc/src/worker_ipc.rs, line: 179
-msgid   "connection to System A is closed"
-msgstr  ""
+msgid "connection to System A is closed"
+msgstr "与 System A 的连接已关闭"
+
 #
-# File: ../crates/libsysa-ipc/src/worker_ipc.rs, line: 184
 #, rust-format
-msgid   "unit.cgroup timed out after {timeout}"
-msgstr  ""
+msgid "unit.cgroup timed out after {timeout}"
+msgstr "unit.cgroup 在 {timeout} 后超时"
+
 #
-# File: ../crates/libsysa/src/worker_ipc.rs, line: 553
-msgid   "System A closed connection before ack."
-msgstr  "System A 在 ack 之前关闭了连接。"
+msgid "System A closed connection before ack."
+msgstr "System A 在 ack 之前关闭了连接。"
+
 #
-# File: ../crates/libsysa/src/worker_ipc.rs, line: 558
 #, rust-format
-msgid   "Registration rejected: {message}."
-msgstr  "注册被拒绝：{message}。"
+msgid "Registration rejected: {message}."
+msgstr "注册被拒绝：{message}。"
+
 #
-# File: ../crates/libsysa/src/worker_ipc.rs, line: 588
-msgid   "Write to System A socket."
-msgstr  "写入 System A 套接字。"
+msgid "Write to System A socket."
+msgstr "写入 System A 套接字。"
+
 #
-# File: ../crates/libsysa/src/worker_ipc.rs, line: 731
-msgid   "failed to decode ack"
-msgstr  "无法解码 ACK"
+msgid "failed to decode ack"
+msgstr "无法解码 ACK"
+
 #
-# File: ../crates/libsysa-ipc/src/worker_ipc.rs, line: 871
-msgid   "failed to decode the cgroup reply"
-msgstr  ""
+msgid "failed to decode the cgroup reply"
+msgstr "无法解码 cgroup 回复"
+
 #
-# File: ../crates/libsysa-ipc/src/worker_ipc.rs, line: 150
-msgid   "request id wraparound"
-msgstr  ""
+msgid "request id wraparound"
+msgstr "请求 ID 回绕"
+
 #
-# File: ../crates/libsysa/src/worker_ipc.rs, line: 816
 #, rust-format
-msgid   "unknown method: {other}"
-msgstr  "未知的方法：{other}"
+msgid "unknown method: {other}"
+msgstr "未知的方法：{other}"
+
 #
-# File: ../crates/libsysa/src/l10n/l10n_debug.rs, line: 10
 #, rust-format
-msgid   "l10n_debug: mo_dir does not exist: {mo_dir}"
-msgstr  "l10n_debug：mo_dir 不存在：{mo_dir}"
+msgid "l10n_debug: mo_dir does not exist: {mo_dir}"
+msgstr "l10n_debug：mo_dir 不存在：{mo_dir}"
+
 #
-# File: ../crates/libsysa/src/l10n/l10n_debug.rs, line: 20
 #, rust-format
-msgid   "l10n_debug: Failed to bindtextdomain: {e}"
-msgstr  "l10n_debug：bindtextdomain 失败：{e}"
+msgid "l10n_debug: Failed to bindtextdomain: {e}"
+msgstr "l10n_debug：bindtextdomain 失败：{e}"
+
 #
-# File: ../crates/libsysa/src/l10n/l10n_debug.rs, line: 30
 #, rust-format
-msgid   "l10n_debug: Failed to bind_textdomain_codeset: {e}"
-msgstr  "l10n_debug：bind_textdomain_codeset 失败：{e}"
+msgid "l10n_debug: Failed to bind_textdomain_codeset: {e}"
+msgstr "l10n_debug：bind_textdomain_codeset 失败：{e}"
+
 #
-# File: ../crates/libsysa/src/l10n/l10n_debug.rs, line: 38
 #, rust-format
-msgid   "l10n_debug: Initialized gettext with mo_dir: {mo_dir}"
-msgstr  "l10n_debug：已使用 mo_dir 初始化 gettext：{mo_dir}"
+msgid "l10n_debug: Initialized gettext with mo_dir: {mo_dir}"
+msgstr "l10n_debug：已使用 mo_dir 初始化 gettext：{mo_dir}"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 78
 #. / Render one finder's detected [`UnitIR`] as a YAML document.
 #. /
 #. / The IR is serialized to its JSON form (the same shape it has on the wire)
 #. / and printed with [`render_doc`], so every finder's `list` output shares a
 #. / single layout.  `color` selects ANSI highlighting.
-msgid   "Failed to render unit as YAML."
-msgstr  "无法将单元渲染为 YAML。"
+msgid "Failed to render unit as YAML."
+msgstr "无法将单元渲染为 YAML。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 149
 #, rust-format
-msgid   "control frame error: {e}"
-msgstr  "控制帧错误：{e}"
+msgid "control frame error: {e}"
+msgstr "控制帧错误：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 153
-msgid   "bad first envelope"
-msgstr  "第一个信封无效"
+msgid "bad first envelope"
+msgstr "第一个信封无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 173
 #, rust-format
-msgid   "expected 'manager.hello' or 'admin.*' as first envelope, got '{first_method}'"
-msgstr  "期望第一个信封为“manager.hello”或“admin.*”，实际“{first_method}”"
+msgid "expected 'manager.hello' or 'admin.*' as first envelope, got '{first_method}'"
+msgstr "期望第一个信封为“manager.hello”或“admin.*”，实际“{first_method}”"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 179
-msgid   "bad manager.hello payload"
-msgstr  "manager.hello 载荷无效"
+msgid "bad manager.hello payload"
+msgstr "manager.hello 载荷无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 199
 #, rust-format
-msgid   "welcome, bridge '{flavor}'"
-msgstr  "欢迎，桥接“{flavor}”"
+msgid "welcome, bridge '{flavor}'"
+msgstr "欢迎，桥接“{flavor}”"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 306
-msgid   "System-domain operations need root: re-run with sudo, or pass --user to manage the per-user instance."
-msgstr  "系统域操作需要 root：请加 sudo 重新运行，或使用 --user 管理用户实例。"
+msgid "System-domain operations need root: re-run with sudo, or pass --user to manage the per-user instance."
+msgstr "系统域操作需要 root：请加 sudo 重新运行，或使用 --user 管理用户实例。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 321
 #, rust-format
-msgid   "Permission denied (UID {uid}): only root or UID {sys_uid} may access staging areas."
-msgstr  "权限不足（UID {uid}）：只有 root 或 UID {sys_uid} 可以访问暂存区。"
+msgid "Permission denied (UID {uid}): only root or UID {sys_uid} may access staging areas."
+msgstr "权限不足（UID {uid}）：只有 root 或 UID {sys_uid} 可以访问暂存区。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 358
 #, rust-format
-msgid   "Permission denied (UID {uid}): only root or UID {sys_uid} may inspect unit state."
-msgstr  "权限不足（UID {uid}）：只有 root 或 UID {sys_uid} 可以检查单元状态。"
+msgid "Permission denied (UID {uid}): only root or UID {sys_uid} may inspect unit state."
+msgstr "权限不足（UID {uid}）：只有 root 或 UID {sys_uid} 可以检查单元状态。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 400
 #, rust-format
-msgid   "unknown admin method '{other}'"
-msgstr  "未知的管理方法“{other}”"
+msgid "unknown admin method '{other}'"
+msgstr "未知的管理方法“{other}”"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 246
-msgid   "No staging areas found."
-msgstr  "未找到暂存区。"
+msgid "No staging areas found."
+msgstr "未找到暂存区。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 440
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 471
 #, rust-format
-msgid   "commit of '{name}' failed: {msg}"
-msgstr  "提交“{name}”失败：{msg}"
+msgid "commit of '{name}' failed: {msg}"
+msgstr "提交“{name}”失败：{msg}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 453
 #, rust-format
-msgid   "committed {committed} unit(s)"
-msgstr  "已提交 {committed} 个单元"
+msgid "committed {committed} unit(s)"
+msgstr "已提交 {committed} 个单元"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 483
 #, rust-format
-msgid   "committed {count} unit(s) from staging area '{name}'"
-msgstr  "已从暂存区“{name}”提交 {count} 个单元"
+msgid "committed {count} unit(s) from staging area '{name}'"
+msgstr "已从暂存区“{name}”提交 {count} 个单元"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 531
 #, rust-format
-msgid   "unknown control method '{other}'"
-msgstr  "未知的控制方法“{other}”"
+msgid "unknown control method '{other}'"
+msgstr "未知的控制方法“{other}”"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 546
-msgid   "bad manager.enqueue"
-msgstr  "manager.enqueue 无效"
+msgid "bad manager.enqueue"
+msgstr "manager.enqueue 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 549
 #, rust-format
-msgid   "job type '{job_type}' invalid"
-msgstr  "作业类型“{job_type}”无效"
+msgid "job type '{job_type}' invalid"
+msgstr "作业类型“{job_type}”无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 555
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 647
 #, rust-format
-msgid   "job mode '{mode}' invalid"
-msgstr  "作业模式“{mode}”无效"
+msgid "job mode '{mode}' invalid"
+msgstr "作业模式“{mode}”无效"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 595
-msgid   "At least one unit name is required."
-msgstr  "至少需要一个单元名称。"
+msgid "At least one unit name is required."
+msgstr "至少需要一个单元名称。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 604
-msgid   "bad manager.load_unit"
-msgstr  "manager.load_unit 无效"
+msgid "bad manager.load_unit"
+msgstr "manager.load_unit 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 643
-msgid   "bad manager.start_transient"
-msgstr  "manager.start_transient 无效"
+msgid "bad manager.start_transient"
+msgstr "manager.start_transient 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 692
 #, rust-format
-msgid   "cannot start transient unit: {e}"
-msgstr  "无法启动 transient 单元：{e}"
+msgid "cannot start transient unit: {e}"
+msgstr "无法启动 transient 单元：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 720
-msgid   "bad manager.set_unit_properties"
-msgstr  "manager.set_unit_properties 无效"
+msgid "bad manager.set_unit_properties"
+msgstr "manager.set_unit_properties 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 723
-msgid   "SetUnitProperties only supports job mode 'replace'"
-msgstr  "SetUnitProperties 仅支持作业模式 'replace'"
+msgid "SetUnitProperties only supports job mode 'replace'"
+msgstr "SetUnitProperties 仅支持作业模式 'replace'"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 731
 #, rust-format
-msgid   "unit '{name}' has no resource-control section"
-msgstr  "单元“{name}”没有资源控制段"
+msgid "unit '{name}' has no resource-control section"
+msgstr "单元“{name}”没有资源控制段"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 781
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1197
-msgid   "ReloadTask not yet running"
-msgstr  "ReloadTask 尚未运行"
+msgid "ReloadTask not yet running"
+msgstr "ReloadTask 尚未运行"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 786
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1202
-msgid   "ReloadTask channel closed"
-msgstr  "ReloadTask 通道已关闭"
+msgid "ReloadTask channel closed"
+msgstr "ReloadTask 通道已关闭"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 803
-msgid   "bad manager.reset_failed_unit"
-msgstr  "manager.reset_failed_unit 无效"
+msgid "bad manager.reset_failed_unit"
+msgstr "manager.reset_failed_unit 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 816
-msgid   "bad manager.ref_unit"
-msgstr  "manager.ref_unit 无效"
+msgid "bad manager.ref_unit"
+msgstr "manager.ref_unit 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 822
 #, rust-format
-msgid   "unit '{name}' is not loaded"
-msgstr  "单元“{name}”未加载"
+msgid "unit '{name}' is not loaded"
+msgstr "单元“{name}”未加载"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 850
-msgid   "bad manager.abandon_scope"
-msgstr  "manager.abandon_scope 无效"
+msgid "bad manager.abandon_scope"
+msgstr "manager.abandon_scope 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 877
 #, rust-format
-msgid   "scope {name} is not running, cannot abandon"
-msgstr  "scope {name} 未运行，无法放弃"
+msgid "scope {name} is not running, cannot abandon"
+msgstr "scope {name} 未运行，无法放弃"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 912
-msgid   "bad manager.unit_snapshot"
-msgstr  "manager.unit_snapshot 无效"
+msgid "bad manager.unit_snapshot"
+msgstr "manager.unit_snapshot 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1091
-msgid   "bad manager.cancel_job"
-msgstr  ""
+msgid "bad manager.cancel_job"
+msgstr "无效的 manager.cancel_job"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1112
 #, rust-format
-msgid   "Job {job_id} not found."
-msgstr  "未找到作业 {job_id}。"
+msgid "Job {job_id} not found."
+msgstr "未找到作业 {job_id}。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1158
-msgid   "bad manager.get_job"
-msgstr  "manager.get_job 无效"
+msgid "bad manager.get_job"
+msgstr "manager.get_job 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1190
 #, rust-format
-msgid   "bad {method}"
-msgstr  "{method} 无效"
+msgid "bad {method}"
+msgstr "{method} 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1225
-msgid   "bad manager.clear_jobs"
-msgstr  "manager.clear_jobs 无效"
+msgid "bad manager.clear_jobs"
+msgstr "manager.clear_jobs 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1270
-msgid   "bad manager.set_unit_markers"
-msgstr  "manager.set_unit_markers 无效"
+msgid "bad manager.set_unit_markers"
+msgstr "manager.set_unit_markers 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1278
 #, rust-format
-msgid   "Unit {unit} is not loaded"
-msgstr  "单元 {unit} 未加载"
+msgid "Unit {unit} is not loaded"
+msgstr "单元 {unit} 未加载"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1305
-msgid   "Unknown unit marker."
-msgstr  "未知的单元标记。"
+msgid "Unknown unit marker."
+msgstr "未知的单元标记。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1326
-msgid   "bad manager.enqueue_marked_jobs"
-msgstr  "manager.enqueue_marked_jobs 无效"
+msgid "bad manager.enqueue_marked_jobs"
+msgstr "manager.enqueue_marked_jobs 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1391
-msgid   "no job was enqueued"
-msgstr  "未入队任何作业"
+msgid "no job was enqueued"
+msgstr "未入队任何作业"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1408
-msgid   "failed to enqueue some marked jobs"
-msgstr  "部分标记作业入队失败"
+msgid "failed to enqueue some marked jobs"
+msgstr "部分标记作业入队失败"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 959
-msgid   "bad manager.get_unit_by_pid"
-msgstr  "manager.get_unit_by_pid 无效"
+msgid "bad manager.get_unit_by_pid"
+msgstr "manager.get_unit_by_pid 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 988
-msgid   "bad manager.get_unit_by_invocation"
-msgstr  "manager.get_unit_by_invocation 无效"
+msgid "bad manager.get_unit_by_invocation"
+msgstr "manager.get_unit_by_invocation 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1019
-msgid   "bad manager.list_units"
-msgstr  "manager.list_units 无效"
+msgid "bad manager.list_units"
+msgstr "manager.list_units 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1090
-msgid   "bad manager.start_units"
-msgstr  "manager.start_units 无效"
+msgid "bad manager.start_units"
+msgstr "manager.start_units 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1112
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1168
 #, rust-format
-msgid   "job {job_id}"
-msgstr  "作业 {job_id}"
+msgid "job {job_id}"
+msgstr "作业 {job_id}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1149
-msgid   "bad manager.stop_units"
-msgstr  "manager.stop_units 无效"
+msgid "bad manager.stop_units"
+msgstr "manager.stop_units 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1230
-msgid   "bad manager.register_power_units"
-msgstr  "manager.register_power_units 无效"
+msgid "bad manager.register_power_units"
+msgstr "manager.register_power_units 无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1233
-msgid   "bad power units JSON payload"
-msgstr  "电源单元 JSON 载荷无效"
+msgid "bad power units JSON payload"
+msgstr "电源单元 JSON 载荷无效"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1246
 #, rust-format
-msgid   "registered {created} new, {updated} updated .power unit(s)"
-msgstr  "已注册 {created} 个新 .power 单元，更新 {updated} 个"
+msgid "registered {created} new, {updated} updated .power unit(s)"
+msgstr "已注册 {created} 个新 .power 单元，更新 {updated} 个"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 229
 #, rust-format
-msgid   "SO_PEERCRED failed: {e}"
-msgstr  "SO_PEERCRED 失败：{e}"
+msgid "SO_PEERCRED failed: {e}"
+msgstr "SO_PEERCRED 失败：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 252
 #, rust-format
-msgid   "getpeereid failed: {e}"
-msgstr  "getpeereid 失败：{e}"
+msgid "getpeereid failed: {e}"
+msgstr "getpeereid 失败：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 271
-msgid   "failed to get peer credentials"
-msgstr  "无法获取对端凭据"
+msgid "failed to get peer credentials"
+msgstr "无法获取对端凭据"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 275
-msgid   "Client disconnected before registration"
-msgstr  "客户端在注册之前断开连接"
+msgid "Client disconnected before registration"
+msgstr "客户端在注册之前断开连接"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 285
 #, rust-format
-msgid   "Expected 'worker.register', 'finder.register_units', 'finder.commit_units', or 'staging.query', got '{method}'"
-msgstr  "期望“worker.register”、“finder.register_units”、“finder.commit_units”或“staging.query”，实际“{method}”"
+msgid "Expected 'worker.register', 'finder.register_units', 'finder.commit_units', or 'staging.query', got '{method}'"
+msgstr "期望“worker.register”、“finder.register_units”、“finder.commit_units”或“staging.query”，实际“{method}”"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 556
 #, rust-format
-msgid   "decode failed: {e}"
-msgstr  "解码失败：{e}"
+msgid "decode failed: {e}"
+msgstr "解码失败：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1131
 #, rust-format
-msgid   "Failed to deserialize UnitIR JSON: {error}"
-msgstr  "无法反序列化 UnitIR JSON：{error}"
+msgid "Failed to deserialize UnitIR JSON: {error}"
+msgstr "无法反序列化 UnitIR JSON：{error}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1143
 #, rust-format
-msgid   "{count} units staged in area '{name}'."
-msgstr  "已在暂存区“{name}”暂存 {count} 个单元。"
+msgid "{count} units staged in area '{name}'."
+msgstr "已在暂存区“{name}”暂存 {count} 个单元。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1240
 #, rust-format
-msgid   "{count} unit(s) committed from staging area '{name}'."
-msgstr  "已从暂存区“{name}”提交 {count} 个单元。"
+msgid "{count} unit(s) committed from staging area '{name}'."
+msgstr "已从暂存区“{name}”提交 {count} 个单元。"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1311
 #, rust-format
-msgid   "Failed to serialize staging units: {e}"
-msgstr  "无法序列化暂存单元：{e}"
+msgid "Failed to serialize staging units: {e}"
+msgstr "无法序列化暂存单元：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1436
 #, rust-format
-msgid   "no staging area with name '{name}'"
-msgstr  "没有名为“{name}”的暂存区"
+msgid "no staging area with name '{name}'"
+msgstr "没有名为“{name}”的暂存区"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/server.rs, line: 1484
 #, rust-format
-msgid   "unknown admin staging op '{other}'"
-msgstr  "未知的管理暂存操作“{other}”"
+msgid "unknown admin staging op '{other}'"
+msgstr "未知的管理暂存操作“{other}”"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/transaction.rs, line: 158
 #, rust-format
-msgid   "Transaction order is cyclic: {path}"
-msgstr  "事务顺序存在循环：{path}"
+msgid "Transaction order is cyclic: {path}"
+msgstr "事务顺序存在循环：{path}"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/transaction.rs, line: 155
-msgid   "Transaction contains conflicting jobs"
-msgstr  "事务包含冲突的作业"
+msgid "Transaction contains conflicting jobs"
+msgstr "事务包含冲突的作业"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/transaction.rs, line: 158
-msgid   "Transaction is destructive"
-msgstr  "事务具有破坏性"
+msgid "Transaction is destructive"
+msgstr "事务具有破坏性"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/transaction.rs, line: 163
 #, rust-format
-msgid   "Unit {u} is not loaded"
-msgstr  "单元 {u} 未加载"
+msgid "Unit {u} is not loaded"
+msgstr "单元 {u} 未加载"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 48
 #, rust-format
-msgid   "Owner worker '{owner}' of unit '{unit_name}' is not registered. Cannot execute {kind} operation."
-msgstr  ""
+msgid "Owner worker '{owner}' of unit '{unit_name}' is not registered. Cannot execute {kind} operation."
+msgstr "单元“{unit_name}”的属主工作进程“{owner}”未注册。无法执行 {kind} 操作。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 770
 #, rust-format
-msgid   "No worker available for unit type '{unit_type}' (unit: {unit_name}). Cannot execute {kind} operation. Is the corresponding System Worker running?"
-msgstr  "单元类型“{unit_type}”没有可用的工作进程（单元：{unit_name}）。无法执行 {kind} 操作。对应的 System Worker 正在运行吗？"
+msgid "No worker available for unit type '{unit_type}' (unit: {unit_name}). Cannot execute {kind} operation. Is the corresponding System Worker running?"
+msgstr "单元类型“{unit_type}”没有可用的工作进程（单元：{unit_name}）。无法执行 {kind} 操作。对应的 System Worker 正在运行吗？"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 67
 #, rust-format
-msgid   "Owner worker '{owner}' of unit '{unit_name}' is not registered. Cannot process dependency chain for '{name}'."
-msgstr  "单元“{unit_name}”的所有者工作进程“{owner}”未注册。无法处理“{name}”的依赖链。"
+msgid "Owner worker '{owner}' of unit '{unit_name}' is not registered. Cannot process dependency chain for '{name}'."
+msgstr "单元“{unit_name}”的所有者工作进程“{owner}”未注册。无法处理“{name}”的依赖链。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 1242
 #, rust-format
-msgid   "No worker registered for unit type '{unit_type}' (unit: {unit_name}). Cannot process dependency chain for '{name}'."
-msgstr  "单元类型“{unit_type}”没有注册的工作进程（单元：{unit_name}）。无法处理“{name}”的依赖链。"
+msgid "No worker registered for unit type '{unit_type}' (unit: {unit_name}). Cannot process dependency chain for '{name}'."
+msgstr "单元类型“{unit_type}”没有注册的工作进程（单元：{unit_name}）。无法处理“{name}”的依赖链。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 66
-msgid   "--job-mode=triggering is only valid for stop."
-msgstr  "--job-mode=triggering 仅对 stop 有效。"
+msgid "--job-mode=triggering is only valid for stop."
+msgstr "--job-mode=triggering 仅对 stop 有效。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 75
-msgid   "--job-mode=restart-dependencies is only valid for start."
-msgstr  "--job-mode=restart-dependencies 仅对 start 有效。"
+msgid "--job-mode=restart-dependencies is only valid for start."
+msgstr "--job-mode=restart-dependencies 仅对 start 有效。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 84
 #, rust-format
-msgid   "Operation refused, unit {unit_name} may not be isolated."
-msgstr  "操作被拒绝，单元 {unit_name} 不可被隔离。"
+msgid "Operation refused, unit {unit_name} may not be isolated."
+msgstr "操作被拒绝，单元 {unit_name} 不可被隔离。"
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/loader.rs, line: 296
 #, rust-format
-msgid   "Unit not found: {name}"
-msgstr  "未找到单元：{name}"
+msgid "Unit not found: {name}"
+msgstr "未找到单元：{name}"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 382
 #, rust-format
-msgid   "No worker available for unit type '{unit_type}' (units: {names}); unit.define attempt failed. Is the corresponding System Worker running?"
-msgstr  "单元类型“{unit_type}”没有可用的工作进程（单元：{names}）；unit.define 尝试失败。对应的 System Worker 正在运行吗？"
+msgid "No worker available for unit type '{unit_type}' (units: {names}); unit.define attempt failed. Is the corresponding System Worker running?"
+msgstr "单元类型“{unit_type}”没有可用的工作进程（单元：{names}）；unit.define 尝试失败。对应的 System Worker 正在运行吗？"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 418
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 431
 #, rust-format
-msgid   "Worker '{worker_id}' disconnected during unit.define (units: {names})"
-msgstr  "工作进程“{worker_id}”在 unit.define 期间断开连接（单元：{names}）"
+msgid "Worker '{worker_id}' disconnected during unit.define (units: {names})"
+msgstr "工作进程“{worker_id}”在 unit.define 期间断开连接（单元：{names}）"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 447
 #, rust-format
-msgid   "unit.define reply channel closed for '{worker_id}' (units: {names})"
-msgstr  "工作进程“{worker_id}”的 unit.define 回复通道已关闭（单元：{names}）"
+msgid "unit.define reply channel closed for '{worker_id}' (units: {names})"
+msgstr "工作进程“{worker_id}”的 unit.define 回复通道已关闭（单元：{names}）"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 458
 #, rust-format
-msgid   "unit.define timed out for '{worker_id}' after {UNIT_DEFINE_TIMEOUT} (units: {names})"
-msgstr  "工作进程“{worker_id}”的 unit.define 在 {UNIT_DEFINE_TIMEOUT} 后超时（单元：{names}）"
+msgid "unit.define timed out for '{worker_id}' after {UNIT_DEFINE_TIMEOUT} (units: {names})"
+msgstr "工作进程“{worker_id}”的 unit.define 在 {UNIT_DEFINE_TIMEOUT} 后超时（单元：{names}）"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 464
 #, rust-format
-msgid   "Worker '{worker_id}' refused unit.define (units: {names}): {error}"
-msgstr  "工作进程“{worker_id}”拒绝了 unit.define（单元：{names}）：{error}"
+msgid "Worker '{worker_id}' refused unit.define (units: {names}): {error}"
+msgstr "工作进程“{worker_id}”拒绝了 unit.define（单元：{names}）：{error}"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 480
 #, rust-format
-msgid   "Failed to deserialize unit.define result from '{worker_id}': {e}"
-msgstr  "无法反序列化来自“{worker_id}”的 unit.define 结果：{e}"
+msgid "Failed to deserialize unit.define result from '{worker_id}': {e}"
+msgstr "无法反序列化来自“{worker_id}”的 unit.define 结果：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 544
 #, rust-format
-msgid   "No resource worker '{worker}' connected; cannot prepare the unit cgroup."
-msgstr  ""
+msgid "No resource worker '{worker}' connected; cannot prepare the unit cgroup."
+msgstr "没有资源工作进程“{worker}”连接；无法准备单元 cgroup。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 555
 #, rust-format
-msgid   "Resource worker '{worker}' disconnected while preparing the unit."
-msgstr  ""
+msgid "Resource worker '{worker}' disconnected while preparing the unit."
+msgstr "资源工作进程“{worker}”在准备单元期间断开连接。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 572
 #, rust-format
-msgid   "Resource worker '{worker}' dropped the prepare reply."
-msgstr  ""
+msgid "Resource worker '{worker}' dropped the prepare reply."
+msgstr "资源工作进程“{worker}”丢弃了准备回复。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 581
 #, rust-format
-msgid   "resource.prepare timed out for '{worker}' after {RESOURCE_PREPARE_TIMEOUT}"
-msgstr  ""
+msgid "resource.prepare timed out for '{worker}' after {RESOURCE_PREPARE_TIMEOUT}"
+msgstr "“{worker}”的 resource.prepare 在 {RESOURCE_PREPARE_TIMEOUT} 后超时"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 675
-msgid   "no resource worker connected"
-msgstr  ""
+msgid "no resource worker connected"
+msgstr "没有资源工作进程连接"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 725
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 736
 #, rust-format
-msgid   "Resource worker '{worker}' disconnected while looking up the unit."
-msgstr  ""
+msgid "Resource worker '{worker}' disconnected while looking up the unit."
+msgstr "资源工作进程“{worker}”在查找单元期间断开连接。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 746
 #, rust-format
-msgid   "Resource worker '{worker}' dropped the cgroup lookup reply."
-msgstr  ""
+msgid "Resource worker '{worker}' dropped the cgroup lookup reply."
+msgstr "资源工作进程“{worker}”丢弃了 cgroup 查找回复。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 754
 #, rust-format
-msgid   "resource.cgroup timed out for '{worker}' after {CGROUP_QUERY_TIMEOUT}"
-msgstr  ""
+msgid "resource.cgroup timed out for '{worker}' after {CGROUP_QUERY_TIMEOUT}"
+msgstr "“{worker}”的 resource.cgroup 在 {CGROUP_QUERY_TIMEOUT} 后超时"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 738
 #, rust-format
-msgid   "Scope {unit_name} is not transient and cannot be started."
-msgstr  "Scope {unit_name} 不是 transient，无法启动。"
+msgid "Scope {unit_name} is not transient and cannot be started."
+msgstr "Scope {unit_name} 不是 transient，无法启动。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 900
 #, rust-format
-msgid   "Start rate limit exceeded for {unit_name} (interval={interval_sec}s burst={burst})."
-msgstr  "单元 {unit_name} 的启动速率限制已超出（interval={interval_sec}s burst={burst}）。"
+msgid "Start rate limit exceeded for {unit_name} (interval={interval_sec}s burst={burst})."
+msgstr "单元 {unit_name} 的启动速率限制已超出（interval={interval_sec}s burst={burst}）。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 923
 #, rust-format
-msgid   "Job already exists for unit {unit_name} (kind={kind}, id={existing_id})."
-msgstr  "单元 {unit_name} 的作业已存在（kind={kind}, id={existing_id}）。"
+msgid "Job already exists for unit {unit_name} (kind={kind}, id={existing_id})."
+msgstr "单元 {unit_name} 的作业已存在（kind={kind}, id={existing_id}）。"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 1511
 #, rust-format
-msgid   "resource projection for {unit} unavailable"
-msgstr  ""
+msgid "resource projection for {unit} unavailable"
+msgstr "{unit} 的资源投影不可用"
+
 #
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1130
-msgid   "start timed out"
-msgstr  "启动超时"
+msgid "start timed out"
+msgstr "启动超时"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 1882
 #, rust-format
-msgid   "dependency failed: {name}"
-msgstr  "依赖失败：{name}"
+msgid "dependency failed: {name}"
+msgstr "依赖失败：{name}"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 2171
-msgid   "TimeoutStartSec exceeded"
-msgstr  "已超过 TimeoutStartSec"
+msgid "TimeoutStartSec exceeded"
+msgstr "已超过 TimeoutStartSec"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 2210
-msgid   "TimeoutStopSec exceeded"
-msgstr  "已超过 TimeoutStopSec"
+msgid "TimeoutStopSec exceeded"
+msgstr "已超过 TimeoutStopSec"
+
 #
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 2241
-msgid   "Reload timeout exceeded"
-msgstr  "重新加载超时"
+msgid "Reload timeout exceeded"
+msgstr "重新加载超时"
+
 #
-# File: ../crates/backend/systema-sysa/src/reload_task.rs, line: 110
 #, rust-format
-msgid   "failed to spawn {program}: {e}"
-msgstr  "无法启动 {program}：{e}"
+msgid "failed to spawn {program}: {e}"
+msgstr "无法启动 {program}：{e}"
+
 #
-# File: ../crates/backend/systema-sysa/src/reload_task.rs, line: 123
 #, rust-format
-msgid   "System F exited with status: {status}"
-msgstr  "System F 退出，状态：{status}"
+msgid "System F exited with status: {status}"
+msgstr "System F 退出，状态：{status}"
+
 #
-# File: ../crates/backend/systema-sysa/src/reload_task.rs, line: 138
 #, rust-format
-msgid   "systema-sysf binary not found in search paths: {paths}"
-msgstr  "在搜索路径中找不到 systema-sysf 二进制文件：{paths}"
+msgid "systema-sysf binary not found in search paths: {paths}"
+msgstr "在搜索路径中找不到 systema-sysf 二进制文件：{paths}"
+
 #
-# File: ../crates/backend/systema-sysa/src/unitstate/mod.rs, line: 157
 #, rust-format
-msgid   "failed: {msg}"
-msgstr  "失败：{msg}"
+msgid "failed: {msg}"
+msgstr "失败：{msg}"
+
 #
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 49
-msgid   "System A — System Allocator"
-msgstr  "System A — 系统分配器"
+msgid "System A — System Allocator"
+msgstr "System A — 系统分配器"
+
 #
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 51
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 67
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 51
-# File: ../crates/backend/systema-sysk/src/main.rs, line: 34
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/main.rs, line: 36
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/linux.rs, line: 44
-# File: ../crates/backend/systema-syss/src/main.rs, line: 50
-# File: ../crates/backend/systema-syst/src/main.rs, line: 40
-# File: ../crates/backend/systema-sysc/src/main.rs, line: 44
-# File: ../crates/backend/systema-sysd/src/main.rs, line: 49
-# File: ../crates/backend/systema-sysr/systema-sysr/src/main.rs, line: 39
-# File: ../crates/backend/systema-syse/src/main.rs, line: 45
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 238
-# File: ../crates/backend/systema-sysn/src/main.rs, line: 48
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 41
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 291
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 167
-msgid   "Enable debug-level logging."
-msgstr  "启用调试级别日志记录。"
+msgid "Enable debug-level logging."
+msgstr "启用调试级别日志记录。"
+
 #
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 70
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 86
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 69
-# File: ../crates/backend/systema-sysk/src/main.rs, line: 53
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/main.rs, line: 54
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/linux.rs, line: 63
-# File: ../crates/backend/systema-syss/src/main.rs, line: 72
-# File: ../crates/backend/systema-syst/src/main.rs, line: 59
-# File: ../crates/backend/systema-sysc/src/main.rs, line: 63
-# File: ../crates/backend/systema-sysd/src/main.rs, line: 68
-# File: ../crates/backend/systema-sysr/systema-sysr/src/main.rs, line: 58
-# File: ../crates/backend/systema-syse/src/main.rs, line: 64
-# File: ../crates/backend/systema-sysn/src/main.rs, line: 67
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 62
-msgid   "Path of this process's log file (\"-\" writes to stderr only)."
-msgstr  "本进程日志文件的路径（\"-\" 表示仅写 stderr）。"
+msgid "Path of this process's log file (\"-\" writes to stderr only)."
+msgstr "本进程日志文件的路径（\"-\" 表示仅写 stderr）。"
+
 #
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 55
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 71
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 55
-# File: ../crates/backend/systema-sysk/src/main.rs, line: 38
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/main.rs, line: 40
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/linux.rs, line: 48
-# File: ../crates/backend/systema-syss/src/main.rs, line: 54
-# File: ../crates/backend/systema-syst/src/main.rs, line: 44
-# File: ../crates/backend/systema-sysc/src/main.rs, line: 48
-# File: ../crates/backend/systema-sysd/src/main.rs, line: 53
-# File: ../crates/backend/systema-sysr/systema-sysr/src/main.rs, line: 43
-# File: ../crates/backend/systema-syse/src/main.rs, line: 49
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 242
-# File: ../crates/backend/systema-sysn/src/main.rs, line: 52
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 45
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 293
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 169
-msgid   "Log level (trace, debug, info, warn, error)."
-msgstr  "日志级别（trace、debug、info、warn、error）。"
+msgid "Log level (trace, debug, info, warn, error)."
+msgstr "日志级别（trace、debug、info、warn、error）。"
+
 #
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 90
-msgid   "Finder selection to run on daemon-reload, PATH-style list (default: Finder= from init.conf; empty disables the scan)."
-msgstr  ""
+msgid "Finder selection to run on daemon-reload, PATH-style list (default: Finder= from init.conf; empty disables the scan)."
+msgstr "daemon-reload 时要运行的 Finder 选择，PATH 风格列表（默认：init.conf 中的 Finder=；为空则禁用扫描）。"
+
 #
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 68
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 98
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 70
-# File: ../crates/backend/systema-sysk/src/main.rs, line: 51
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/main.rs, line: 52
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/linux.rs, line: 61
-# File: ../crates/backend/systema-syss/src/main.rs, line: 70
-# File: ../crates/backend/systema-syst/src/main.rs, line: 57
-# File: ../crates/backend/systema-sysc/src/main.rs, line: 61
-# File: ../crates/backend/systema-sysd/src/main.rs, line: 66
-# File: ../crates/backend/systema-sysr/systema-sysr/src/main.rs, line: 56
-# File: ../crates/backend/systema-syse/src/main.rs, line: 62
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 296
-# File: ../crates/backend/systema-sysn/src/main.rs, line: 65
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 57
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 159
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 327
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 204
-msgid   "Print version information and exit."
-msgstr  "打印版本信息并退出。"
+msgid "Print version information and exit."
+msgstr "打印版本信息并退出。"
+
 #
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 72
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 102
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 74
-# File: ../crates/backend/systema-sysk/src/main.rs, line: 55
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/main.rs, line: 56
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/linux.rs, line: 65
-# File: ../crates/backend/systema-syss/src/main.rs, line: 74
-# File: ../crates/backend/systema-syst/src/main.rs, line: 61
-# File: ../crates/backend/systema-sysc/src/main.rs, line: 65
-# File: ../crates/backend/systema-sysd/src/main.rs, line: 70
-# File: ../crates/backend/systema-sysr/systema-sysr/src/main.rs, line: 60
-# File: ../crates/backend/systema-syse/src/main.rs, line: 66
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 300
-# File: ../crates/backend/systema-sysn/src/main.rs, line: 69
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 61
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 163
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 331
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 208
-msgid   "Print full version: build options and compile-time paths."
-msgstr  "打印完整版本：构建选项与编译期路径。"
+msgid "Print full version: build options and compile-time paths."
+msgstr "打印完整版本：构建选项与编译期路径。"
+
 #
-# File: ../crates/backend/systema-sysa/src/state.rs, line: 443
-msgid   "Root Slice"
-msgstr  "根 Slice"
+msgid "Root Slice"
+msgstr "根 Slice"
+
 #
-# File: ../crates/backend/systema-sysa/src/state.rs, line: 603
 #, rust-format
-msgid   "invalid staging area name '{name}': must be at most 64 characters long and contain only letters, underscores, slashes, backslashes, or hyphens"
-msgstr  "无效的暂存区名称“{name}”：长度最多为 64 个字符，且只能包含字母、下划线、斜杠、反斜杠或连字符"
+msgid "invalid staging area name '{name}': must be at most 64 characters long and contain only letters, underscores, slashes, backslashes, or hyphens"
+msgstr "无效的暂存区名称“{name}”：长度最多为 64 个字符，且只能包含字母、下划线、斜杠、反斜杠或连字符"
+
 #
-# File: ../crates/backend/systema-sysa/src/state.rs, line: 891
 #, rust-format
-msgid   "cannot create new unit \"{id}\": missing required field \"unit_type\""
-msgstr  "无法创建新单元“{id}”：缺少必需字段“unit_type”"
+msgid "cannot create new unit \"{id}\": missing required field \"unit_type\""
+msgstr "无法创建新单元“{id}”：缺少必需字段“unit_type”"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 65
-msgid   "System F — System Finder Worker"
-msgstr  "System F — 系统查找器工作进程"
+msgid "System F — System Finder Worker"
+msgstr "System F — 系统查找器工作进程"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 75
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 59
-msgid   "Name for the staging area."
-msgstr  "暂存区的名称。"
+msgid "Name for the staging area."
+msgstr "暂存区的名称。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 110
-msgid   "Run only the selected finders: file names, file paths, or directories; may be repeated and ':' separates values (default: every finder found)."
-msgstr  ""
+msgid "Run only the selected finders: file names, file paths, or directories; may be repeated and ':' separates values (default: every finder found)."
+msgstr "仅运行选定的 finder：文件名、文件路径或目录；可重复指定，并用“:”分隔多个值（默认：运行找到的所有 finder）。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 78
-msgid   "Commit the staging area."
-msgstr  "提交暂存区。"
+msgid "Commit the staging area."
+msgstr "提交暂存区。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 81
-msgid   "Query the staging area."
-msgstr  "查询暂存区。"
+msgid "Query the staging area."
+msgstr "查询暂存区。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 85
-msgid   "Listen for reload notifications from System A."
-msgstr  "监听来自 System A 的重新加载通知。"
+msgid "Listen for reload notifications from System A."
+msgstr "监听来自 System A 的重新加载通知。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 248
 #, rust-format
-msgid   "Finder '{name}' not found."
-msgstr  "未找到查找器“{name}”。"
+msgid "Finder '{name}' not found."
+msgstr "未找到查找器“{name}”。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 164
 #, rust-format
-msgid   "Failed to spawn finder {path}."
-msgstr  "无法启动查找器 {path}。"
+msgid "Failed to spawn finder {path}."
+msgstr "无法启动查找器 {path}。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 187
 #, rust-format
-msgid   "{count} finder(s) failed: {names}."
-msgstr  "{count} 个查找器失败：{names}。"
+msgid "{count} finder(s) failed: {names}."
+msgstr "{count} 个查找器失败：{names}。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 209
 #, rust-format
-msgid   "Commit failed: {message}."
-msgstr  "提交失败：{message}。"
+msgid "Commit failed: {message}."
+msgstr "提交失败：{message}。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 232
 #, rust-format
-msgid   "Query failed: {message}."
-msgstr  "查询失败：{message}。"
+msgid "Query failed: {message}."
+msgstr "查询失败：{message}。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 259
 #, rust-format
-msgid   "Failed to create socket directory {path}."
-msgstr  "无法创建套接字目录 {path}。"
+msgid "Failed to create socket directory {path}."
+msgstr "无法创建套接字目录 {path}。"
+
 #
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 270
 #, rust-format
-msgid   "Failed to bind reload socket {path}."
-msgstr  "无法绑定重新加载套接字 {path}。"
+msgid "Failed to bind reload socket {path}."
+msgstr "无法绑定重新加载套接字 {path}。"
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/loader.rs, line: 72
 #, rust-format
-msgid   "Scanning {dir} ..."
-msgstr  "正在扫描 {dir} ..."
+msgid "Scanning {dir} ..."
+msgstr "正在扫描 {dir} ..."
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 49
-msgid   "System F — systemd finder"
-msgstr  "System F — systemd 查找器"
+msgid "System F — systemd finder"
+msgstr "System F — systemd 查找器"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 296
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 172
-msgid   "Do not pipe output into a pager."
-msgstr  "不要将输出通过管道传递给分页器。"
+msgid "Do not pipe output into a pager."
+msgstr "不要将输出通过管道传递给分页器。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 299
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 175
-msgid   "When to use colors (always, auto, never)."
-msgstr  "何时使用颜色（always、auto、never）。"
+msgid "When to use colors (always, auto, never)."
+msgstr "何时使用颜色（always、auto、never）。"
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 134
-msgid   "List all detected units as YAML."
-msgstr  ""
+msgid "List all detected units as YAML."
+msgstr "以 YAML 列出所有检测到的单元。"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 155
 #, rust-format
-msgid   "Total {total} unit(s)."
-msgstr  "共 {total} 个单元。"
+msgid "Total {total} unit(s)."
+msgstr "共 {total} 个单元。"
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 87
 #, rust-format
-msgid   "Staging failed: {message}."
-msgstr  "暂存失败：{message}。"
+msgid "Staging failed: {message}."
+msgstr "暂存失败：{message}。"
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 40
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 55
 #, rust-format
-msgid   "Reading unit file {path} ..."
-msgstr  "正在读取单元文件 {path} ..."
+msgid "Reading unit file {path} ..."
+msgstr "正在读取单元文件 {path} ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 59
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 85
 #, rust-format
-msgid   "Reading drop-in dir {dir} ..."
-msgstr  "正在读取 drop-in 目录 {dir} ..."
+msgid "Reading drop-in dir {dir} ..."
+msgstr "正在读取 drop-in 目录 {dir} ..."
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 138
 #, rust-format
-msgid   "INI parse error in drop-in: {e}."
-msgstr  "drop-in 中的 INI 解析错误：{e}。"
+msgid "INI parse error in drop-in: {e}."
+msgstr "drop-in 中的 INI 解析错误：{e}。"
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 403
 #, rust-format
-msgid   "INI parse error in {name}: {e}."
-msgstr  "{name} 的 INI 解析错误：{e}。"
+msgid "INI parse error in {name}: {e}."
+msgstr "{name} 的 INI 解析错误：{e}。"
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 261
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 413
 #, rust-format
-msgid   "Parsing [Unit] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Unit] 段 ..."
+msgid "Parsing [Unit] section of {name} ..."
+msgstr "正在解析 {name} 的 [Unit] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 268
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 421
 #, rust-format
-msgid   "Parsing [Install] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Install] 段 ..."
+msgid "Parsing [Install] section of {name} ..."
+msgstr "正在解析 {name} 的 [Install] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 278
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 432
 #, rust-format
-msgid   "Parsing [Service] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Service] 段 ..."
+msgid "Parsing [Service] section of {name} ..."
+msgstr "正在解析 {name} 的 [Service] 段 ..."
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 245
-msgid   "Service is of type D-Bus but no D-Bus service name has been specified. Refusing."
-msgstr  "服务类型为 D-Bus，但未指定 D-Bus 服务名。拒绝。"
+msgid "Service is of type D-Bus but no D-Bus service name has been specified. Refusing."
+msgstr "服务类型为 D-Bus，但未指定 D-Bus 服务名。拒绝。"
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 290
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 452
 #, rust-format
-msgid   "Parsing [Mount] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Mount] 段 ..."
+msgid "Parsing [Mount] section of {name} ..."
+msgstr "正在解析 {name} 的 [Mount] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 462
 #, rust-format
-msgid   "Parsing [Automount] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Automount] 段 ..."
+msgid "Parsing [Automount] section of {name} ..."
+msgstr "正在解析 {name} 的 [Automount] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 299
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 472
 #, rust-format
-msgid   "Parsing [Timer] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Timer] 段 ..."
+msgid "Parsing [Timer] section of {name} ..."
+msgstr "正在解析 {name} 的 [Timer] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 308
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 482
 #, rust-format
-msgid   "Parsing [Socket] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Socket] 段 ..."
+msgid "Parsing [Socket] section of {name} ..."
+msgstr "正在解析 {name} 的 [Socket] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 317
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 492
 #, rust-format
-msgid   "Parsing [Swap] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Swap] 段 ..."
+msgid "Parsing [Swap] section of {name} ..."
+msgstr "正在解析 {name} 的 [Swap] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 326
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 502
 #, rust-format
-msgid   "Parsing [Path] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Path] 段 ..."
+msgid "Parsing [Path] section of {name} ..."
+msgstr "正在解析 {name} 的 [Path] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 335
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 512
 #, rust-format
-msgid   "Parsing [Slice] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Slice] 段 ..."
+msgid "Parsing [Slice] section of {name} ..."
+msgstr "正在解析 {name} 的 [Slice] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 344
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 522
 #, rust-format
-msgid   "Parsing [Scope] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Scope] 段 ..."
+msgid "Parsing [Scope] section of {name} ..."
+msgstr "正在解析 {name} 的 [Scope] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 353
-# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/parser.rs, line: 532
 #, rust-format
-msgid   "Parsing [Device] section of {name} ..."
-msgstr  "正在解析 {name} 的 [Device] 段 ..."
+msgid "Parsing [Device] section of {name} ..."
+msgstr "正在解析 {name} 的 [Device] 段 ..."
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-rc/src/parser.rs, line: 19
 #, rust-format
-msgid   "Failed to read init script {path}."
-msgstr  ""
+msgid "Failed to read init script {path}."
+msgstr "无法读取初始化脚本 {path}。"
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-rc/src/main.rs, line: 64
-msgid   "System F — rc finder"
-msgstr  ""
+msgid "System F — rc finder"
+msgstr "System F — rc 查找器"
+
 #
-# File: ../crates/backend/systema-sysf/systema-sysf-rc/src/main.rs, line: 122
-msgid   "List all detected units."
-msgstr  ""
+msgid "List all detected units."
+msgstr "列出所有检测到的单元。"
+
 #
-# File: ../crates/backend/systema-sysk/src/controller.rs, line: 83
-msgid   "no SocketConfig in UnitConfig"
-msgstr  "UnitConfig 中没有 SocketConfig"
+msgid "no SocketConfig in UnitConfig"
+msgstr "UnitConfig 中没有 SocketConfig"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 167
 #, rust-format
-msgid   "Invalid ReceiveBuffer= value '{value}' for {unit_name}."
-msgstr  ""
+msgid "Invalid ReceiveBuffer= value '{value}' for {unit_name}."
+msgstr "{unit_name} 的 ReceiveBuffer= 值“{value}”无效。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 45
 #, rust-format
-msgid   "Socket '{unit_name}' is already running."
-msgstr  "套接字“{unit_name}”已在运行。"
+msgid "Socket '{unit_name}' is already running."
+msgstr "套接字“{unit_name}”已在运行。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 59
 #, rust-format
-msgid   "Failed to bind ListenStream '{addr_stream}'."
-msgstr  "无法绑定 ListenStream“{addr_stream}”。"
+msgid "Failed to bind ListenStream '{addr_stream}'."
+msgstr "无法绑定 ListenStream“{addr_stream}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 69
 #, rust-format
-msgid   "Failed to bind ListenDatagram '{addr_datagram}'."
-msgstr  "无法绑定 ListenDatagram“{addr_datagram}”。"
+msgid "Failed to bind ListenDatagram '{addr_datagram}'."
+msgstr "无法绑定 ListenDatagram“{addr_datagram}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 80
 #, rust-format
-msgid   "Failed to bind ListenSequentialPacket '{addr_sequential_packet}'."
-msgstr  "无法绑定 ListenSequentialPacket“{addr_sequential_packet}”。"
+msgid "Failed to bind ListenSequentialPacket '{addr_sequential_packet}'."
+msgstr "无法绑定 ListenSequentialPacket“{addr_sequential_packet}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 95
 #, rust-format
-msgid   "Failed to create FIFO '{addr_fifo}'."
-msgstr  "无法创建 FIFO“{addr_fifo}”。"
+msgid "Failed to create FIFO '{addr_fifo}'."
+msgstr "无法创建 FIFO“{addr_fifo}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 105
 #, rust-format
-msgid   "Failed to bind ListenNetlink '{addr_netlink}'."
-msgstr  "无法绑定 ListenNetlink“{addr_netlink}”。"
+msgid "Failed to bind ListenNetlink '{addr_netlink}'."
+msgstr "无法绑定 ListenNetlink“{addr_netlink}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 129
 #, rust-format
-msgid   "Socket '{unit_name}' has no listen addresses configured."
-msgstr  "套接字“{unit_name}”没有配置监听地址。"
+msgid "Socket '{unit_name}' has no listen addresses configured."
+msgstr "套接字“{unit_name}”没有配置监听地址。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 195
 #, rust-format
-msgid   "Socket '{unit_name}' is not running."
-msgstr  "套接字“{unit_name}”未运行。"
+msgid "Socket '{unit_name}' is not running."
+msgstr "套接字“{unit_name}”未运行。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 259
 #, rust-format
-msgid   "Cannot parse TCP address '{address}'."
-msgstr  "无法解析 TCP 地址“{address}”。"
+msgid "Cannot parse TCP address '{address}'."
+msgstr "无法解析 TCP 地址“{address}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 294
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 553
 #, rust-format
-msgid   "Cannot create directory '{dir}' for socket '{address}'."
-msgstr  "无法为套接字“{address}”创建目录“{dir}”。"
+msgid "Cannot create directory '{dir}' for socket '{address}'."
+msgstr "无法为套接字“{address}”创建目录“{dir}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 304
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 563
 #, rust-format
-msgid   "Cannot set directory permissions for socket '{address}'."
-msgstr  "无法设置套接字“{address}”的目录权限。"
+msgid "Cannot set directory permissions for socket '{address}'."
+msgstr "无法设置套接字“{address}”的目录权限。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 313
 #, rust-format
-msgid   "Cannot bind Unix stream at '{address}'."
-msgstr  "无法在“{address}”绑定 Unix 流套接字。"
+msgid "Cannot bind Unix stream at '{address}'."
+msgstr "无法在“{address}”绑定 Unix 流套接字。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 323
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 607
 #, rust-format
-msgid   "Cannot set socket permissions at '{address}'."
-msgstr  "无法设置“{address}”处的套接字权限。"
+msgid "Cannot set socket permissions at '{address}'."
+msgstr "无法设置“{address}”处的套接字权限。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 334
 #, rust-format
-msgid   "Cannot convert Unix listener '{address}'."
-msgstr  "无法转换 Unix 监听器“{address}”。"
+msgid "Cannot convert Unix listener '{address}'."
+msgstr "无法转换 Unix 监听器“{address}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 344
 #, rust-format
-msgid   "Cannot bind TCP at '{address}'."
-msgstr  "无法在“{address}”绑定 TCP。"
+msgid "Cannot bind TCP at '{address}'."
+msgstr "无法在“{address}”绑定 TCP。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 356
 #, rust-format
-msgid   "Cannot convert TCP listener '{address}'."
-msgstr  "无法转换 TCP 监听器“{address}”。"
+msgid "Cannot convert TCP listener '{address}'."
+msgstr "无法转换 TCP 监听器“{address}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 373
 #, rust-format
-msgid   "socket(AF_UNIX) failed: {e}."
-msgstr  "socket(AF_UNIX) 失败：{e}。"
+msgid "socket(AF_UNIX) failed: {e}."
+msgstr "socket(AF_UNIX) 失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 417
 #, rust-format
-msgid   "bind abstract '{address}' failed: {e}."
-msgstr  "绑定抽象地址“{address}”失败：{e}。"
+msgid "bind abstract '{address}' failed: {e}."
+msgstr "绑定抽象地址“{address}”失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 430
 #, rust-format
-msgid   "Cannot convert abstract Unix listener '{address}'."
-msgstr  "无法转换抽象 Unix 监听器“{address}”。"
+msgid "Cannot convert abstract Unix listener '{address}'."
+msgstr "无法转换抽象 Unix 监听器“{address}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 442
 #, rust-format
-msgid   "Abstract Unix sockets (prefix '@') are not supported on this platform. Use a filesystem path like '/tmp/{trimmed}' instead."
-msgstr  "此平台不支持抽象 Unix 套接字（前缀“@”）。请改用类似“/tmp/{trimmed}”的文件系统路径。"
+msgid "Abstract Unix sockets (prefix '@') are not supported on this platform. Use a filesystem path like '/tmp/{trimmed}' instead."
+msgstr "此平台不支持抽象 Unix 套接字（前缀“@”）。请改用类似“/tmp/{trimmed}”的文件系统路径。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 457
 #, rust-format
-msgid   "socket(AF_INET, SOCK_DGRAM) failed: {e}."
-msgstr  "socket(AF_INET, SOCK_DGRAM) 失败：{e}。"
+msgid "socket(AF_INET, SOCK_DGRAM) failed: {e}."
+msgstr "socket(AF_INET, SOCK_DGRAM) 失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 474
-msgid   "IPv6 UDP not yet supported."
-msgstr  "尚不支持 IPv6 UDP。"
+msgid "IPv6 UDP not yet supported."
+msgstr "尚不支持 IPv6 UDP。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 488
 #, rust-format
-msgid   "bind datagram '{address}' failed: {e}."
-msgstr  "绑定数据报“{address}”失败：{e}。"
+msgid "bind datagram '{address}' failed: {e}."
+msgstr "绑定数据报“{address}”失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 506
 #, rust-format
-msgid   "socket(AF_UNIX, SOCK_DGRAM) failed: {e}."
-msgstr  "socket(AF_UNIX, SOCK_DGRAM) 失败：{e}。"
+msgid "socket(AF_UNIX, SOCK_DGRAM) failed: {e}."
+msgstr "socket(AF_UNIX, SOCK_DGRAM) 失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 540
 #, rust-format
-msgid   "bind abstract datagram '{address}' failed: {e}."
-msgstr  "绑定抽象数据报“{address}”失败：{e}。"
+msgid "bind abstract datagram '{address}' failed: {e}."
+msgstr "绑定抽象数据报“{address}”失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 572
 #, rust-format
-msgid   "Invalid Unix datagram path '{address}'."
-msgstr  "无效的 Unix 数据报路径“{address}”。"
+msgid "Invalid Unix datagram path '{address}'."
+msgstr "无效的 Unix 数据报路径“{address}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 596
 #, rust-format
-msgid   "bind Unix datagram '{address}' failed: {e}."
-msgstr  "绑定 Unix 数据报“{address}”失败：{e}。"
+msgid "bind Unix datagram '{address}' failed: {e}."
+msgstr "绑定 Unix 数据报“{address}”失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 634
-msgid   "ListenNetlink address is empty."
-msgstr  "ListenNetlink 地址为空。"
+msgid "ListenNetlink address is empty."
+msgstr "ListenNetlink 地址为空。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 757
 #, rust-format
-msgid   "Invalid netlink protocol in '{address}'."
-msgstr  "Netlink 地址“{address}”中的协议无效。"
+msgid "Invalid netlink protocol in '{address}'."
+msgstr "Netlink 地址“{address}”中的协议无效。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 766
 #, rust-format
-msgid   "Invalid netlink group in '{address}'."
-msgstr  "Netlink 地址“{address}”中的组无效。"
+msgid "Invalid netlink group in '{address}'."
+msgstr "Netlink 地址“{address}”中的组无效。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 775
 #, rust-format
-msgid   "Invalid netlink address '{address}'."
-msgstr  "Netlink 地址“{address}”无效。"
+msgid "Invalid netlink address '{address}'."
+msgstr "Netlink 地址“{address}”无效。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 672
 #, rust-format
-msgid   "socket(AF_NETLINK) failed: {e}."
-msgstr  "socket(AF_NETLINK) 失败：{e}。"
+msgid "socket(AF_NETLINK) failed: {e}."
+msgstr "socket(AF_NETLINK) 失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 694
 #, rust-format
-msgid   "bind netlink '{address}' failed: {e}."
-msgstr  "绑定 netlink“{address}”失败：{e}。"
+msgid "bind netlink '{address}' failed: {e}."
+msgstr "绑定 netlink“{address}”失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 709
-msgid   "Netlink sockets are only supported on Linux."
-msgstr  "Netlink 套接字仅支持 Linux。"
+msgid "Netlink sockets are only supported on Linux."
+msgstr "Netlink 套接字仅支持 Linux。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 715
 #, rust-format
-msgid   "Invalid FIFO path '{path}'."
-msgstr  "无效的 FIFO 路径“{path}”。"
+msgid "Invalid FIFO path '{path}'."
+msgstr "无效的 FIFO 路径“{path}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 724
 #, rust-format
-msgid   "Cannot create directory '{dir}' for FIFO '{path}'."
-msgstr  "无法为 FIFO“{path}”创建目录“{dir}”。"
+msgid "Cannot create directory '{dir}' for FIFO '{path}'."
+msgstr "无法为 FIFO“{path}”创建目录“{dir}”。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 740
 #, rust-format
-msgid   "mkfifo '{path}' failed: {e}."
-msgstr  "mkfifo“{path}”失败：{e}。"
+msgid "mkfifo '{path}' failed: {e}."
+msgstr "mkfifo“{path}”失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 759
 #, rust-format
-msgid   "open FIFO '{path}' after mkfifo failed: {e}."
-msgstr  ""
+msgid "open FIFO '{path}' after mkfifo failed: {e}."
+msgstr "mkfifo 后打开 FIFO“{path}”失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysk/src/main.rs, line: 32
-msgid   "System K — System Socket Worker"
-msgstr  "System K — 系统套接字工作进程"
+msgid "System K — System Socket Worker"
+msgstr "System K — 系统套接字工作进程"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 59
-msgid   "create_dir_all for mount point failed"
-msgstr  "为挂载点执行 create_dir_all 失败"
+msgid "create_dir_all for mount point failed"
+msgstr "为挂载点执行 create_dir_all 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 62
-msgid   "set_permissions for mount point failed"
-msgstr  "为挂载点设置权限失败"
+msgid "set_permissions for mount point failed"
+msgstr "为挂载点设置权限失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 113
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 96
-msgid   "mount timed out"
-msgstr  "挂载超时"
+msgid "mount timed out"
+msgstr "挂载超时"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 114
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 97
-msgid   "mount command failed to start"
-msgstr  "挂载命令启动失败"
+msgid "mount command failed to start"
+msgstr "挂载命令启动失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 119
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 103
 #, rust-format
-msgid   "mount failed: {stderr}"
-msgstr  "挂载失败：{stderr}"
+msgid "mount failed: {stderr}"
+msgstr "挂载失败：{stderr}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 175
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 154
 #, rust-format
-msgid   "No mount point recorded for unit {unit_name}"
-msgstr  "没有记录单元 {unit_name} 的挂载点"
+msgid "No mount point recorded for unit {unit_name}"
+msgstr "没有记录单元 {unit_name} 的挂载点"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 221
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 196
-msgid   "umount timed out"
-msgstr  "卸载超时"
+msgid "umount timed out"
+msgstr "卸载超时"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 222
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 197
-msgid   "umount command failed to start"
-msgstr  "卸载命令启动失败"
+msgid "umount command failed to start"
+msgstr "卸载命令启动失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 227
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 218
 #, rust-format
-msgid   "umount failed: {stderr}"
-msgstr  "卸载失败：{stderr}"
+msgid "umount failed: {stderr}"
+msgstr "卸载失败：{stderr}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 265
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 273
 #, rust-format
-msgid   "Cannot remount {unit_name}: not currently mounted"
-msgstr  "无法重新挂载 {unit_name}：当前未挂载"
+msgid "Cannot remount {unit_name}: not currently mounted"
+msgstr "无法重新挂载 {unit_name}：当前未挂载"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 297
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 293
-msgid   "remount timed out"
-msgstr  "重新挂载超时"
+msgid "remount timed out"
+msgstr "重新挂载超时"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 298
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 294
-msgid   "remount command failed to start"
-msgstr  "重新挂载命令启动失败"
+msgid "remount command failed to start"
+msgstr "重新挂载命令启动失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mount.rs, line: 303
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 300
 #, rust-format
-msgid   "remount failed: {stderr}"
-msgstr  "重新挂载失败：{stderr}"
+msgid "remount failed: {stderr}"
+msgstr "重新挂载失败：{stderr}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mounttable.rs, line: 110
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mounttable.rs, line: 141
-msgid   "getmntinfo failed"
-msgstr  "getmntinfo 失败"
+msgid "getmntinfo failed"
+msgstr "getmntinfo 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mounttable.rs, line: 256
-msgid   "failed to open /etc/mnttab"
-msgstr  "无法打开 /etc/mnttab"
+msgid "failed to open /etc/mnttab"
+msgstr "无法打开 /etc/mnttab"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mounttable.rs, line: 308
 #, rust-format
-msgid   "mount -p failed: {e}"
-msgstr  "mount -p 失败：{e}"
+msgid "mount -p failed: {e}"
+msgstr "mount -p 失败：{e}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/mounttable.rs, line: 314
 #, rust-format
-msgid   "mount -p exited with {status}"
-msgstr  "mount -p 退出，状态 {status}"
+msgid "mount -p exited with {status}"
+msgstr "mount -p 退出，状态 {status}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/controller.rs, line: 164
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/controller.rs, line: 278
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 474
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 561
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 599
 #, rust-format
-msgid   "No MountConfig for {unit_name}"
-msgstr  "没有 {unit_name} 的 MountConfig"
+msgid "No MountConfig for {unit_name}"
+msgstr "没有 {unit_name} 的 MountConfig"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/controller.rs, line: 174
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 484
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 573
 #, rust-format
-msgid   "No AutomountConfig for {unit_name}"
-msgstr  "没有 {unit_name} 的 AutomountConfig"
+msgid "No AutomountConfig for {unit_name}"
+msgstr "没有 {unit_name} 的 AutomountConfig"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/controller.rs, line: 180
 #, rust-format
-msgid   "No companion MountConfig for {unit_name}"
-msgstr  "没有 {unit_name} 的配套 MountConfig"
+msgid "No companion MountConfig for {unit_name}"
+msgstr "没有 {unit_name} 的配套 MountConfig"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/controller.rs, line: 217
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/controller.rs, line: 261
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 508
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 548
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 588
 #, rust-format
-msgid   "Unknown unit type for {unit_name}"
-msgstr  "{unit_name} 的单元类型未知"
+msgid "Unknown unit type for {unit_name}"
+msgstr "{unit_name} 的单元类型未知"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.unix/src/main.rs, line: 34
-msgid   "System M — System Mount Worker"
-msgstr  "System M — 系统挂载工作进程"
+msgid "System M — System Mount Worker"
+msgstr "System M — 系统挂载工作进程"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 280
 #, rust-format
-msgid   "Mount point {mount_point} remained mounted after umount."
-msgstr  "umount 后挂载点 {mount_point} 仍处于挂载状态"
+msgid "Mount point {mount_point} remained mounted after umount."
+msgstr "umount 后挂载点 {mount_point} 仍处于挂载状态"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/main.rs, line: 23
-msgid   "systema-sysm.linux is a Linux-only worker; nothing to do."
-msgstr  "systema-sysm.linux 是仅限 Linux 的工作进程；无事可做。"
+msgid "systema-sysm.linux is a Linux-only worker; nothing to do."
+msgstr "systema-sysm.linux 是仅限 Linux 的工作进程；无事可做。"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 148
 #, rust-format
-msgid   "No preloaded MountConfig for companion {mount_unit}"
-msgstr  "没有为配套 {mount_unit} 预加载的 MountConfig"
+msgid "No preloaded MountConfig for companion {mount_unit}"
+msgstr "没有为配套 {mount_unit} 预加载的 MountConfig"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/controller.rs, line: 490
 #, rust-format
-msgid   "Path {path} is already a mount point"
-msgstr  "{path} 已经是挂载点"
+msgid "Path {path} is already a mount point"
+msgstr "{path} 已经是挂载点"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/linux.rs, line: 42
-msgid   "System M — System Mount Worker (Linux)"
-msgstr  "System M — 系统挂载工作进程（Linux）"
+msgid "System M — System Mount Worker (Linux)"
+msgstr "System M — 系统挂载工作进程（Linux）"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 101
 #, rust-format
-msgid   "Failed to open /dev/autofs (is the autofs kernel module loaded?): {e}"
-msgstr  "无法打开 /dev/autofs（autofs 内核模块是否已加载？）：{e}"
+msgid "Failed to open /dev/autofs (is the autofs kernel module loaded?): {e}"
+msgstr "无法打开 /dev/autofs（autofs 内核模块是否已加载？）：{e}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 114
-msgid   "AUTOFS_DEV_IOCTL_VERSION failed"
-msgstr  "AUTOFS_DEV_IOCTL_VERSION 失败"
+msgid "AUTOFS_DEV_IOCTL_VERSION failed"
+msgstr "AUTOFS_DEV_IOCTL_VERSION 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 157
 #, rust-format
-msgid   "AUTOFS_DEV_IOCTL_OPENMOUNT failed for {path}"
-msgstr  "{path} 的 AUTOFS_DEV_IOCTL_OPENMOUNT 失败"
+msgid "AUTOFS_DEV_IOCTL_OPENMOUNT failed for {path}"
+msgstr "{path} 的 AUTOFS_DEV_IOCTL_OPENMOUNT 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 165
-msgid   "AUTOFS_DEV_IOCTL_OPENMOUNT returned invalid fd"
-msgstr  "AUTOFS_DEV_IOCTL_OPENMOUNT 返回了无效的 fd"
+msgid "AUTOFS_DEV_IOCTL_OPENMOUNT returned invalid fd"
+msgstr "AUTOFS_DEV_IOCTL_OPENMOUNT 返回了无效的 fd"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 186
-msgid   "AUTOFS_DEV_IOCTL_PROTOVER failed"
-msgstr  "AUTOFS_DEV_IOCTL_PROTOVER 失败"
+msgid "AUTOFS_DEV_IOCTL_PROTOVER failed"
+msgstr "AUTOFS_DEV_IOCTL_PROTOVER 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 200
-msgid   "AUTOFS_DEV_IOCTL_PROTOSUBVER failed"
-msgstr  "AUTOFS_DEV_IOCTL_PROTOSUBVER 失败"
+msgid "AUTOFS_DEV_IOCTL_PROTOSUBVER failed"
+msgstr "AUTOFS_DEV_IOCTL_PROTOSUBVER 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 223
-msgid   "AUTOFS_DEV_IOCTL_TIMEOUT failed"
-msgstr  "AUTOFS_DEV_IOCTL_TIMEOUT 失败"
+msgid "AUTOFS_DEV_IOCTL_TIMEOUT failed"
+msgstr "AUTOFS_DEV_IOCTL_TIMEOUT 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 249
 #, rust-format
-msgid   "autofs reply (token={token}) failed: {error}"
-msgstr  "autofs 应答（token={token}）失败：{error}"
+msgid "autofs reply (token={token}) failed: {error}"
+msgstr "autofs 应答（token={token}）失败：{error}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 305
 #, rust-format
-msgid   "mount(2) autofs failed for {path}: {error}"
-msgstr  "{path} 的 mount(2) autofs 失败：{error}"
+msgid "mount(2) autofs failed for {path}: {error}"
+msgstr "{path} 的 mount(2) autofs 失败：{error}"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 346
-msgid   "pipe2 for automount failed"
-msgstr  "automount 的 pipe2 失败"
+msgid "pipe2 for automount failed"
+msgstr "automount 的 pipe2 失败"
+
 #
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/automount.rs, line: 387
 #, rust-format
-msgid   "stat of automount point {path} failed"
-msgstr  "对自动挂载点 {path} 执行 stat 失败"
+msgid "stat of automount point {path} failed"
+msgstr "对自动挂载点 {path} 执行 stat 失败"
+
 #
-# File: ../crates/backend/systema-syss/src/dbus.rs, line: 51
 #, rust-format
-msgid   "Service process (PID {pid}) exited before acquiring D-Bus name '{bus_name}'."
-msgstr  "服务进程（PID {pid}）在获取 D-Bus 名称“{bus_name}”之前退出。"
+msgid "Service process (PID {pid}) exited before acquiring D-Bus name '{bus_name}'."
+msgstr "服务进程（PID {pid}）在获取 D-Bus 名称“{bus_name}”之前退出。"
+
 #
-# File: ../crates/backend/systema-syss/src/dbus.rs, line: 86
 #, rust-format
-msgid   "TimeoutStartSec exceeded waiting for D-Bus name '{bus_name}'."
-msgstr  "等待 D-Bus 名称“{bus_name}”时超过 TimeoutStartSec。"
+msgid "TimeoutStartSec exceeded waiting for D-Bus name '{bus_name}'."
+msgstr "等待 D-Bus 名称“{bus_name}”时超过 TimeoutStartSec。"
+
 #
-# File: ../crates/backend/systema-syss/src/reaper.rs, line: 195
 #, rust-format
-msgid   "exit code {code}"
-msgstr  "退出代码 {code}"
+msgid "exit code {code}"
+msgstr "退出代码 {code}"
+
 #
-# File: ../crates/backend/systema-syss/src/reaper.rs, line: 199
 #, rust-format
-msgid   "killed by {sig}"
-msgstr  "被 {sig} 杀死"
+msgid "killed by {sig}"
+msgstr "被 {sig} 杀死"
+
 #
-# File: ../crates/backend/systema-syss/src/reaper.rs, line: 204
 #, rust-format
-msgid   "raw status {status}"
-msgstr  "原始状态 {status}"
+msgid "raw status {status}"
+msgstr "原始状态 {status}"
+
 #
-# File: ../crates/backend/systema-syss/src/notify.rs, line: 311
 #, rust-format
-msgid   "{unit_name}: sd_notify entry vanished"
-msgstr  "{unit_name}：sd_notify 条目消失"
+msgid "{unit_name}: sd_notify entry vanished"
+msgstr "{unit_name}：sd_notify 条目消失"
+
 #
-# File: ../crates/backend/systema-syss/src/notify.rs, line: 327
 #, rust-format
-msgid   "{unit_name} (PID {pid}) exited before {what}"
-msgstr  "{unit_name}（PID {pid}）在 {what} 之前退出"
+msgid "{unit_name} (PID {pid}) exited before {what}"
+msgstr "{unit_name}（PID {pid}）在 {what} 之前退出"
+
 #
-# File: ../crates/backend/systema-syss/src/notify.rs, line: 339
 #, rust-format
-msgid   "{unit_name} timed out waiting for {what} ({timeout_secs}s)"
-msgstr  "{unit_name} 等待 {what} 超时（{timeout_secs}s）"
+msgid "{unit_name} timed out waiting for {what} ({timeout_secs}s)"
+msgstr "{unit_name} 等待 {what} 超时（{timeout_secs}s）"
+
 #
-# File: ../crates/backend/systema-syss/src/pam.rs, line: 161
 #, rust-format
-msgid   "cannot load libpam: {e}"
-msgstr  "无法加载 libpam：{e}"
+msgid "cannot load libpam: {e}"
+msgstr "无法加载 libpam：{e}"
+
 #
-# File: ../crates/backend/systema-syss/src/pam.rs, line: 164
-msgid   "cannot load libpam"
-msgstr  "无法加载 libpam"
+msgid "cannot load libpam"
+msgstr "无法加载 libpam"
+
 #
-# File: ../crates/backend/systema-syss/src/pam.rs, line: 229
 #, rust-format
-msgid   "PAM service name '{pam_name}' contains a NUL byte"
-msgstr  "PAM 服务名“{pam_name}”包含 NUL 字节"
+msgid "PAM service name '{pam_name}' contains a NUL byte"
+msgstr "PAM 服务名“{pam_name}”包含 NUL 字节"
+
 #
-# File: ../crates/backend/systema-syss/src/pam.rs, line: 235
 #, rust-format
-msgid   "PAM user '{username}' contains a NUL byte"
-msgstr  "PAM 用户“{username}”包含 NUL 字节"
+msgid "PAM user '{username}' contains a NUL byte"
+msgstr "PAM 用户“{username}”包含 NUL 字节"
+
 #
-# File: ../crates/backend/systema-syss/src/pam.rs, line: 257
 #, rust-format
-msgid   "PAM tty '{tty}' contains a NUL byte"
-msgstr  "PAM tty“{tty}”包含 NUL 字节"
+msgid "PAM tty '{tty}' contains a NUL byte"
+msgstr "PAM tty“{tty}”包含 NUL 字节"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 179
 #, rust-format
-msgid   "oneshot service {unit_name} exited with code {code}"
-msgstr  "oneshot 服务 {unit_name} 以代码 {code} 退出"
+msgid "oneshot service {unit_name} exited with code {code}"
+msgstr "oneshot 服务 {unit_name} 以代码 {code} 退出"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 200
 #, rust-format
-msgid   "oneshot service {unit_name} error: {e}"
-msgstr  "oneshot 服务 {unit_name} 错误：{e}"
+msgid "oneshot service {unit_name} error: {e}"
+msgstr "oneshot 服务 {unit_name} 错误：{e}"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 212
 #, rust-format
-msgid   "oneshot service {unit_name} timed out after {timeout}s"
-msgstr  "oneshot 服务 {unit_name} 在 {timeout}s 后超时"
+msgid "oneshot service {unit_name} timed out after {timeout}s"
+msgstr "oneshot 服务 {unit_name} 在 {timeout}s 后超时"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 356
 #, rust-format
-msgid   "forking service {unit_name} exited with code {code}"
-msgstr  "forking 服务 {unit_name} 退出，退出码 {code}"
+msgid "forking service {unit_name} exited with code {code}"
+msgstr "forking 服务 {unit_name} 退出，退出码 {code}"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 401
 #, rust-format
-msgid   "forking service {unit_name} error: {e}"
-msgstr  "forking 服务 {unit_name} 错误：{e}"
+msgid "forking service {unit_name} error: {e}"
+msgstr "forking 服务 {unit_name} 错误：{e}"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 414
 #, rust-format
-msgid   "forking service {unit_name} timed out after {timeout}s"
-msgstr  "forking 服务 {unit_name} 在 {timeout}s 后超时"
+msgid "forking service {unit_name} timed out after {timeout}s"
+msgstr "forking 服务 {unit_name} 在 {timeout}s 后超时"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 434
 #, rust-format
-msgid   "PID file {path} does not contain a valid PID."
-msgstr  "PID 文件 {path} 不包含有效的 PID。"
+msgid "PID file {path} does not contain a valid PID."
+msgstr "PID 文件 {path} 不包含有效的 PID。"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 441
 #, rust-format
-msgid   "PID file {path} points to a process that is not running."
-msgstr  "PID 文件 {path} 指向的进程未在运行。"
+msgid "PID file {path} points to a process that is not running."
+msgstr "PID 文件 {path} 指向的进程未在运行。"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 453
 #, rust-format
-msgid   "Failed to read PID file {path}: {e}"
-msgstr  "读取 PID 文件 {path} 失败：{e}"
+msgid "Failed to read PID file {path}: {e}"
+msgstr "读取 PID 文件 {path} 失败：{e}"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 509
 #, rust-format
-msgid   "Reload of {unit_name} failed: service is not running."
-msgstr  "重新加载 {unit_name} 失败：服务未运行。"
+msgid "Reload of {unit_name} failed: service is not running."
+msgstr "重新加载 {unit_name} 失败：服务未运行。"
+
 #
-# File: ../crates/backend/systema-syss/src/controller.rs, line: 536
-msgid   "Failed to send SIGHUP"
-msgstr  "无法发送 SIGHUP"
+msgid "Failed to send SIGHUP"
+msgstr "无法发送 SIGHUP"
+
 #
-# File: ../crates/backend/systema-syss/src/main.rs, line: 48
-msgid   "System S — System Service Worker"
-msgstr  "System S — 系统服务工作进程"
+msgid "System S — System Service Worker"
+msgstr "System S — 系统服务工作进程"
+
 #
-# File: ../crates/backend/systema-syss/src/main.rs, line: 58
-msgid   "Do not register as a child subreaper."
-msgstr  "不要注册为子 subreaper。"
+msgid "Do not register as a child subreaper."
+msgstr "不要注册为子 subreaper。"
+
 #
-# File: ../crates/backend/systema-syss/src/main.rs, line: 74
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 61
-msgid   "D-Bus address to use (default: the system bus)."
-msgstr  "要使用的 D-Bus 地址（默认：系统总线）。"
+msgid "D-Bus address to use (default: the system bus)."
+msgstr "要使用的 D-Bus 地址（默认：系统总线）。"
+
 #
-# File: ../crates/backend/systema-syss/src/main.rs, line: 97
-msgid   "Manager domain owned by this service worker."
-msgstr  ""
+msgid "Manager domain owned by this service worker."
+msgstr "此服务工作进程拥有的 Manager 域。"
+
 #
-# File: ../crates/backend/systema-syss/src/main.rs, line: 101
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 88
 #, rust-format
-msgid   "invalid --bus-address: {err}"
-msgstr  "无效的 --bus-address：{err}"
+msgid "invalid --bus-address: {err}"
+msgstr "无效的 --bus-address：{err}"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 120
 #, rust-format
-msgid   "No [Service] config for {unit_name}."
-msgstr  "没有 {unit_name} 的 [Service] 配置。"
+msgid "No [Service] config for {unit_name}."
+msgstr "没有 {unit_name} 的 [Service] 配置。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 127
 #, rust-format
-msgid   "ExecStart is empty for {unit_name}."
-msgstr  "{unit_name} 的 ExecStart 为空。"
+msgid "ExecStart is empty for {unit_name}."
+msgstr "{unit_name} 的 ExecStart 为空。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 154
-msgid   "Credential lookup task failed"
-msgstr  "凭据查找任务失败"
+msgid "Credential lookup task failed"
+msgstr "凭据查找任务失败"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 157
 #, rust-format
-msgid   "Failed to resolve credentials for {unit_name}."
-msgstr  "无法解析 {unit_name} 的凭据。"
+msgid "Failed to resolve credentials for {unit_name}."
+msgstr "无法解析 {unit_name} 的凭据。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 374
 #, rust-format
-msgid   "Failed to spawn {program}."
-msgstr  "无法启动 {program}。"
+msgid "Failed to spawn {program}."
+msgstr "无法启动 {program}。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 381
 #, rust-format
-msgid   "Failed to get PID for {unit_name}."
-msgstr  "无法获取 {unit_name} 的 PID。"
+msgid "Failed to get PID for {unit_name}."
+msgstr "无法获取 {unit_name} 的 PID。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 443
-msgid   "Starting services is not supported on this platform."
-msgstr  "此平台不支持启动服务。"
+msgid "Starting services is not supported on this platform."
+msgstr "此平台不支持启动服务。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 671
 #, rust-format
-msgid   "{phase} command for {unit_name} failed: {e}"
-msgstr  "{phase} 命令（{unit_name}）执行失败：{e}"
+msgid "{phase} command for {unit_name} failed: {e}"
+msgstr "{phase} 命令（{unit_name}）执行失败：{e}"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 682
 #, rust-format
-msgid   "{phase} command for {unit_name} timed out after {timeout}s"
-msgstr  "{phase} 命令（{unit_name}）在 {timeout}s 后超时"
+msgid "{phase} command for {unit_name} timed out after {timeout}s"
+msgstr "{phase} 命令（{unit_name}）在 {timeout}s 后超时"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 706
 #, rust-format
-msgid   "{phase} command for {unit_name} exited with code {code}"
-msgstr  "{phase} 命令（{unit_name}）以代码 {code} 退出"
+msgid "{phase} command for {unit_name} exited with code {code}"
+msgstr "{phase} 命令（{unit_name}）以代码 {code} 退出"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 577
 #, rust-format
-msgid   "lookup of group '{g}' failed"
-msgstr  "查找组“{g}”失败"
+msgid "lookup of group '{g}' failed"
+msgstr "查找组“{g}”失败"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 583
 #, rust-format
-msgid   "group '{g}' not found"
-msgstr  "未找到组“{g}”"
+msgid "group '{g}' not found"
+msgstr "未找到组“{g}”"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 605
 #, rust-format
-msgid   "lookup of uid '{n}' failed"
-msgstr  "查找 UID“{n}”失败"
+msgid "lookup of uid '{n}' failed"
+msgstr "查找 UID“{n}”失败"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 595
 #, rust-format
-msgid   "lookup of user '{u}' failed"
-msgstr  "查找用户“{u}”失败"
+msgid "lookup of user '{u}' failed"
+msgstr "查找用户“{u}”失败"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 615
 #, rust-format
-msgid   "user '{u}' not found"
-msgstr  "未找到用户“{u}”"
+msgid "user '{u}' not found"
+msgstr "未找到用户“{u}”"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 698
-msgid   "NUL in LISTEN_PID"
-msgstr  "LISTEN_PID 中存在 NUL"
+msgid "NUL in LISTEN_PID"
+msgstr "LISTEN_PID 中存在 NUL"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 705
-msgid   "NUL in pid string"
-msgstr  "pid 字符串中存在 NUL"
+msgid "NUL in pid string"
+msgstr "pid 字符串中存在 NUL"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 714
-msgid   "NUL in LISTEN_FDS"
-msgstr  "LISTEN_FDS 中存在 NUL"
+msgid "NUL in LISTEN_FDS"
+msgstr "LISTEN_FDS 中存在 NUL"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 758
-msgid   "NUL in cgroup path"
-msgstr  ""
+msgid "NUL in cgroup path"
+msgstr "cgroup 路径中包含 NUL"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 776
-msgid   "short write to cgroup.procs"
-msgstr  ""
+msgid "short write to cgroup.procs"
+msgstr "写入 cgroup.procs 时发生短写"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 731
-msgid   "NUL in username"
-msgstr  "用户名中存在 NUL"
+msgid "NUL in username"
+msgstr "用户名中存在 NUL"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 781
 #, rust-format
-msgid   "Failed to duplicate TTY fd: {e}."
-msgstr  "无法复制 TTY fd：{e}。"
+msgid "Failed to duplicate TTY fd: {e}."
+msgstr "无法复制 TTY fd：{e}。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 935
-msgid   "Empty ExecStart command."
-msgstr  "ExecStart 命令为空。"
+msgid "Empty ExecStart command."
+msgstr "ExecStart 命令为空。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 944
-msgid   "Empty ExecStart command after prefix stripping."
-msgstr  "去除前缀后 ExecStart 命令为空。"
+msgid "Empty ExecStart command after prefix stripping."
+msgstr "去除前缀后 ExecStart 命令为空。"
+
 #
-# File: ../crates/backend/systema-syss/src/process.rs, line: 958
-msgid   "@ prefix requires at least two tokens (argv0 program)."
-msgstr  "@ 前缀至少需要两个标记（argv0 和程序）。"
+msgid "@ prefix requires at least two tokens (argv0 program)."
+msgstr "@ 前缀至少需要两个标记（argv0 和程序）。"
+
 #
-# File: ../crates/backend/systema-syst/src/main.rs, line: 38
-msgid   "System T — System Target Worker"
-msgstr  "System T — 系统目标工作进程"
+msgid "System T — System Target Worker"
+msgstr "System T — 系统目标工作进程"
+
 #
-# File: ../crates/backend/systema-sysc/src/main.rs, line: 42
-msgid   "System C — System Cron/Timer Worker"
-msgstr  "System C — 系统 Cron/定时器工作进程"
+msgid "System C — System Cron/Timer Worker"
+msgstr "System C — 系统 Cron/定时器工作进程"
+
 #
-# File: ../crates/backend/systema-sysc/src/controller.rs, line: 29
-# File: ../crates/backend/systema-sysc/src/controller.rs, line: 139
-# File: ../crates/backend/systema-sysc/src/controller.rs, line: 167
 #, rust-format
-msgid   "Unknown timer unit '{unit_name}'"
-msgstr  "未知的定时器单元“{unit_name}”"
+msgid "Unknown timer unit '{unit_name}'"
+msgstr "未知的定时器单元“{unit_name}”"
+
 #
-# File: ../crates/backend/systema-sysc/src/controller.rs, line: 39
 #, rust-format
-msgid   "'{unit_name}' is not a .timer unit"
-msgstr  "“{unit_name}”不是 .timer 单元"
+msgid "'{unit_name}' is not a .timer unit"
+msgstr "“{unit_name}”不是 .timer 单元"
+
 #
-# File: ../crates/backend/systema-sysc/src/controller.rs, line: 46
-# File: ../crates/backend/systema-sysc/src/controller.rs, line: 159
 #, rust-format
-msgid   "No TimerConfig for '{unit_name}'"
-msgstr  "“{unit_name}”没有 TimerConfig"
+msgid "No TimerConfig for '{unit_name}'"
+msgstr "“{unit_name}”没有 TimerConfig"
+
 #
-# File: ../crates/backend/systema-sysc/src/controller.rs, line: 87
-msgid   "Timer unit has no OnCalendar=/On*Sec= trigger — nothing to schedule"
-msgstr  "定时器单元没有 OnCalendar=/On*Sec= 触发器 — 无需调度"
+msgid "Timer unit has no OnCalendar=/On*Sec= trigger — nothing to schedule"
+msgstr "定时器单元没有 OnCalendar=/On*Sec= 触发器 — 无需调度"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 184
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 190
 #, rust-format
-msgid   "invalid value '{part}' in component"
-msgstr  "组件中的值“{part}”无效"
+msgid "invalid value '{part}' in component"
+msgstr "组件中的值“{part}”无效"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 196
 #, rust-format
-msgid   "component '{part}' out of range ({min}..{max})"
-msgstr  "组件“{part}”超出范围（{min}..{max}）"
+msgid "component '{part}' out of range ({min}..{max})"
+msgstr "组件“{part}”超出范围（{min}..{max}）"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 234
 #, rust-format
-msgid   "invalid weekday '{a}'"
-msgstr  "无效的星期几“{a}”"
+msgid "invalid weekday '{a}'"
+msgstr "无效的星期几“{a}”"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 240
 #, rust-format
-msgid   "invalid weekday '{b}'"
-msgstr  "无效的星期几“{b}”"
+msgid "invalid weekday '{b}'"
+msgstr "无效的星期几“{b}”"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 297
-msgid   "empty calendar spec"
-msgstr  "日历规范为空"
+msgid "empty calendar spec"
+msgstr "日历规范为空"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 315
 #, rust-format
-msgid   "unrecognised timer token '{tok}'"
-msgstr  "无法识别的定时器标记“{tok}”"
+msgid "unrecognised timer token '{tok}'"
+msgstr "无法识别的定时器标记“{tok}”"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 331
 #, rust-format
-msgid   "too many fields in OnCalendar spec '{s}'"
-msgstr  "OnCalendar 规范“{s}”中的字段过多"
+msgid "too many fields in OnCalendar spec '{s}'"
+msgstr "OnCalendar 规范“{s}”中的字段过多"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 540
 #, rust-format
-msgid   "invalid date '{tok}'"
-msgstr  "无效日期“{tok}”"
+msgid "invalid date '{tok}'"
+msgstr "无效日期“{tok}”"
+
 #
-# File: ../crates/backend/systema-sysc/src/schedule.rs, line: 563
 #, rust-format
-msgid   "invalid time '{tok}'"
-msgstr  "无效时间“{tok}”"
+msgid "invalid time '{tok}'"
+msgstr "无效时间“{tok}”"
+
 #
-# File: ../crates/backend/systema-sysd/src/controller.rs, line: 96
-# File: ../crates/backend/systema-sysd/src/controller.rs, line: 149
 #, rust-format
-msgid   "'{unit_name}' is not a .device unit"
-msgstr  "“{unit_name}”不是 .device 单元"
+msgid "'{unit_name}' is not a .device unit"
+msgstr "“{unit_name}”不是 .device 单元"
+
 #
-# File: ../crates/backend/systema-sysd/src/controller.rs, line: 103
-# File: ../crates/backend/systema-sysd/src/controller.rs, line: 156
 #, rust-format
-msgid   "No DeviceConfig for '{unit_name}'"
-msgstr  "“{unit_name}”没有 DeviceConfig"
+msgid "No DeviceConfig for '{unit_name}'"
+msgstr "“{unit_name}”没有 DeviceConfig"
+
 #
-# File: ../crates/backend/systema-sysd/src/controller.rs, line: 117
-msgid   "Device is not present"
-msgstr  "设备不存在"
+msgid "Device is not present"
+msgstr "设备不存在"
+
 #
-# File: ../crates/backend/systema-sysd/src/controller.rs, line: 120
 #, rust-format
-msgid   "Device for '{unit_name}' is not present"
-msgstr  "“{unit_name}”的设备不存在"
+msgid "Device for '{unit_name}' is not present"
+msgstr "“{unit_name}”的设备不存在"
+
 #
-# File: ../crates/backend/systema-sysd/src/controller.rs, line: 138
-msgid   "Operation refused: device units are managed by hardware state"
-msgstr  "操作被拒绝：设备单元由硬件状态管理"
+msgid "Operation refused: device units are managed by hardware state"
+msgstr "操作被拒绝：设备单元由硬件状态管理"
+
 #
-# File: ../crates/backend/systema-sysd/src/main.rs, line: 47
-msgid   "System D — System Device Worker"
-msgstr  "System D — 系统设备工作进程"
+msgid "System D — System Device Worker"
+msgstr "System D — 系统设备工作进程"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr-common/src/controller.rs, line: 58
 #, rust-format
-msgid   "resource control unavailable: {m}"
-msgstr  "资源控制不可用：{m}"
+msgid "resource control unavailable: {m}"
+msgstr "资源控制不可用：{m}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr-common/src/controller.rs, line: 67
 #, rust-format
-msgid   "cgroup operation on {path} failed: {source}"
-msgstr  "对 {path} 的 cgroup 操作失败：{source}"
+msgid "cgroup operation on {path} failed: {source}"
+msgstr "对 {path} 的 cgroup 操作失败：{source}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr-common/src/controller.rs, line: 76
 #, rust-format
-msgid   "cgroup {path} is not empty"
-msgstr  "cgroup {path} 不为空"
+msgid "cgroup {path} is not empty"
+msgstr "cgroup {path} 不为空"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr-common/src/controller.rs, line: 85
 #, rust-format
-msgid   "cannot apply resource-control value to {path}: {message}"
-msgstr  "无法将资源控制值应用到 {path}：{message}"
+msgid "cannot apply resource-control value to {path}: {message}"
+msgstr "无法将资源控制值应用到 {path}：{message}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 392
 #, rust-format
-msgid   "lookup of user '{user}' failed: {e}"
-msgstr  ""
+msgid "lookup of user '{user}' failed: {e}"
+msgstr "查找用户“{user}”失败：{e}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 404
 #, rust-format
-msgid   "user '{user}' not found"
-msgstr  ""
+msgid "user '{user}' not found"
+msgstr "未找到用户“{user}”"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 415
 #, rust-format
-msgid   "lookup of group '{group}' failed: {e}"
-msgstr  ""
+msgid "lookup of group '{group}' failed: {e}"
+msgstr "查找组“{group}”失败：{e}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 428
 #, rust-format
-msgid   "group '{group}' not found"
-msgstr  ""
+msgid "group '{group}' not found"
+msgstr "未找到组“{group}”"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 435
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 465
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 512
-msgid   "path is outside the cgroup v2 hierarchy"
-msgstr  "路径位于 cgroup v2 层级之外"
+msgid "path is outside the cgroup v2 hierarchy"
+msgstr "路径位于 cgroup v2 层级之外"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 645
-msgid   "cannot delegate the cgroup root"
-msgstr  ""
+msgid "cannot delegate the cgroup root"
+msgstr "无法委派 cgroup 根"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr.linux/src/cgroup_v2.rs, line: 694
 #, rust-format
-msgid   "DelegateSubgroup '{subgroup}' must be a single directory name"
-msgstr  ""
+msgid "DelegateSubgroup '{subgroup}' must be a single directory name"
+msgstr "DelegateSubgroup“{subgroup}”必须是单个目录名"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/ipc.rs, line: 250
-msgid   "resource worker not initialised"
-msgstr  ""
+msgid "resource worker not initialised"
+msgstr "资源工作进程未初始化"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/ipc.rs, line: 232
 #, rust-format
-msgid   "cannot synthesize definitions for non-slice units: {invalid}"
-msgstr  "无法为非 slice 单元合成定义：{invalid}"
+msgid "cannot synthesize definitions for non-slice units: {invalid}"
+msgstr "无法为非 slice 单元合成定义：{invalid}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/ipc.rs, line: 251
 #, rust-format
-msgid   "cannot serialise synthesized definitions: {e}"
-msgstr  "无法序列化合成定义：{e}"
+msgid "cannot serialise synthesized definitions: {e}"
+msgstr "无法序列化合成定义：{e}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/main.rs, line: 37
-msgid   "System R — System Resource Worker"
-msgstr  "System R — 系统资源工作进程"
+msgid "System R — System Resource Worker"
+msgstr "System R — 系统资源工作进程"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/register.rs, line: 47
 #. / Description of the static user container (systemd: "User and Session
 #. / Slice").
-msgid   "User and Session Slice"
-msgstr  "用户和会话 Slice"
+msgid "User and Session Slice"
+msgstr "用户和会话 Slice"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/register.rs, line: 53
 #, rust-format
-msgid   "User Slice of UID {uid}"
-msgstr  "UID {uid} 的用户 Slice"
+msgid "User Slice of UID {uid}"
+msgstr "UID {uid} 的用户 Slice"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/register.rs, line: 100
-msgid   "Cannot serialise slice units"
-msgstr  "无法序列化 slice 单元"
+msgid "Cannot serialise slice units"
+msgstr "无法序列化 slice 单元"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/register.rs, line: 105
-msgid   "Cannot register slice units with System A"
-msgstr  "无法向 System A 注册 slice 单元"
+msgid "Cannot register slice units with System A"
+msgstr "无法向 System A 注册 slice 单元"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/register.rs, line: 108
 #, rust-format
-msgid   "System A refused the registration: {message}"
-msgstr  "System A 拒绝了注册：{message}"
+msgid "System A refused the registration: {message}"
+msgstr "System A 拒绝了注册：{message}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/register.rs, line: 115
-msgid   "Cannot commit slice units with System A"
-msgstr  "无法向 System A 提交 slice 单元"
+msgid "Cannot commit slice units with System A"
+msgstr "无法向 System A 提交 slice 单元"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/register.rs, line: 118
 #, rust-format
-msgid   "System A refused the commit: {message}"
-msgstr  "System A 拒绝了提交：{message}"
+msgid "System A refused the commit: {message}"
+msgstr "System A 拒绝了提交：{message}"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/worker.rs, line: 135
-msgid   "no cgroup backend"
-msgstr  ""
+msgid "no cgroup backend"
+msgstr "没有 cgroup 后端"
+
 #
-# File: ../crates/backend/systema-sysr/systema-sysr/src/worker.rs, line: 169
 #, rust-format
-msgid   "unit '{unit_name}' has no cgroup directory"
-msgstr  ""
+msgid "unit '{unit_name}' has no cgroup directory"
+msgstr "单元“{unit_name}”没有 cgroup 目录"
+
 #
-# File: ../crates/backend/systema-syse/src/cgroup.rs, line: 32
 #, rust-format
-msgid   "cannot read {cgroup_path} cgroup.procs"
-msgstr  "无法读取 {cgroup_path} cgroup.procs"
+msgid "cannot read {cgroup_path} cgroup.procs"
+msgstr "无法读取 {cgroup_path} cgroup.procs"
+
 #
-# File: ../crates/backend/systema-syse/src/cgroup.rs, line: 71
 #, rust-format
-msgid   "cannot write {cgroup_path} cgroup.kill"
-msgstr  "无法写入 {cgroup_path} cgroup.kill"
+msgid "cannot write {cgroup_path} cgroup.kill"
+msgstr "无法写入 {cgroup_path} cgroup.kill"
+
 #
-# File: ../crates/backend/systema-syse/src/controller.rs, line: 183
 #, rust-format
-msgid   "No scope configuration for {unit_name}."
-msgstr  "没有 {unit_name} 的 scope 配置。"
+msgid "No scope configuration for {unit_name}."
+msgstr "没有 {unit_name} 的 scope 配置。"
+
 #
-# File: ../crates/backend/systema-syse/src/controller.rs, line: 192
 #, rust-format
-msgid   "Scope {unit_name} has no PIDs. Refusing."
-msgstr  "Scope {unit_name} 没有 PID。拒绝。"
+msgid "Scope {unit_name} has no PIDs. Refusing."
+msgstr "Scope {unit_name} 没有 PID。拒绝。"
+
 #
-# File: ../crates/backend/systema-syse/src/controller.rs, line: 250
 #, rust-format
-msgid   "Scope {unit_name} has no cgroup."
-msgstr  "Scope {unit_name} 没有 cgroup。"
+msgid "Scope {unit_name} has no cgroup."
+msgstr "Scope {unit_name} 没有 cgroup。"
+
 #
-# File: ../crates/backend/systema-syse/src/controller.rs, line: 267
-msgid   "Scopes cannot be reloaded."
-msgstr  "Scope 无法重新加载。"
+msgid "Scopes cannot be reloaded."
+msgstr "Scope 无法重新加载。"
+
 #
-# File: ../crates/backend/systema-syse/src/main.rs, line: 43
-msgid   "System E — System External Process Worker"
-msgstr  "System E — 系统外部进程工作进程"
+msgid "System E — System External Process Worker"
+msgstr "System E — 系统外部进程工作进程"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 184
 #, rust-format
-msgid   "Cannot create mount point {path}"
-msgstr  "无法创建挂载点 {path}"
+msgid "Cannot create mount point {path}"
+msgstr "无法创建挂载点 {path}"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 192
 #, rust-format
-msgid   "{path} is already occupied by another filesystem"
-msgstr  "{path} 已被另一个文件系统占用"
+msgid "{path} is already occupied by another filesystem"
+msgstr "{path} 已被另一个文件系统占用"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 197
 #, rust-format
-msgid   "Cannot mount {fstype} at {path}: {e}"
-msgstr  "无法将 {fstype} 挂载到 {path}：{e}"
+msgid "Cannot mount {fstype} at {path}: {e}"
+msgstr "无法将 {fstype} 挂载到 {path}：{e}"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 216
 #, rust-format
-msgid   "{fstype} mount at {path} is not writable, undoing: {err}"
-msgstr  "{path} 处的 {fstype} 挂载不可写，正在撤销：{err}"
+msgid "{fstype} mount at {path} is not writable, undoing: {err}"
+msgstr "{path} 处的 {fstype} 挂载不可写，正在撤销：{err}"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 249
 #, rust-format
-msgid   "Cannot create cgroup mount point {path}"
-msgstr  "无法创建 cgroup 挂载点 {path}"
+msgid "Cannot create cgroup mount point {path}"
+msgstr "无法创建 cgroup 挂载点 {path}"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 256
 #, rust-format
-msgid   "{path} is already occupied by another filesystem (cgroup v1?); hybrid cgroup hierarchy is not supported"
-msgstr  "{path} 已被另一个文件系统占用（cgroup v1？）；不支持混合 cgroup 层级"
+msgid "{path} is already occupied by another filesystem (cgroup v1?); hybrid cgroup hierarchy is not supported"
+msgstr "{path} 已被另一个文件系统占用（cgroup v1？）；不支持混合 cgroup 层级"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 258
 #, rust-format
-msgid   "Cannot mount cgroup2 at {path}: {e}"
-msgstr  "无法将 cgroup2 挂载到 {path}：{e}"
+msgid "Cannot mount cgroup2 at {path}: {e}"
+msgstr "无法将 cgroup2 挂载到 {path}：{e}"
+
 #
-# File: ../crates/backend/systema-sysi/src/mount_setup.rs, line: 271
 #, rust-format
-msgid   "cgroup2 mount at {path} is not writable, undoing: {err}"
-msgstr  "{path} 处的 cgroup2 挂载不可写，正在撤销：{err}"
+msgid "cgroup2 mount at {path} is not writable, undoing: {err}"
+msgstr "{path} 处的 cgroup2 挂载不可写，正在撤销：{err}"
+
 #
-# File: ../crates/backend/systema-sysi/src/workers.rs, line: 207
 #, rust-format
-msgid   "unknown worker name '{unknown}'"
-msgstr  "未知的工作进程名“{unknown}”"
+msgid "unknown worker name '{unknown}'"
+msgstr "未知的工作进程名“{unknown}”"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 70
 #, rust-format
-msgid   "unknown powerctl policy: {s} (expected auto, always, never)"
-msgstr  "未知的 powerctl 策略：{s}（期望 auto、always、never）"
+msgid "unknown powerctl policy: {s} (expected auto, always, never)"
+msgstr "未知的 powerctl 策略：{s}（期望 auto、always、never）"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 131
 #, rust-format
-msgid   "unknown power action: {s}"
-msgstr  "未知的电源操作：{s}"
+msgid "unknown power action: {s}"
+msgstr "未知的电源操作：{s}"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 141
-msgid   "System Power Off"
-msgstr  "系统关机"
+msgid "System Power Off"
+msgstr "系统关机"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 142
-msgid   "System Reboot"
-msgstr  "系统重启"
+msgid "System Reboot"
+msgstr "系统重启"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 143
-msgid   "System Halt"
-msgstr  "系统停机"
+msgid "System Halt"
+msgstr "系统停机"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 144
-msgid   "Reboot via kexec"
-msgstr  "通过 kexec 重启"
+msgid "Reboot via kexec"
+msgstr "通过 kexec 重启"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 145
-msgid   "System Suspend"
-msgstr  "系统挂起"
+msgid "System Suspend"
+msgstr "系统挂起"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 146
-msgid   "System Hibernate"
-msgstr  "系统休眠"
+msgid "System Hibernate"
+msgstr "系统休眠"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 225
 #, rust-format
-msgid   "power transition '{action}' refused by --powerctl={policy} (pid {pid})"
-msgstr  "电源转换“{action}”被 --powerctl={policy} 拒绝（pid {pid}）"
+msgid "power transition '{action}' refused by --powerctl={policy} (pid {pid})"
+msgstr "电源转换“{action}”被 --powerctl={policy} 拒绝（pid {pid}）"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 287
 #, rust-format
-msgid   "reboot(2) for power action '{action}' failed: {err} (are we running as root/CAP_SYS_BOOT?)"
-msgstr  "电源操作“{action}”的 reboot(2) 失败：{err}（我们是以 root/CAP_SYS_BOOT 运行的吗？）"
+msgid "reboot(2) for power action '{action}' failed: {err} (are we running as root/CAP_SYS_BOOT?)"
+msgstr "电源操作“{action}”的 reboot(2) 失败：{err}（我们是以 root/CAP_SYS_BOOT 运行的吗？）"
+
 #
-# File: ../crates/backend/systema-sysi/src/power.rs, line: 305
 #, rust-format
-msgid   "power action '{action}' not supported: no power backend available"
-msgstr  "不支持电源操作“{action}”：没有可用的电源后端"
+msgid "power action '{action}' not supported: no power backend available"
+msgstr "不支持电源操作“{action}”：没有可用的电源后端"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 221
 #, rust-format
-msgid   "expected Key=Value in --worker, got '{value}'"
-msgstr  "--worker 需要 Key=Value 形式，实际为“{value}”"
+msgid "expected Key=Value in --worker, got '{value}'"
+msgstr "--worker 需要 Key=Value 形式，实际为“{value}”"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 228
 #, rust-format
-msgid   "unknown module key '{key}' in --worker"
-msgstr  "--worker 中的模块键“{key}”未知"
+msgid "unknown module key '{key}' in --worker"
+msgstr "--worker 中的模块键“{key}”未知"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 233
-msgid   "SysAInit — System Alphabet init"
-msgstr  "SysAInit — System Alphabet 初始化"
+msgid "SysAInit — System Alphabet init"
+msgstr "SysAInit — System Alphabet 初始化"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 247
-msgid   "Workers to skip (short names or full binary names)."
-msgstr  "要跳过的工作进程（短名称或完整二进制名称）。"
+msgid "Workers to skip (short names or full binary names)."
+msgstr "要跳过的工作进程（短名称或完整二进制名称）。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 336
-msgid   "Search for the systema-* binaries only in this directory (default: the executable directory, then PATH)."
-msgstr  "仅在此目录中查找 systema-* 二进制文件（默认：可执行文件所在目录，然后是 PATH）。"
+msgid "Search for the systema-* binaries only in this directory (default: the executable directory, then PATH)."
+msgstr "仅在此目录中查找 systema-* 二进制文件（默认：可执行文件所在目录，然后是 PATH）。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 342
-msgid   "Override one module from the command line (Key=Value, Value may be a PATH-style list; an empty value disables it)."
-msgstr  ""
+msgid "Override one module from the command line (Key=Value, Value may be a PATH-style list; an empty value disables it)."
+msgstr "从命令行覆盖一个模块（Key=Value，Value 可为 PATH 风格列表；空值表示禁用）。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 257
-msgid   "Do not abort when an executable is missing; log an ERROR and skip it."
-msgstr  "缺少可执行文件时不要中止；记录 ERROR 并跳过。"
+msgid "Do not abort when an executable is missing; log an ERROR and skip it."
+msgstr "缺少可执行文件时不要中止；记录 ERROR 并跳过。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 262
-msgid   "Grace period in seconds before SIGKILL during shutdown."
-msgstr  "关闭期间发送 SIGKILL 前的宽限期（秒）。"
+msgid "Grace period in seconds before SIGKILL during shutdown."
+msgstr "关闭期间发送 SIGKILL 前的宽限期（秒）。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 267
-msgid   "Time to wait for System A / a worker to report ready before aborting."
-msgstr  "中止前等待 System A / 工作进程报告就绪的时间。"
+msgid "Time to wait for System A / a worker to report ready before aborting."
+msgstr "中止前等待 System A / 工作进程报告就绪的时间。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 281
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 146
-msgid   "Path of this process's log file; child processes receive <dir>/<binary>.log; \"-\" writes to stderr only."
-msgstr  "本进程日志文件的路径；子进程收到 <dir>/<binary>.log；\"-\" 表示仅写 stderr。"
+msgid "Path of this process's log file; child processes receive <dir>/<binary>.log; \"-\" writes to stderr only."
+msgstr "本进程日志文件的路径；子进程收到 <dir>/<binary>.log；\"-\" 表示仅写 stderr。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 278
-msgid   "Power control policy: auto (only when PID 1), always, never."
-msgstr  "电源控制策略：auto（仅当 PID 1 时）、always、never。"
+msgid "Power control policy: auto (only when PID 1), always, never."
+msgstr "电源控制策略：auto（仅当 PID 1 时）、always、never。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 283
-msgid   "Extra flags for every worker; --<name>-flags / SYSTEMA_SYS*_FLAGS take precedence."
-msgstr  "为每个工作进程附加的标志；--<name>-flags / SYSTEMA_SYS*_FLAGS 优先。"
+msgid "Extra flags for every worker; --<name>-flags / SYSTEMA_SYS*_FLAGS take precedence."
+msgstr "为每个工作进程附加的标志；--<name>-flags / SYSTEMA_SYS*_FLAGS 优先。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 289
-msgid   "Extra flags for this worker only (overrides --worker-flags)."
-msgstr  "仅为此工作进程附加的标志（覆盖 --worker-flags）。"
+msgid "Extra flags for this worker only (overrides --worker-flags)."
+msgstr "仅为此工作进程附加的标志（覆盖 --worker-flags）。"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 350
 #, rust-format
-msgid   "{count} required executable(s) missing; aborting (use --no-strict to continue)"
-msgstr  "缺少 {count} 个必需的可执行文件；正在中止（使用 --no-strict 继续）"
+msgid "{count} required executable(s) missing; aborting (use --no-strict to continue)"
+msgstr "缺少 {count} 个必需的可执行文件；正在中止（使用 --no-strict 继续）"
+
 #
-# File: ../crates/backend/systema-sysi/src/power_worker.rs, line: 32
-msgid   "System Init is not accepting power transitions."
-msgstr  "System Init 当前不接受电源状态切换请求。"
+msgid "System Init is not accepting power transitions."
+msgstr "System Init 当前不接受电源状态切换请求。"
+
 #
-# File: ../crates/backend/systema-sysi/src/power_worker.rs, line: 59
 #, rust-format
-msgid   "Power transition already pending for invocation {id}."
-msgstr  "调用 {id} 的电源状态切换请求已在处理中。"
+msgid "Power transition already pending for invocation {id}."
+msgstr "调用 {id} 的电源状态切换请求已在处理中。"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 177
-# File: ../crates/backend/systema-sysu/src/supervise.rs, line: 173
 #, rust-format
-msgid   "IPC version exchange with System A failed: {e}"
-msgstr  ""
+msgid "IPC version exchange with System A failed: {e}"
+msgstr "与 System A 的 IPC 版本交换失败：{e}"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 188
-msgid   "System A closed the connection during hello"
-msgstr  "System A 在 hello 期间关闭了连接"
+msgid "System A closed the connection during hello"
+msgstr "System A 在 hello 期间关闭了连接"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 193
 #, rust-format
-msgid   "unexpected reply '{method}' to manager.hello"
-msgstr  "manager.hello 收到意外的应答“{method}”"
+msgid "unexpected reply '{method}' to manager.hello"
+msgstr "manager.hello 收到意外的应答“{method}”"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 209
-msgid   "System A closed the connection"
-msgstr  "System A 关闭了连接"
+msgid "System A closed the connection"
+msgstr "System A 关闭了连接"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 253
 #, rust-format
-msgid   "SysAInit reaper error: {e}"
-msgstr  "SysAInit reaper 错误：{e}"
+msgid "SysAInit reaper error: {e}"
+msgstr "SysAInit reaper 错误：{e}"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 358
 #, rust-format
-msgid   "cannot install SIGHUP handler: {e}"
-msgstr  "无法安装 SIGHUP 处理程序：{e}"
+msgid "cannot install SIGHUP handler: {e}"
+msgstr "无法安装 SIGHUP 处理程序：{e}"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 440
 #, rust-format
-msgid   "System Init received an unknown power action: {action}"
-msgstr  "System Init 收到未知的电源操作：{action}"
+msgid "System Init received an unknown power action: {action}"
+msgstr "System Init 收到未知的电源操作：{action}"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 734
 #, rust-format
-msgid   "manager.daemon_reload failed: {message}"
-msgstr  "manager.daemon_reload 失败：{message}"
+msgid "manager.daemon_reload failed: {message}"
+msgstr "manager.daemon_reload 失败：{message}"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 757
 #, rust-format
-msgid   "manager.register_power_units failed: {message}"
-msgstr  "manager.register_power_units 失败：{message}"
+msgid "manager.register_power_units failed: {message}"
+msgstr "manager.register_power_units 失败：{message}"
+
 #
-# File: ../crates/backend/systema-sysn/src/backend/kqueue.rs, line: 65
 #, rust-format
-msgid   "kqueue() failed: {error}"
-msgstr  "kqueue() 失败：{error}"
+msgid "kqueue() failed: {error}"
+msgstr "kqueue() 失败：{error}"
+
 #
-# File: ../crates/backend/systema-sysn/src/engine.rs, line: 105
 #, rust-format
-msgid   "Failed to re-arm: {e}"
-msgstr  "无法重新武装：{e}"
+msgid "Failed to re-arm: {e}"
+msgstr "无法重新武装：{e}"
+
 #
-# File: ../crates/backend/systema-sysn/src/engine.rs, line: 129
 #, rust-format
-msgid   "Trigger rate limit exceeded (interval={trigger_limit_interval_sec}s burst={trigger_limit_burst})"
-msgstr  "触发器速率限制已超出（interval={trigger_limit_interval_sec}s burst={trigger_limit_burst}）"
+msgid "Trigger rate limit exceeded (interval={trigger_limit_interval_sec}s burst={trigger_limit_burst})"
+msgstr "触发器速率限制已超出（interval={trigger_limit_interval_sec}s burst={trigger_limit_burst}）"
+
 #
-# File: ../crates/backend/systema-sysn/src/engine.rs, line: 159
 #, rust-format
-msgid   "Unknown path unit '{unit}'"
-msgstr  "未知的 path 单元“{unit}”"
+msgid "Unknown path unit '{unit}'"
+msgstr "未知的 path 单元“{unit}”"
+
 #
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 36
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 174
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 206
 #, rust-format
-msgid   "Unknown path unit '{unit_name}'"
-msgstr  "未知的 path 单元“{unit_name}”"
+msgid "Unknown path unit '{unit_name}'"
+msgstr "未知的 path 单元“{unit_name}”"
+
 #
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 46
 #, rust-format
-msgid   "'{unit_name}' is not a .path unit"
-msgstr  "“{unit_name}”不是 .path 单元"
+msgid "'{unit_name}' is not a .path unit"
+msgstr "“{unit_name}”不是 .path 单元"
+
 #
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 53
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 195
 #, rust-format
-msgid   "No PathConfig for '{unit_name}'"
-msgstr  "“{unit_name}”没有 PathConfig"
+msgid "No PathConfig for '{unit_name}'"
+msgstr "“{unit_name}”没有 PathConfig"
+
 #
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 99
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 219
-msgid   "Path unit has no PathExists=/PathChanged=/DirectoryNotEmpty= condition"
-msgstr  "Path 单元没有 PathExists=/PathChanged=/DirectoryNotEmpty= 条件"
+msgid "Path unit has no PathExists=/PathChanged=/DirectoryNotEmpty= condition"
+msgstr "Path 单元没有 PathExists=/PathChanged=/DirectoryNotEmpty= 条件"
+
 #
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 130
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 238
 #, rust-format
-msgid   "Failed to arm watches: {e}"
-msgstr  "无法武装监视：{e}"
+msgid "Failed to arm watches: {e}"
+msgstr "无法武装监视：{e}"
+
 #
-# File: ../crates/backend/systema-sysn/src/controller.rs, line: 155
 #, rust-format
-msgid   "Cannot arm path unit '{unit_name}': {err}"
-msgstr  "无法武装 path 单元“{unit_name}”：{err}"
+msgid "Cannot arm path unit '{unit_name}': {err}"
+msgstr "无法武装 path 单元“{unit_name}”：{err}"
+
 #
-# File: ../crates/backend/systema-sysn/src/main.rs, line: 46
-msgid   "System N — System Notify Worker"
-msgstr  "System N — 系统通知工作进程"
+msgid "System N — System Notify Worker"
+msgstr "System N — 系统通知工作进程"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 406
 #, rust-format
-msgid   "Unit {name} is not loaded."
-msgstr  "单元 {name} 未加载。"
+msgid "Unit {name} is not loaded."
+msgstr "单元 {name} 未加载。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 152
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 192
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 370
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 414
 #, rust-format
-msgid   "Bad arguments: {e}."
-msgstr  "参数无效：{e}。"
+msgid "Bad arguments: {e}."
+msgstr "参数无效：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 172
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 248
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 395
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 423
 #, rust-format
-msgid   "Unknown interface '{iface_name}'."
-msgstr  "未知接口“{iface_name}”。"
+msgid "Unknown interface '{iface_name}'."
+msgstr "未知接口“{iface_name}”。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 266
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 440
 #, rust-format
-msgid   "Unknown property '{prop_name}'."
-msgstr  "未知属性“{prop_name}”。"
+msgid "Unknown property '{prop_name}'."
+msgstr "未知属性“{prop_name}”。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 281
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/properties.rs, line: 455
-msgid   "Properties are read-only"
-msgstr  "属性为只读"
+msgid "Properties are read-only"
+msgstr "属性为只读"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 188
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 221
-msgid   "timed out connecting to the bus"
-msgstr  "连接总线超时"
+msgid "timed out connecting to the bus"
+msgstr "连接总线超时"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 100
-msgid   "Invalid unit file flags."
-msgstr  ""
+msgid "Invalid unit file flags."
+msgstr "单元文件标志无效。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 105
-msgid   "Portable unit files are not supported."
-msgstr  ""
+msgid "Portable unit files are not supported."
+msgstr "不支持便携式单元文件。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 111
-msgid   "The force flag is not accepted here."
-msgstr  ""
+msgid "The force flag is not accepted here."
+msgstr "此处不接受 force 标志。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 66
 #, rust-format
-msgid   "Job mode {mode} invalid"
-msgstr  "作业模式 {mode} 无效"
+msgid "Job mode {mode} invalid"
+msgstr "作业模式 {mode} 无效"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 87
 #, rust-format
-msgid   "Job type {other} invalid"
-msgstr  "作业类型 {other} 无效"
+msgid "Job type {other} invalid"
+msgstr "作业类型 {other} 无效"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 227
 #, rust-format
-msgid   "Job {id} does not exist."
-msgstr  "作业 {id} 不存在。"
+msgid "Job {id} does not exist."
+msgstr "作业 {id} 不存在。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 786
 #, rust-format
-msgid   "Invalid PID {pid}"
-msgstr  "无效的 PID {pid}"
+msgid "Invalid PID {pid}"
+msgstr "无效的 PID {pid}"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 795
-msgid   "Failed to determine the caller PID."
-msgstr  "无法确定调用方的 PID。"
+msgid "Failed to determine the caller PID."
+msgstr "无法确定调用方的 PID。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 803
 #, rust-format
-msgid   "PID {pid} does not belong to any loaded unit."
-msgstr  "PID {pid} 不属于任何已加载的单元。"
+msgid "PID {pid} does not belong to any loaded unit."
+msgstr "PID {pid} 不属于任何已加载的单元。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 430
 #, rust-format
-msgid   "fd {raw} is not a pidfd (no Pid: entry in fdinfo)"
-msgstr  "fd {raw} 不是 pidfd（fdinfo 中没有 Pid: 条目）"
+msgid "fd {raw} is not a pidfd (no Pid: entry in fdinfo)"
+msgstr "fd {raw} 不是 pidfd（fdinfo 中没有 Pid: 条目）"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 436
 #, rust-format
-msgid   "cannot read fdinfo for fd {raw}: {e}"
-msgstr  "无法读取 fd {raw} 的 fdinfo：{e}"
+msgid "cannot read fdinfo for fd {raw}: {e}"
+msgstr "无法读取 fd {raw} 的 fdinfo：{e}"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 858
 #, rust-format
-msgid   "The PIDFD's PID {pid} changed during the lookup operation."
-msgstr  "查询过程中 PIDFD 的 PID {pid} 发生了变化。"
+msgid "The PIDFD's PID {pid} changed during the lookup operation."
+msgstr "查询过程中 PIDFD 的 PID {pid} 发生了变化。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 600
-msgid   "Flags are not supported yet and must be 0."
-msgstr  "尚不支持 flags，必须为 0。"
+msgid "Flags are not supported yet and must be 0."
+msgstr "尚不支持 flags，必须为 0。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 712
 #, rust-format
-msgid   "SetUnitProperties only supports job mode 'replace' (got {mode})"
-msgstr  "SetUnitProperties 仅支持作业模式 'replace'（得到 {mode}）"
+msgid "Unit file {base} not found."
+msgstr "未找到单元文件 {base}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 895
-#, rust-format
-msgid   "Unit file {base} not found."
-msgstr  "未找到单元文件 {base}。"
-#
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 1797
-msgid   "Invalid invocation ID."
-msgstr  "无效的 invocation ID。"
+msgid "Invalid invocation ID."
+msgstr "无效的 invocation ID。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 1805
 #, rust-format
-msgid   "Client {pid} not member of any unit."
-msgstr  "客户端 {pid} 不属于任何单元。"
+msgid "Client {pid} not member of any unit."
+msgstr "客户端 {pid} 不属于任何单元。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 1813
 #, rust-format
-msgid   "No unit with the specified invocation ID {id} known."
-msgstr  "没有已知的、invocation ID 为 {id} 的单元。"
+msgid "No unit with the specified invocation ID {id} known."
+msgstr "没有已知的、invocation ID 为 {id} 的单元。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 143
-msgid   "Interface"
-msgstr  "接口"
+msgid "Interface"
+msgstr "接口"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 145
-msgid   "Object path"
-msgstr  "对象路径"
+msgid "Object path"
+msgstr "对象路径"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 148
 #, rust-format
-msgid   "{kind} {pattern} not found"
-msgstr  "未找到{kind} {pattern}"
+msgid "{kind} {pattern} not found"
+msgstr "未找到{kind} {pattern}"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 222
 #, rust-format
-msgid   "Too many levels of symbolic links while resolving {name}."
-msgstr  ""
+msgid "Too many levels of symbolic links while resolving {name}."
+msgstr "解析 {name} 时符号链接层级过多。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 331
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 112
 #, rust-format
-msgid   "Failed to inspect {path}: {e}."
-msgstr  ""
+msgid "Failed to inspect {path}: {e}."
+msgstr "无法检查 {path}：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 339
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 358
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 94
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 850
 #, rust-format
-msgid   "Failed to read {path}: {e}."
-msgstr  ""
+msgid "Failed to read {path}: {e}."
+msgstr "无法读取 {path}：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 437
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 58
 #, rust-format
-msgid   "Invalid unit name {name}."
-msgstr  ""
+msgid "Invalid unit name {name}."
+msgstr "单元名称 {name} 无效。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 444
 #, rust-format
-msgid   "Unit file {name} not found."
-msgstr  ""
+msgid "Unit file {name} not found."
+msgstr "未找到单元文件 {name}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 83
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 119
 #, rust-format
-msgid   "Failed to create {path}: {e}."
-msgstr  ""
+msgid "Failed to create {path}: {e}."
+msgstr "无法创建 {path}：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 89
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 101
 #, rust-format
-msgid   "File {path} already exists."
-msgstr  ""
+msgid "File {path} already exists."
+msgstr "文件 {path} 已存在。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 106
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 710
 #, rust-format
-msgid   "Failed to remove {path}: {e}."
-msgstr  ""
+msgid "Failed to remove {path}: {e}."
+msgstr "无法删除 {path}：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 256
 #, rust-format
-msgid   "Cannot enable template unit {name} without an instance."
-msgstr  ""
+msgid "Cannot enable template unit {name} without an instance."
+msgstr "无法在没有实例的情况下启用模板单元 {name}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 304
 #, rust-format
-msgid   "Invalid alias path {path}."
-msgstr  ""
+msgid "Invalid alias path {path}."
+msgstr "别名路径 {path} 无效。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 332
 #, rust-format
-msgid   "Invalid alias {alias} for unit {name}."
-msgstr  ""
+msgid "Invalid alias {alias} for unit {name}."
+msgstr "单元 {name} 的别名 {alias} 无效。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 743
 #, rust-format
-msgid   "Unit file {path} is not a regular file."
-msgstr  ""
+msgid "Unit file {path} is not a regular file."
+msgstr "单元文件 {path} 不是普通文件。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 854
-msgid   "Unit file is masked."
-msgstr  ""
+msgid "Unit file is masked."
+msgstr "单元文件已被 mask。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/ops.rs, line: 862
-msgid   "Too many levels of symbolic links while resolving default.target."
-msgstr  ""
+msgid "Too many levels of symbolic links while resolving default.target."
+msgstr "解析 default.target 时符号链接层级过多。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/service_install.rs, line: 103
 #, rust-format
-msgid   "Invalid preset mode {mode}."
-msgstr  ""
+msgid "Invalid preset mode {mode}."
+msgstr "预设模式 {mode} 无效。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/service_install.rs, line: 116
 #, rust-format
-msgid   "Failed to install unit files: {e}."
-msgstr  ""
+msgid "Failed to install unit files: {e}."
+msgstr "无法安装单元文件：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/service_install.rs, line: 120
-msgid   "systemctl was not found."
-msgstr  ""
+msgid "systemctl was not found."
+msgstr "未找到 systemctl。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/service_install.rs, line: 197
 #, rust-format
-msgid   "Failed to execute {path}: {e}."
-msgstr  ""
+msgid "Failed to execute {path}: {e}."
+msgstr "无法执行 {path}：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/service_install.rs, line: 366
 #, rust-format
-msgid   "The install fallback task failed: {e}."
-msgstr  ""
+msgid "The install fallback task failed: {e}."
+msgstr "安装回退任务失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/bridge.rs, line: 201
-msgid   "control session ended — reconnect required"
-msgstr  "控制会话已结束 — 需要重新连接"
+msgid "control session ended — reconnect required"
+msgstr "控制会话已结束 — 需要重新连接"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 39
-msgid   "System Wrapper — systemd D-Bus bridge"
-msgstr  "System Wrapper — systemd D-Bus 桥接"
+msgid "System Wrapper — systemd D-Bus bridge"
+msgstr "System Wrapper — systemd D-Bus 桥接"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 99
-msgid   "Write D-Bus XML introspection data for PATH (or \"list\")."
-msgstr  "为 PATH 输出 D-Bus XML 内省数据（或 \"list\"）。"
+msgid "Write D-Bus XML introspection data for PATH (or \"list\")."
+msgstr "为 PATH 输出 D-Bus XML 内省数据（或 \"list\"）。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/managed_oom.rs, line: 36
 #, rust-format
-msgid   "Binding ManagedOOM varlink socket '{path}' failed: {error}."
-msgstr  ""
+msgid "Binding ManagedOOM varlink socket '{path}' failed: {error}."
+msgstr "绑定 ManagedOOM varlink 套接字“{path}”失败：{error}。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/managed_oom.rs, line: 64
-msgid   "ManagedOOM socket has no parent directory."
-msgstr  ""
+msgid "ManagedOOM socket has no parent directory."
+msgstr "ManagedOOM 套接字没有父目录。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/managed_oom.rs, line: 74
 #, rust-format
-msgid   "ManagedOOM socket '{path}' is already in use."
-msgstr  ""
+msgid "ManagedOOM socket '{path}' is already in use."
+msgstr "ManagedOOM 套接字“{path}”已被占用。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/managed_oom.rs, line: 87
 #, rust-format
-msgid   "ManagedOOM socket path '{path}' exists and is not a Unix socket."
-msgstr  ""
+msgid "ManagedOOM socket path '{path}' exists and is not a Unix socket."
+msgstr "ManagedOOM 套接字路径“{path}”已存在且不是 Unix 套接字。"
+
 #
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/managed_oom.rs, line: 111
-msgid   "ManagedOOM varlink message is too large."
-msgstr  ""
+msgid "ManagedOOM varlink message is too large."
+msgstr "ManagedOOM varlink 消息过大。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 113
-msgid   "System U — per-user instance launcher"
-msgstr  "System U — 用户实例启动器"
+msgid "System U — per-user instance launcher"
+msgstr "System U — 用户实例启动器"
+
 #
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 252
-msgid   "Search for the systema-* binaries only in this directory."
-msgstr  "仅在此目录中搜索 systema-* 二进制文件。"
+msgid "Search for the systema-* binaries only in this directory."
+msgstr "仅在此目录中搜索 systema-* 二进制文件。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 150
-msgid   "Start the per-user instance in the background if it is not running (idempotent; for login hooks)."
-msgstr  "如用户实例未运行则在后台启动它（幂等；供登录钩子使用）。"
+msgid "Start the per-user instance in the background if it is not running (idempotent; for login hooks)."
+msgstr "如用户实例未运行则在后台启动它（幂等；供登录钩子使用）。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 155
-msgid   "Stop the running per-user instance and wait for it (for logout hooks)."
-msgstr  "停止正在运行的用户实例并等待其退出（供登出钩子使用）。"
+msgid "Stop the running per-user instance and wait for it (for logout hooks)."
+msgstr "停止正在运行的用户实例并等待其退出（供登出钩子使用）。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 219
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 257
 #, rust-format
-msgid   "Cannot create runtime directory {dir}."
-msgstr  "无法创建运行时目录 {dir}。"
+msgid "Cannot create runtime directory {dir}."
+msgstr "无法创建运行时目录 {dir}。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 226
 #, rust-format
-msgid   "Cannot write pidfile {path}."
-msgstr  "无法写入 pid 文件 {path}。"
+msgid "Cannot write pidfile {path}."
+msgstr "无法写入 pid 文件 {path}。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 263
 #, rust-format
-msgid   "Cannot make runtime directory private (0700) {dir}."
-msgstr  "无法将运行时目录 {dir} 设为私有（0700）。"
+msgid "Cannot make runtime directory private (0700) {dir}."
+msgstr "无法将运行时目录 {dir} 设为私有（0700）。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 310
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 514
 #, rust-format
-msgid   "Per-user instance already running (pid {pid})."
-msgstr  "用户实例已在运行（pid {pid}）。"
+msgid "Per-user instance already running (pid {pid})."
+msgstr "用户实例已在运行（pid {pid}）。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 319
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 375
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 522
 #. The pidfile is gone (crashed launcher, foreign start) but System
 #. A answers: still an instance — do not start a second one.
-msgid   "Per-user instance already running."
-msgstr  "用户实例已在运行。"
+msgid "Per-user instance already running."
+msgstr "用户实例已在运行。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 354
 #, rust-format
-msgid   "Cannot spawn {program}."
-msgstr  "无法启动 {program}。"
+msgid "Cannot spawn {program}."
+msgstr "无法启动 {program}。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 365
 #, rust-format
-msgid   "Per-user instance started (pid {pid})."
-msgstr  "用户实例已启动（pid {pid}）。"
+msgid "Per-user instance started (pid {pid})."
+msgstr "用户实例已启动（pid {pid}）。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 381
 #, rust-format
-msgid   "systema-sysu failed to start: {status}"
-msgstr  "systema-sysu 启动失败：{status}"
+msgid "systema-sysu failed to start: {status}"
+msgstr "systema-sysu 启动失败：{status}"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 392
 #, rust-format
-msgid   "Per-user instance started (pid {pid}); still initialising."
-msgstr  "用户实例已启动（pid {pid}），仍在初始化。"
+msgid "Per-user instance started (pid {pid}); still initialising."
+msgstr "用户实例已启动（pid {pid}），仍在初始化。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 412
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 418
 #. stale file from a crash
-msgid   "No per-user instance is running."
-msgstr  "当前没有运行中的用户实例。"
+msgid "No per-user instance is running."
+msgstr "当前没有运行中的用户实例。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 424
 #, rust-format
-msgid   "Stopping per-user instance (pid {pid})..."
-msgstr  "正在停止用户实例（pid {pid}）..."
+msgid "Stopping per-user instance (pid {pid})..."
+msgstr "正在停止用户实例（pid {pid}）..."
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 435
-msgid   "Per-user instance stopped."
-msgstr  "用户实例已停止。"
+msgid "Per-user instance stopped."
+msgstr "用户实例已停止。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 443
 #, rust-format
-msgid   "Per-user instance (pid {pid}) did not stop within {secs}s."
-msgstr  "用户实例（pid {pid}）在 {secs} 秒内未停止。"
+msgid "Per-user instance (pid {pid}) did not stop within {secs}s."
+msgstr "用户实例（pid {pid}）在 {secs} 秒内未停止。"
+
 #
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 495
 #, rust-format
-msgid   "setsid failed: {e}."
-msgstr  "setsid 失败：{e}。"
+msgid "setsid failed: {e}."
+msgstr "setsid 失败：{e}。"
+
 #
-# File: ../crates/backend/systema-sysu/src/supervise.rs, line: 239
 #, rust-format
-msgid   "systema-sysu reaper error: {e}"
-msgstr  "systema-sysu reaper 错误：{e}"
+msgid "systema-sysu reaper error: {e}"
+msgstr "systema-sysu reaper 错误：{e}"
+
 #
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 780
 #, rust-format
-msgid   "manager.list_units failed: {message}"
-msgstr  "manager.list_units 失败：{message}"
+msgid "manager.list_units failed: {message}"
+msgstr "manager.list_units 失败：{message}"
+
 #
-# File: ../crates/backend/systema-placeholder/src/main.rs, line: 56
-# File: ../crates/backend/systema-placeholder/src/main.rs, line: 124
-msgid   "The --manage value must contain non-empty unit types separated by ':'."
-msgstr  "--manage 必须提供非空的单元类型，并用“:”分隔。"
+msgid "The --manage value must contain non-empty unit types separated by ':'."
+msgstr "--manage 必须提供非空的单元类型，并用“:”分隔。"
+
 #
-# File: ../crates/backend/systema-placeholder/src/main.rs, line: 73
-msgid   "System P — Placeholder Worker"
-msgstr  "System P — 占位工作进程"
+msgid "System P — Placeholder Worker"
+msgstr "System P — 占位工作进程"
+
 #
-# File: ../crates/backend/systema-placeholder/src/main.rs, line: 75
-msgid   "Required unit types to manage, separated by ':'; leading dots are optional (for example: service:target)."
-msgstr  "要管理的单元类型（必需），以“:”分隔；类型名可带或不带前导点（例如：service:target）。"
+msgid "Required unit types to manage, separated by ':'; leading dots are optional (for example: service:target)."
+msgstr "要管理的单元类型（必需），以“:”分隔；类型名可带或不带前导点（例如：service:target）。"
+
 #
-# File: ../crates/backend/systema-placeholder/src/main.rs, line: 80
-msgid   "State behavior for start and stop."
-msgstr  "start 和 stop 操作的状态策略。"
+msgid "State behavior for start and stop."
+msgstr "start 和 stop 操作的状态策略。"
+
 #
-# File: ../crates/backend/systema-placeholder/src/main.rs, line: 83
-msgid   "State reported before any start or stop action."
-msgstr  "尚未执行 start 或 stop 操作时报告的状态。"
+msgid "State reported before any start or stop action."
+msgstr "尚未执行 start 或 stop 操作时报告的状态。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 89
-msgid   "Failed to parse units JSON."
-msgstr  "无法解析 units JSON。"
+msgid "Failed to parse units JSON."
+msgstr "无法解析 units JSON。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 124
-msgid   "(none)"
-msgstr  "（无）"
+msgid "(none)"
+msgstr "（无）"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 166
-msgid   "(empty)"
-msgstr  "（空）"
+msgid "(empty)"
+msgstr "（空）"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 180
-msgid   "(null)"
-msgstr  "（null）"
+msgid "(null)"
+msgstr "（null）"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 195
 #, rust-format
-msgid   "Invalid regex '{pattern}'."
-msgstr  "无效的正则表达式“{pattern}”。"
+msgid "Invalid regex '{pattern}'."
+msgstr "无效的正则表达式“{pattern}”。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 277
 #, rust-format
-msgid   "Commit failed: {message}"
-msgstr  "提交失败：{message}"
+msgid "Commit failed: {message}"
+msgstr "提交失败：{message}"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 289
-msgid   "System A — Staging Area Controller"
-msgstr  "System A — 暂存区控制器"
+msgid "System A — Staging Area Controller"
+msgstr "System A — 暂存区控制器"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 290
-msgid   "Output in JSON format."
-msgstr  "以 JSON 格式输出。"
+msgid "Output in JSON format."
+msgstr "以 JSON 格式输出。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 315
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 192
-msgid   "Log file to append to; without it, nothing is written to a file."
-msgstr  "要追加的日志文件；不指定则不写入文件。"
+msgid "Log file to append to; without it, nothing is written to a file."
+msgstr "要追加的日志文件；不指定则不写入文件。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 320
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 197
-msgid   "Talk to the per-user instance (systema-sysu) instead of the system instance."
-msgstr  "与用户实例（systema-sysu）通信，而不是系统实例。"
+msgid "Talk to the per-user instance (systema-sysu) instead of the system instance."
+msgstr "与用户实例（systema-sysu）通信，而不是系统实例。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 302
-msgid   "List staging areas and their contents."
-msgstr  "列出暂存区及其内容。"
+msgid "List staging areas and their contents."
+msgstr "列出暂存区及其内容。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 307
-msgid   "Regex pattern(s) to match staging area name."
-msgstr  "用于匹配暂存区名称的正则表达式模式。"
+msgid "Regex pattern(s) to match staging area name."
+msgstr "用于匹配暂存区名称的正则表达式模式。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 311
-msgid   "Commit staging areas into the active unit set."
-msgstr  "将暂存区提交到活动单元集。"
+msgid "Commit staging areas into the active unit set."
+msgstr "将暂存区提交到活动单元集。"
+
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 399
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 266
 #, rust-format
-msgid   "No per-user instance is listening on {socket}; start one with 'systema-sysu --login'."
-msgstr  "没有用户实例在 {socket} 上监听；请用 'systema-sysu --login' 启动一个。"
+msgid "No per-user instance is listening on {socket}; start one with 'systema-sysu --login'."
+msgstr "没有用户实例在 {socket} 上监听；请用 'systema-sysu --login' 启动一个。"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 76
-msgid   "Failed to parse unit state JSON."
-msgstr  "无法解析单元状态 JSON。"
+msgid "Failed to parse unit state JSON."
+msgstr "无法解析单元状态 JSON。"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 108
 #, rust-format
-msgid   "No unit's name matches '{name}' exactly, and '{name}' is not a valid regular expression."
-msgstr  "没有单元名称与“{name}”完全匹配，且“{name}”不是有效的正则表达式。"
+msgid "No unit's name matches '{name}' exactly, and '{name}' is not a valid regular expression."
+msgstr "没有单元名称与“{name}”完全匹配，且“{name}”不是有效的正则表达式。"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 137
 #, rust-format
-msgid   "Warning: {message}"
-msgstr  "警告：{message}"
+msgid "Warning: {message}"
+msgstr "警告：{message}"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 146
 #, rust-format
-msgid   "No unit matches '{name}'."
-msgstr  "没有单元匹配“{name}”。"
+msgid "No unit matches '{name}'."
+msgstr "没有单元匹配“{name}”。"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 166
-msgid   "System A — Unit State Controller"
-msgstr  "System A — 单元状态控制器"
+msgid "System A — Unit State Controller"
+msgstr "System A — 单元状态控制器"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 178
-msgid   "List the System Allocator's cached unit state."
-msgstr  "列出系统分配器缓存的单元状态。"
+msgid "List the System Allocator's cached unit state."
+msgstr "列出系统分配器缓存的单元状态。"
+
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 181
-msgid   "Unit name; tried as an exact match first, otherwise treated as a regular expression."
-msgstr  "单元名称；先尝试精确匹配，否则视为正则表达式。"
+msgid "Unit name; tried as an exact match first, otherwise treated as a regular expression."
+msgstr "单元名称；先尝试精确匹配，否则视为正则表达式。"
+
 #
-# File: ../crates/sysa-pager/src/lib.rs, line: 77
 #, rust-format
-msgid   "failed to spawn pager '{pager}': {error}"
-msgstr  "无法启动分页器“{pager}”：{error}"
-#
-# File: ../crates/splash/systema-sysh-console/src/main.rs, line: 90
-msgid   "System H — boot-log console frontend"
-msgstr  ""
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 417
-#, rust-format
-#~ msgid        "No unit found for PID {pid}."
-#~ msgstr       "未找到 PID {pid} 对应的单元。"
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/manager.rs, line: 1061
-#, rust-format
-#~ msgid        "No unit with invocation ID {invocation_id}."
-#~ msgstr       "没有调用 ID 为 {invocation_id} 的单元。"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 581
-#, rust-format
-#~ msgid        "enqueue failed: {e}"
-#~ msgstr       "入队失败：{e}"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 831
-#, rust-format
-#~ msgid        "Failed to spawn child for '{unit_name}'."
-#~ msgstr       "无法为“{unit_name}”启动子进程。"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysk/src/socket.rs, line: 838
-#, rust-format
-#~ msgid        "Failed to wait for child for '{unit_name}'."
-#~ msgstr       "无法等待“{unit_name}”的子进程。"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 72
-#, rust-format
-#~ msgid        "connecting to control socket {path}"
-#~ msgstr       "正在连接到控制套接字 {path}"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 180
-#~ msgid        "manager.hello handshake"
-#~ msgstr       "manager.hello 握手"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 183
-#, rust-format
-#~ msgid        "control bus rejected us: {message}"
-#~ msgstr       "控制总线拒绝了我们：{message}"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 208
-#, rust-format
-#~ msgid        "encoding {method} request"
-#~ msgstr       "正在编码 {method} 请求"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 214
-#~ msgid        "control session closed (writer task gone)"
-#~ msgstr       "控制会话已关闭（写入任务已消失）"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 219
-#~ msgid        "control session closed"
-#~ msgstr       "控制会话已关闭"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 220
-#~ msgid        "control session closed (disconnected)"
-#~ msgstr       "控制会话已关闭（已断开连接）"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 226
-#~ msgid        "decoding manager.error payload"
-#~ msgstr       "正在解码 manager.error 载荷"
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 238
-#, rust-format
-#~ msgid        "decoding {method} reply"
-#~ msgstr       "正在解码 {method} 回复"
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/main.rs, line: 90
-#~ msgid        "Finder executable to run on daemon-reload (default: Finder= from init.conf; empty disables the scan)."
-#~ msgstr       "daemon-reload 时要运行的 finder 可执行文件（默认：init.conf 中的 Finder=；空值禁用扫描）。"
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 341
-#~ msgid        "Override one module from the command line (Key=Value; an empty value disables it)."
-#~ msgstr       "从命令行覆盖某个模块（Key=Value；空值表示禁用）。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 106
-#~ msgid        "Run only the finder executable with this file name (default: every finder found)."
-#~ msgstr       "只运行文件名为此值的查找器可执行文件（默认：运行找到的全部查找器）。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysf/src/main.rs, line: 212
-#, rust-format
-#~ msgid        "Finder '{name}' not found in the finder search paths."
-#~ msgstr       "在查找器搜索路径中未找到查找器“{name}”。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 302
-#~ msgid        "Search for the systema-* binaries only in this directory (default: PATH)."
-#~ msgstr       "仅在此目录中查找 systema-* 二进制文件（默认：PATH）。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 32
-#~ msgid        "mkdir -p for mount point failed"
-#~ msgstr       "为挂载点执行 mkdir -p 失败"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 38
-#~ msgid        "chmod for mount point failed"
-#~ msgstr       "为挂载点执行 chmod 失败"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/scheduler/transaction.rs, line: 150
-#~ msgid        "Transaction order is cyclic"
-#~ msgstr       "事务顺序存在循环"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 1443
-#~ msgid        "Worker disconnected"
-#~ msgstr       "工作进程已断开连接"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 567
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 610
-#~ msgid        "load_unit task panicked"
-#~ msgstr       "load_unit 任务发生 panic"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 568
-#~ msgid        "failed to load unit"
-#~ msgstr       "无法加载单元"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 539
-#, rust-format
-#~ msgid        "Unit '{name}' is not a valid .power transition; cannot execute it."
-#~ msgstr       "单元“{name}”不是有效的 .power 转换；无法执行。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 623
-#, rust-format
-#~ msgid        "Cannot forward power transition for '{name}' to System Init (notify socket unreachable)."
-#~ msgstr       "无法将“{name}”的电源转换转发给 System Init（notify 套接字不可达）。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/unit/loader.rs, line: 275
-#, rust-format
-#~ msgid        "Unit {name} is a template and cannot be loaded directly"
-#~ msgstr       "单元 {name} 是模板，无法直接加载"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/graph/mod.rs, line: 130
-#, rust-format
-#~ msgid        "Dependency cycle detected involving unit: {unit} (unable to break)."
-#~ msgstr       "检测到涉及单元 {unit} 的依赖循环（无法打破）。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/graph/mod.rs, line: 142
-#, rust-format
-#~ msgid        "Unable to resolve dependency cycles after removing {count} edges."
-#~ msgstr       "移除 {count} 条边后仍无法解决依赖循环。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/unit/loader.rs, line: 258
-#, rust-format
-#~ msgid        "ensure_loaded_from_disk timed out loading '{name_err}'"
-#~ msgstr       "ensure_loaded_from_disk 加载“{name_err}”超时"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-syss/src/pam.rs, line: 249
-#, rust-format
-#~ msgid        "pam_start('{pam_name}') failed: {r}"
-#~ msgstr       "pam_start('{pam_name}') 失败：{r}"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-syss/src/pam.rs, line: 280
-#, rust-format
-#~ msgid        "pam_open_session('{pam_name}') failed: {r}"
-#~ msgstr       "pam_open_session('{pam_name}') 失败：{r}"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/libsysa/src/logging.rs, line: 237
-#, rust-format
-#~ msgid        "Invalid log level '{level}' ({e}); using info"
-#~ msgstr       "无效的日志级别“{level}”（{e}）；使用 info"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysi/src/supervise.rs, line: 803
-#~ msgid        "manager.start_units failed"
-#~ msgstr       "manager.start_units 失败"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysi/src/main.rs, line: 272
-#~ msgid        "Directory for per-process log files (systema-sysa.log, ...)."
-#~ msgstr       "每个进程日志文件的目录（systema-sysa.log 等）。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysu/src/main.rs, line: 340
-#, rust-format
-#~ msgid        "Cannot open {path}."
-#~ msgstr       "无法打开 {path}。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 169
-# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 202
-#~ msgid        "timed out connecting to the system bus"
-#~ msgstr       "连接系统总线超时"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 100
-#, rust-format
-#~ msgid        "INI parse error in drop-in: {error}."
-#~ msgstr       "drop-in 中的 INI 解析错误：{error}。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 252
-#, rust-format
-#~ msgid        "INI parse error in {name}: {error}."
-#~ msgstr       "{name} 的 INI 解析错误：{error}。"
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 314
-#~ msgid        "Commit every staging area owned by this UID (default: 0)."
-#~ msgstr       "提交此 UID 拥有的每个暂存区（默认：0）。"
+msgid "failed to spawn pager '{pager}': {error}"
+msgstr "无法启动分页器“{pager}”：{error}"
+
+#
+msgid "System H — boot-log console frontend"
+msgstr "System H — 启动日志控制台前端"
