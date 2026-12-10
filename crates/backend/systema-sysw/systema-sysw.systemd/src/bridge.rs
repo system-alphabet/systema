@@ -7,7 +7,6 @@ use anyhow::Result;
 use prost::Message as ProstMessage;
 use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
-use zbus::OwnedObjectPath;
 
 use systema_sysw_common::{ControlClient, ControlEvent, ControlEventKind};
 
@@ -59,16 +58,15 @@ async fn emit_signals(conn: &zbus::Connection, event: &ControlEvent) {
             }
         }
         ControlEventKind::UnitRemoved => {
-            // UnitRemovedEvent carries only the unit_name.  The event loop
-            // has already removed the unit from the mirror; job paths are
-            // best-effort, so emit the root path (systemd sends the job path
-            // but we don't track removal jobs).
+            // `UnitRemoved(id, unit)` carries the unit id and the object path
+            // it had.  The path is derived from the name, so it stays
+            // computable after the mirror dropped the unit.
             if let Ok(payload) =
                 sysa::proto::UnitRemovedEvent::decode(event.envelope.payload.as_slice())
             {
-                let job_path = OwnedObjectPath::try_from("/").unwrap();
+                let unit_path = dbus::manager::unit_object_path(&payload.unit_name);
                 let _ =
-                    ManagerInterface::unit_removed(&signal_ctx, payload.unit_name, job_path).await;
+                    ManagerInterface::unit_removed(&signal_ctx, payload.unit_name, unit_path).await;
             }
         }
         _ => {}

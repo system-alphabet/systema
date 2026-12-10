@@ -641,19 +641,15 @@ impl ManagerInterface {
         Ok(job_object_path(reply.job_id))
     }
 
-    async fn emit_reloading(&self) {
+    async fn emit_reloading(&self, active: bool) {
         let Some(conn) = super::connection(&self.ctx) else {
             return;
         };
         if let Ok(signal_ctx) =
             zbus::object_server::SignalEmitter::new(conn, "/org/freedesktop/systemd1")
         {
-            let _ = ManagerInterface::reloading(&signal_ctx).await;
+            let _ = ManagerInterface::reloading(&signal_ctx, active).await;
         }
-    }
-
-    async fn emit_reloaded(&self) {
-        self.emit_reloading().await;
     }
 
     /// Resolve the PID of the process owning the given unique bus name.
@@ -725,12 +721,15 @@ impl ManagerInterface {
     #[zbus(signal)]
     pub async fn unit_removed(
         ctxt: &zbus::object_server::SignalEmitter<'_>,
-        unit: String,
-        job: OwnedObjectPath,
+        id: String,
+        unit: OwnedObjectPath,
     ) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    pub async fn reloading(ctxt: &zbus::object_server::SignalEmitter<'_>) -> zbus::Result<()>;
+    pub async fn reloading(
+        ctxt: &zbus::object_server::SignalEmitter<'_>,
+        active: bool,
+    ) -> zbus::Result<()>;
 
     #[zbus(signal)]
     pub async fn unit_files_changed(
@@ -1133,19 +1132,19 @@ impl ManagerInterface {
     async fn set_unit_properties(
         &self,
         name: &str,
-        mode: &str,
+        runtime: bool,
         properties: Vec<(String, OwnedValue)>,
     ) -> zbus::fdo::Result<()> {
-        info!("D-Bus SetUnitProperties: {} (mode={})", name, mode);
-        if mode != "replace" {
-            return Err(zbus::fdo::Error::InvalidArgs(sysa::l10n::fmt(
-                sysa::l10n::t_("SetUnitProperties only supports job mode 'replace' (got {mode})"),
-                &[("mode", &mode.to_string())],
-            )));
+        info!("D-Bus SetUnitProperties: {} (runtime={})", name, runtime);
+        // The shim has no persistent drop-in store, so a request for
+        // persistent properties degrades to the live resource-control
+        // section instead of failing.
+        if !runtime {
+            debug!("D-Bus SetUnitProperties: persistent update applied at runtime");
         }
         let req = sysa::proto::SetUnitPropertiesRequest {
             name: name.to_string(),
-            mode: mode.to_string(),
+            mode: "replace".to_string(),
             properties: properties_to_bag(&properties),
         };
         let reply: SimpleManagerResult = self
@@ -1677,14 +1676,14 @@ impl ManagerInterface {
 
     async fn reload(&self) -> zbus::fdo::Result<()> {
         info!("D-Bus Reload: rescan via System A's control plane");
-        self.emit_reloading().await;
+        self.emit_reloading(true).await;
         let reply: SimpleManagerResult = self
             .ctx
             .client
             .call("manager.reload", &sysa::proto::ManagerReloadRequest {})
             .await
             .map_err(|e| zbus::fdo::Error::Failed(e.to_string()))?;
-        self.emit_reloaded().await;
+        self.emit_reloading(false).await;
         if reply.success {
             Ok(())
         } else {
@@ -1747,7 +1746,7 @@ impl ManagerInterface {
         }
     }
 
-    async fn ref_unit(&self, name: &str) -> zbus::fdo::Result<u32> {
+    async fn ref_unit(&self, name: &str) -> zbus::fdo::Result<()> {
         debug!("D-Bus RefUnit: name={}", name);
         let req = RefUnitRequest {
             name: name.to_string(),
@@ -1759,13 +1758,13 @@ impl ManagerInterface {
             .await
             .map_err(|e| zbus::fdo::Error::Failed(e.to_string()))?;
         if reply.success {
-            Ok(reply.n_refs as u32)
+            Ok(())
         } else {
             Err(zbus::fdo::Error::Failed(reply.message))
         }
     }
 
-    async fn unref_unit(&self, name: &str) -> zbus::fdo::Result<u32> {
+    async fn unref_unit(&self, name: &str) -> zbus::fdo::Result<()> {
         debug!("D-Bus UnrefUnit: name={}", name);
         let req = RefUnitRequest {
             name: name.to_string(),
@@ -1777,7 +1776,7 @@ impl ManagerInterface {
             .await
             .map_err(|e| zbus::fdo::Error::Failed(e.to_string()))?;
         if reply.success {
-            Ok(reply.n_refs as u32)
+            Ok(())
         } else {
             Err(zbus::fdo::Error::Failed(reply.message))
         }
@@ -1935,12 +1934,12 @@ impl ManagerInterface {
     }
 
     #[zbus(property)]
-    fn n_installed_jobs(&self) -> u64 {
+    fn n_installed_jobs(&self) -> u32 {
         0
     }
 
     #[zbus(property)]
-    fn n_failed_jobs(&self) -> u64 {
+    fn n_failed_jobs(&self) -> u32 {
         0
     }
 
