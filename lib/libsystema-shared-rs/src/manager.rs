@@ -714,6 +714,7 @@ mod tests {
                 job_id: 7,
                 unit_name: "sshd.service".to_string(),
                 result: String::new(),
+                job_type: "start".to_string(),
             },
         )
         .unwrap();
@@ -727,6 +728,7 @@ mod tests {
                 job_id: 7,
                 unit_name: "sshd.service".to_string(),
                 result: "done".to_string(),
+                job_type: String::new(),
             },
         )
         .unwrap()];

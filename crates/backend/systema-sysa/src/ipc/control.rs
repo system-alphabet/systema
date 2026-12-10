@@ -29,11 +29,11 @@ use sysa::event_bus::{Event, EventSubscriber, EventTopic};
 use sysa::ipc::make_envelope;
 use sysa::proto::manager_value::Value;
 use sysa::proto::{
-    AbandonScopeRequest, AdminStagingOp, AdminStagingResult, DaemonReloadResult, EnqueueJobRequest,
-    EnqueueJobResult, Envelope, GetUnitByInvocationRequest, GetUnitByPidRequest,
-    GetUnitByPidResult, ListUnitsRequest, ListUnitsResult, LoadUnitRequest, LoadUnitResult,
-    ManagerHelloRequest, ManagerHelloResult, ManagerValue, RefUnitRequest, RefUnitResult,
-    RegisterPowerUnitsRequest, RegisterPowerUnitsResult, ResetFailedUnitRequest,
+    AbandonScopeRequest, AdminStagingOp, AdminStagingResult, CancelJobRequest, CancelJobResult,
+    DaemonReloadResult, EnqueueJobRequest, EnqueueJobResult, Envelope, GetUnitByInvocationRequest,
+    GetUnitByPidRequest, GetUnitByPidResult, ListUnitsRequest, ListUnitsResult, LoadUnitRequest,
+    LoadUnitResult, ManagerHelloRequest, ManagerHelloResult, ManagerValue, RefUnitRequest,
+    RefUnitResult, RegisterPowerUnitsRequest, RegisterPowerUnitsResult, ResetFailedUnitRequest,
     SetUnitPropertiesRequest, SimpleManagerResult, StartUnitsRequest, StartUnitsResult,
     StopUnitsRequest, StopUnitsResult, TransientProperty, TransientUnitRequest, UnitInfo,
     UnitSnapshotRequest, UnitStartResult, UnitStateEntry, UnitStateEof, UnitStateListRequest,
@@ -43,6 +43,7 @@ use crate::scheduler::job_type::JobType;
 use crate::snapshot;
 use crate::state::{
     next_request_id, next_task_id, AllocatorHandle, AllocatorState, DesiredState, JobKind, JobMode,
+    JobResultKind,
 };
 use crate::unit::types::{
     ExecCommand, PathSection, ResourceControl, ServiceSection, ServiceType, TimerSection, UnitFile,
@@ -591,6 +592,7 @@ async fn dispatch(allocator: &AllocatorHandle, env: Envelope) -> Result<Option<E
         "manager.unit_snapshot" => manager_unit_snapshot(allocator, env).await?,
         "manager.list_snapshots" => manager_list_snapshots(allocator).await?,
         "manager.list_jobs" => manager_list_jobs(allocator).await?,
+        "manager.cancel_job" => manager_cancel_job(allocator, env).await?,
         "manager.get_unit_by_pid" => manager_get_unit_by_pid(allocator, env).await?,
         "manager.get_unit_by_invocation" => manager_get_unit_by_invocation(allocator, env).await?,
         "manager.list_units" => manager_list_units(allocator, env).await?,
@@ -1079,6 +1081,46 @@ async fn manager_list_snapshots(allocator: &AllocatorHandle) -> Result<Envelope>
             message: String::new(),
             units,
         },
+    )
+}
+
+/// `manager.cancel_job` — remove one in-flight job and close it as cancelled.
+async fn manager_cancel_job(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
+    let req = CancelJobRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.cancel_job"))?;
+    let result = {
+        let mut state = allocator.write();
+        if let Some(job) = state.jobs.remove(&req.job_id) {
+            if let Some(abort) = job.timeout_abort {
+                abort.abort();
+            }
+            state.serial_completion_txs.remove(&req.job_id);
+            crate::scheduler::emit_job_completed(
+                &mut state,
+                req.job_id,
+                &job.unit_name,
+                JobResultKind::Cancelled,
+            );
+            CancelJobResult {
+                success: true,
+                message: String::new(),
+            }
+        } else {
+            CancelJobResult {
+                success: false,
+                message: sysa::l10n::fmt(
+                    sysa::l10n::t_("Job {job_id} not found."),
+                    &[("job_id", &req.job_id.to_string())],
+                ),
+            }
+        }
+    };
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        "manager.cancel_job.result",
+        result,
     )
 }
 
@@ -2350,6 +2392,42 @@ mod tests {
             matches!(ev, crate::state::JobLifecycle::New(ref info) if info.unit_name == "foo.service"),
             "expected a job.new for foo.service, got {ev:?}"
         );
+    }
+
+    #[tokio::test]
+    async fn cancel_job_removes_it_and_emits_a_cancelled_completion() {
+        let allocator = test_allocator();
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        {
+            let mut state = allocator.write();
+            state.job_event_tx = Some(tx);
+            state.jobs.insert(
+                11,
+                crate::state::Job {
+                    id: 11,
+                    unit_name: "foo.service".to_string(),
+                    kind: JobKind::Start,
+                    status: crate::state::JobStatus::Running,
+                    timeout_abort: None,
+                },
+            );
+        }
+
+        let reply = call(
+            "manager.cancel_job",
+            req_env("manager.cancel_job", CancelJobRequest { job_id: 11 }),
+            allocator.clone(),
+        )
+        .await;
+        assert_eq!(reply.method, "manager.cancel_job.result");
+        let result = CancelJobResult::decode(reply.payload.as_slice()).unwrap();
+        assert!(result.success);
+        assert!(!allocator.read().jobs.contains_key(&11));
+        assert!(matches!(
+            rx.try_recv().expect("job.completed emitted"),
+            crate::state::JobLifecycle::Completed(done)
+                if done.job_id == 11 && done.result == crate::state::JobResultKind::Cancelled
+        ));
     }
 
     #[tokio::test]

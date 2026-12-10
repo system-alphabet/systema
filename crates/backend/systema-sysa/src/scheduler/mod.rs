@@ -2305,10 +2305,11 @@ pub async fn request_all_worker_syncs(allocator: AllocatorHandle) {
 }
 
 /// Emit a JobNew signal for a newly created job (must hold the write lock).
-fn emit_job_new(state: &mut AllocatorState, job_id: u64, unit_name: &str, _kind: JobKind) {
+fn emit_job_new(state: &mut AllocatorState, job_id: u64, unit_name: &str, kind: JobKind) {
     state.send_job_event(JobLifecycle::New(JobNewInfo {
         job_id,
         unit_name: unit_name.to_string(),
+        kind,
     }));
 }
 
@@ -2317,10 +2318,10 @@ fn emit_job_new_after_lock(
     allocator: AllocatorHandle,
     job_id: u64,
     unit_name: &str,
-    _kind: JobKind,
+    kind: JobKind,
 ) {
     let mut state = allocator.write();
-    emit_job_new(&mut state, job_id, unit_name, JobKind::Start);
+    emit_job_new(&mut state, job_id, unit_name, kind);
 }
 
 /// Emit a `job.completed` signal (job reached a terminal state; must hold

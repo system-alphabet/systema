@@ -81,6 +81,7 @@ pub async fn run(allocator: AllocatorHandle) -> Result<()> {
                         job_id: info.job_id,
                         unit_name: info.unit_name.clone(),
                         result: String::new(),
+                        job_type: info.kind.as_str().to_string(),
                     }
                     .encode(&mut buf);
                     (

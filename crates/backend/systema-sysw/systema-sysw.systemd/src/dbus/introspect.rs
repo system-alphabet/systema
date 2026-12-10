@@ -13,6 +13,9 @@ use std::sync::Arc;
 use anyhow::{bail, Result};
 use zbus::object_server::Interface;
 
+use super::automount_obj::AutomountObject;
+use super::device_obj::DeviceObject;
+use super::job_obj::JobObject;
 use super::manager::ManagerInterface;
 use super::mount_obj::MountObject;
 use super::path_obj::PathObject;
@@ -20,6 +23,7 @@ use super::scope_obj::ScopeObject;
 use super::service_obj::ServiceObject;
 use super::slice_obj::SliceObject;
 use super::socket_obj::SocketObject;
+use super::target_obj::TargetObject;
 use super::timer_obj::TimerObject;
 use super::unit_obj::UnitObject;
 use super::BridgeContext;
@@ -28,17 +32,22 @@ use crate::service_install::ServiceInstallFallback;
 use systema_sysw_common::ControlClient;
 
 const MANAGER_PATH: &str = "/org/freedesktop/systemd1";
+const JOB_PATH: &str = "/org/freedesktop/systemd1/job";
 const UNIT_PATH: &str = "/org/freedesktop/systemd1/unit";
 const MANAGER_INTERFACE: &str = "org.freedesktop.systemd1.Manager";
+const JOB_INTERFACE: &str = "org.freedesktop.systemd1.Job";
 const UNIT_INTERFACE: &str = "org.freedesktop.systemd1.Unit";
 
 const UNIT_TYPE_INTERFACES: &[&str] = &[
+    "org.freedesktop.systemd1.Automount",
+    "org.freedesktop.systemd1.Device",
     "org.freedesktop.systemd1.Mount",
     "org.freedesktop.systemd1.Path",
     "org.freedesktop.systemd1.Scope",
     "org.freedesktop.systemd1.Service",
     "org.freedesktop.systemd1.Slice",
     "org.freedesktop.systemd1.Socket",
+    "org.freedesktop.systemd1.Target",
     "org.freedesktop.systemd1.Timer",
 ];
 
@@ -107,7 +116,7 @@ fn render(pattern: &str) -> Result<String> {
     }
 
     if path == MANAGER_PATH {
-        xml.push_str(" <node name=\"unit\"/>\n");
+        xml.push_str(" <node name=\"job\"/>\n <node name=\"unit\"/>\n");
     }
     xml.push_str("</node>\n");
 
@@ -117,6 +126,7 @@ fn render(pattern: &str) -> Result<String> {
 fn render_list() -> String {
     let mut out = String::new();
     writeln!(out, "{MANAGER_PATH}\t{MANAGER_INTERFACE}").unwrap();
+    writeln!(out, "{JOB_PATH}\t{JOB_INTERFACE}").unwrap();
     writeln!(out, "{UNIT_PATH}\t{UNIT_INTERFACE}").unwrap();
     for interface in UNIT_TYPE_INTERFACES {
         writeln!(out, "{UNIT_PATH}\t{interface}").unwrap();
@@ -131,6 +141,9 @@ fn render_list() -> String {
 fn resolve(pattern: &str) -> Result<(&'static str, Vec<&'static str>)> {
     if pattern == MANAGER_PATH || pattern == MANAGER_INTERFACE {
         return Ok((MANAGER_PATH, vec![MANAGER_INTERFACE]));
+    }
+    if pattern == JOB_PATH || pattern == JOB_INTERFACE {
+        return Ok((JOB_PATH, vec![JOB_INTERFACE]));
     }
     if pattern == UNIT_PATH || pattern == UNIT_INTERFACE {
         return Ok((UNIT_PATH, vec![UNIT_INTERFACE]));
@@ -166,6 +179,18 @@ fn interface_for(name: &str, ctx: &Arc<BridgeContext>) -> Box<dyn Interface> {
             ctx: ctx.clone(),
             unit_name,
         }),
+        JOB_INTERFACE => Box::new(JobObject {
+            ctx: ctx.clone(),
+            job_id: 0,
+        }),
+        "org.freedesktop.systemd1.Automount" => Box::new(AutomountObject {
+            ctx: ctx.clone(),
+            unit_name,
+        }),
+        "org.freedesktop.systemd1.Device" => Box::new(DeviceObject {
+            ctx: ctx.clone(),
+            unit_name,
+        }),
         "org.freedesktop.systemd1.Mount" => Box::new(MountObject {
             ctx: ctx.clone(),
             unit_name,
@@ -184,6 +209,7 @@ fn interface_for(name: &str, ctx: &Arc<BridgeContext>) -> Box<dyn Interface> {
             ctx: ctx.clone(),
             unit_name,
         }),
+        "org.freedesktop.systemd1.Target" => Box::new(TargetObject),
         "org.freedesktop.systemd1.Timer" => Box::new(TimerObject {
             ctx: ctx.clone(),
             unit_name,
@@ -253,13 +279,17 @@ mod tests {
     fn list_has_one_tab_separated_pair_per_interface() {
         let list = render_list();
         let lines: Vec<&str> = list.lines().collect();
-        assert_eq!(lines.len(), 2 + UNIT_TYPE_INTERFACES.len());
+        assert_eq!(lines.len(), 3 + UNIT_TYPE_INTERFACES.len());
         assert_eq!(
             lines[0],
             "/org/freedesktop/systemd1\torg.freedesktop.systemd1.Manager"
         );
         assert_eq!(
             lines[1],
+            "/org/freedesktop/systemd1/job\torg.freedesktop.systemd1.Job"
+        );
+        assert_eq!(
+            lines[2],
             "/org/freedesktop/systemd1/unit\torg.freedesktop.systemd1.Unit"
         );
         for line in lines {
@@ -286,6 +316,7 @@ mod tests {
     fn manager_output_has_the_unit_child_node() {
         let xml = render(MANAGER_PATH).unwrap();
         assert!(xml.starts_with("<!DOCTYPE node PUBLIC"));
+        assert!(xml.contains(" <node name=\"job\"/>"));
         assert!(xml.contains(" <node name=\"unit\"/>"));
         assert!(xml.contains("<interface name=\"org.freedesktop.systemd1.Manager\">"));
         assert!(!xml.contains("<!--"));

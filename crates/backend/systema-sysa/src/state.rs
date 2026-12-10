@@ -199,6 +199,7 @@ pub struct JobCompletion {
 pub struct JobNewInfo {
     pub job_id: u64,
     pub unit_name: String,
+    pub kind: JobKind,
 }
 
 /// A job-lifecycle event.  `job.new` and `job.completed` ride a *single,

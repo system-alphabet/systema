@@ -79,6 +79,39 @@ fn mount_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) 
     snap.mount_timeout_sec = m.timeout_sec as u64;
 }
 
+/// Parse a `DirectoryMode=` value into the numeric mode systemd exposes on
+/// D-Bus.  Accepts both `0755` and `0o755`; malformed values fall back to
+/// systemd's default.
+fn parse_mode(value: &str) -> u32 {
+    let value = value.trim();
+    let digits = value
+        .strip_prefix("0o")
+        .or_else(|| value.strip_prefix("0O"))
+        .unwrap_or(value);
+    u32::from_str_radix(digits, 8)
+        .or_else(|_| digits.parse())
+        .unwrap_or(0o755)
+}
+
+/// `[Automount]` projection consumed by the bridge's Automount object.
+fn automount_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+    let Some(a) = unit.automount.as_ref() else {
+        return;
+    };
+    snap.automount_where = a.where_.clone();
+    snap.automount_extra_options = a.extra_options.clone();
+    snap.automount_directory_mode = parse_mode(&a.directory_mode);
+    snap.automount_timeout_idle_sec = a.timeout_idle_sec as u64;
+}
+
+/// `[Device]` projection consumed by the bridge's Device object.
+fn device_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+    let Some(d) = unit.device.as_ref() else {
+        return;
+    };
+    snap.device_sysfs_path = d.sysfs_path.clone();
+}
+
 /// The unit a timer/socket activates by default: the same stem with a
 /// `.service` suffix (`backup.timer` → `backup.service`).
 fn default_activates(name: &str) -> String {
@@ -238,6 +271,11 @@ pub fn unit_snapshot(state: &AllocatorState, name: &str) -> UnitSnapshot {
         timer_last_trigger: 0,
         activates: String::new(),
         socket_listen: Vec::new(),
+        automount_where: String::new(),
+        automount_extra_options: String::new(),
+        automount_directory_mode: 0o755,
+        automount_timeout_idle_sec: 0,
+        device_sysfs_path: String::new(),
     };
 
     let Some(unit) = state.units.get(&canonical) else {
@@ -261,6 +299,8 @@ pub fn unit_snapshot(state: &AllocatorState, name: &str) -> UnitSnapshot {
     service_snapshot(unit, &mut snap);
     scope_snapshot(unit, &mut snap);
     mount_snapshot(unit, &mut snap);
+    automount_snapshot(unit, &mut snap);
+    device_snapshot(unit, &mut snap);
     timer_snapshot(unit, state.unit_states.get(&canonical), &mut snap);
     socket_snapshot(unit, &mut snap);
 
@@ -334,6 +374,7 @@ pub fn job_completion_event(job_id: u64, unit_name: &str, result: &JobResultKind
         job_id,
         unit_name: unit_name.to_string(),
         result: result.as_str().to_string(),
+        job_type: String::new(),
     }
 }
 
@@ -493,6 +534,41 @@ mod tests {
         assert_eq!(snap.mount_what, "/dev/sda1");
         assert_eq!(snap.mount_options, "rw,relatime");
         assert_eq!(snap.mount_timeout_sec, 90);
+    }
+
+    #[test]
+    fn automount_and_device_snapshots_map_their_sections() {
+        use crate::unit::types::{AutomountSection, DeviceSection};
+
+        let mut state = AllocatorState::new();
+        let mut automount = UnitFile::new("data.automount");
+        automount.kind = UnitKind::Automount;
+        automount.automount = Some(AutomountSection {
+            where_: "/data".to_string(),
+            extra_options: "allow_other".to_string(),
+            timeout_idle_sec: 120,
+            directory_mode: "0o750".to_string(),
+        });
+        state.units.insert(automount.name.clone(), automount);
+
+        let snap = unit_snapshot(&state, "data.automount");
+        assert_eq!(snap.kind, "automount");
+        assert_eq!(snap.automount_where, "/data");
+        assert_eq!(snap.automount_extra_options, "allow_other");
+        assert_eq!(snap.automount_directory_mode, 0o750);
+        assert_eq!(snap.automount_timeout_idle_sec, 120);
+
+        let mut device = UnitFile::new("dev-sda.device");
+        device.kind = UnitKind::Device;
+        device.device = Some(DeviceSection {
+            sysfs_path: "/sys/devices/pci0000:00/block/sda".to_string(),
+            ..Default::default()
+        });
+        state.units.insert(device.name.clone(), device);
+
+        let snap = unit_snapshot(&state, "dev-sda.device");
+        assert_eq!(snap.kind, "device");
+        assert_eq!(snap.device_sysfs_path, "/sys/devices/pci0000:00/block/sda");
     }
 
     #[test]

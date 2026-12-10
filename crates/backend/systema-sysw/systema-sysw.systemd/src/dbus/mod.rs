@@ -6,7 +6,10 @@
 //! `manager.*` control RPC.  The bridge never touches System A's allocator.
 
 pub mod activator;
+pub mod automount_obj;
+pub mod device_obj;
 pub mod introspect;
+pub mod job_obj;
 pub mod manager;
 pub mod mount_obj;
 pub mod path_obj;
@@ -15,6 +18,7 @@ pub mod scope_obj;
 pub mod service_obj;
 pub mod slice_obj;
 pub mod socket_obj;
+pub mod target_obj;
 pub mod timer_obj;
 pub mod unit_obj;
 
@@ -179,6 +183,39 @@ pub async fn register_unit_object(
             if let Err(e) = conn.object_server().at(path.clone(), obj).await {
                 warn!(
                     "Failed to register Mount interface for {}: {}",
+                    unit_name, e
+                );
+            }
+        }
+        "automount" => {
+            let obj = automount_obj::AutomountObject {
+                ctx: ctx.clone(),
+                unit_name: unit_name.to_string(),
+            };
+            if let Err(e) = conn.object_server().at(path.clone(), obj).await {
+                warn!(
+                    "Failed to register Automount interface for {}: {}",
+                    unit_name, e
+                );
+            }
+        }
+        "device" => {
+            let obj = device_obj::DeviceObject {
+                ctx: ctx.clone(),
+                unit_name: unit_name.to_string(),
+            };
+            if let Err(e) = conn.object_server().at(path.clone(), obj).await {
+                warn!(
+                    "Failed to register Device interface for {}: {}",
+                    unit_name, e
+                );
+            }
+        }
+        "target" => {
+            let obj = target_obj::TargetObject;
+            if let Err(e) = conn.object_server().at(path.clone(), obj).await {
+                warn!(
+                    "Failed to register Target interface for {}: {}",
                     unit_name, e
                 );
             }
@@ -382,7 +419,40 @@ pub async fn run_dbus(ctx: &Arc<BridgeContext>) -> zbus::Result<zbus::Connection
         register_unit_object(&conn, ctx, &unit_name).await;
     }
 
+    let initial_jobs: Vec<u64> = {
+        let mirror = ctx.mirror.read();
+        mirror.running_jobs().iter().map(|job| job.job_id).collect()
+    };
+    for job_id in initial_jobs {
+        register_job_object(&conn, ctx, job_id).await;
+    }
+
     Ok(conn)
+}
+
+/// Register the `org.freedesktop.systemd1.Job` object for a running job.
+pub async fn register_job_object(conn: &zbus::Connection, ctx: &Arc<BridgeContext>, job_id: u64) {
+    let path = manager::job_object_path(job_id);
+    let job = job_obj::JobObject {
+        ctx: ctx.clone(),
+        job_id,
+    };
+    if let Err(error) = conn.object_server().at(path.clone(), job).await {
+        // The object can already exist after a duplicate JobNew event.
+        debug!("Failed to register Job object {path}: {error}");
+    }
+}
+
+/// Remove a completed job's D-Bus object.
+pub async fn unregister_job_object(conn: &zbus::Connection, job_id: u64) {
+    let path = manager::job_object_path(job_id);
+    if let Err(error) = conn
+        .object_server()
+        .remove::<job_obj::JobObject, _>(path.clone())
+        .await
+    {
+        debug!("Failed to remove Job object {path}: {error}");
+    }
 }
 
 /// Best-effort helper: resolve a possibly-alias unit name to its canonical

@@ -145,6 +145,11 @@ async fn serve_manager(listener: tokio::net::UnixListener) {
                         JobEvent {
                             job_id: 7,
                             unit_name: request.names[0].clone(),
+                            job_type: if result.is_empty() {
+                                "start".to_string()
+                            } else {
+                                String::new()
+                            },
                             result: result.to_string(),
                         },
                     )

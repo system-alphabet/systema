@@ -127,15 +127,21 @@ async fn event_loop(ctx: Arc<dbus::BridgeContext>, mut rx: mpsc::UnboundedReceiv
                     ctx.mirror.write().add_job(sysa::proto::JobInfo {
                         job_id: payload.job_id,
                         unit_name: payload.unit_name,
-                        job_type: String::new(),
+                        job_type: payload.job_type,
                         status: "running".to_string(),
                     });
+                    if let Some(conn) = dbus::connection(&ctx) {
+                        dbus::register_job_object(conn, &ctx, payload.job_id).await;
+                    }
                 }
             }
             ControlEventKind::JobCompleted => {
                 if let Ok(payload) =
                     sysa::proto::JobEvent::decode(event.envelope.payload.as_slice())
                 {
+                    if let Some(conn) = dbus::connection(&ctx) {
+                        dbus::unregister_job_object(conn, payload.job_id).await;
+                    }
                     ctx.mirror.write().remove_job(payload.job_id);
                 }
             }
@@ -280,6 +286,11 @@ mod tests {
                             JobEvent {
                                 job_id: 7,
                                 unit_name: "demo.service".to_string(),
+                                job_type: if i == 0 {
+                                    "start".to_string()
+                                } else {
+                                    String::new()
+                                },
                                 result,
                             },
                         )?;

@@ -431,6 +431,17 @@ message UnitSnapshot {
     string activates = 41;
     // [Socket] configured listening addresses.
     repeated SocketListen socket_listen = 42;
+    // [Automount] Where= (autofs mount point).
+    string automount_where = 43;
+    // [Automount] ExtraOptions=.
+    string automount_extra_options = 44;
+    // [Automount] DirectoryMode= as a numeric mode (default 0755).
+    uint32 automount_directory_mode = 45;
+    // [Automount] TimeoutIdleSec=.
+    uint64 automount_timeout_idle_sec = 46;
+    // [Device] SysfsPath= (fallback when the worker does not report the
+    // discovered sysfs path in `extensions["sysfs_path"]`).
+    string device_sysfs_path = 47;
 }
 
 // `manager.unit_snapshot` — fetch the snapshot of one unit.
@@ -464,6 +475,17 @@ message JobInfo {
     string job_type = 3;
     // Job status: "running", "done", "failed", "cancelled".
     string status = 4;
+}
+
+// `manager.cancel_job` — cancel one in-flight job by id.
+message CancelJobRequest {
+    uint64 job_id = 1;
+}
+
+// Reply to CancelJobRequest.
+message CancelJobResult {
+    bool success = 1;
+    string message = 2;
 }
 
 // `manager.list_jobs` — list the allocator's live jobs.
@@ -502,6 +524,10 @@ message JobEvent {
     uint64 job_id = 1;
     string unit_name = 2;
     string result = 3;
+    // Job kind: "start", "stop", "restart", "reload" or "nop".  Empty on
+    // completion events; carried on `job.new` so bridges can populate the
+    // Job object's `JobType` property.
+    string job_type = 4;
 }
 
 // A unit was unloaded/removed from memory.
