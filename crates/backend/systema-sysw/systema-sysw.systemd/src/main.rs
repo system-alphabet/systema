@@ -50,6 +50,13 @@ struct Args {
     )]
     service_install_fallback: Option<service_install::ServiceInstallFallback>,
 
+    #[arg(
+        long,
+        value_name = "PATH",
+        help = "Write D-Bus XML introspection data for PATH (or \"list\")"
+    )]
+    bus_introspect: Option<String>,
+
     #[arg(long, short = 'v', help = "Print version information and exit")]
     version: bool,
 
@@ -87,6 +94,11 @@ async fn main() -> Result<()> {
                     "D-Bus address to use (default: the system bus).",
                 ))
             })
+            .mut_arg("bus_introspect", |a| {
+                a.help(sysa::l10n::t_(
+                    "Write D-Bus XML introspection data for PATH (or \"list\").",
+                ))
+            })
             .mut_arg("version", |a| {
                 a.help(sysa::l10n::t_("Print version information and exit."))
             })
@@ -103,6 +115,13 @@ async fn main() -> Result<()> {
     }
     if args.full_version {
         sysa::version::print_full_version();
+        return Ok(());
+    }
+    if let Some(pattern) = args.bus_introspect.as_deref() {
+        if let Err(error) = dbus::introspect::write(pattern) {
+            eprintln!("{error}");
+            std::process::exit(1);
+        }
         return Ok(());
     }
     // Fail fast on a malformed address, before anything connects anywhere

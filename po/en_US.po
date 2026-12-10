@@ -6,7 +6,7 @@
 msgid   ""
 msgstr  "Project-Id-Version: systema 0.0.1\n"
         "Report-Msgid-Bugs-To: https://github.com/system-alphabet/systema/issues\n"
-        "POT-Creation-Date: 2026-11-28 22:52+0800\n"
+        "POT-Creation-Date: 2026-12-10 18:56+0800\n"
         "PO-Revision-Date: 2026-10-05 12:18+0800\n"
         "Last-Translator: Automatically generated\n"
         "Language-Team: none\n"
@@ -243,6 +243,15 @@ msgstr  "l10n_debug: Failed to bind_textdomain_codeset: {e}"
 msgid   "l10n_debug: Initialized gettext with mo_dir: {mo_dir}"
 msgstr  "l10n_debug: Initialized gettext with mo_dir: {mo_dir}"
 #
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 78
+#. / Render one finder's detected [`UnitIR`] as a YAML document.
+#. /
+#. / The IR is serialized to its JSON form (the same shape it has on the wire)
+#. / and printed with [`render_doc`], so every finder's `list` output shares a
+#. / single layout.  `color` selects ANSI highlighting.
+msgid   "Failed to render unit as YAML."
+msgstr  "Failed to render unit as YAML."
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 149
 #, rust-format
 msgid   "control frame error: {e}"
@@ -284,6 +293,10 @@ msgstr  "Permission denied (UID {uid}): only root or UID {sys_uid} may inspect u
 #, rust-format
 msgid   "unknown admin method '{other}'"
 msgstr  "unknown admin method '{other}'"
+#
+# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 246
+msgid   "No staging areas found."
+msgstr  "No staging areas found."
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 440
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 471
@@ -862,6 +875,25 @@ msgstr  "Scanning {dir} ..."
 msgid   "System F — systemd finder"
 msgstr  "System F — systemd finder"
 #
+# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 296
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 172
+msgid   "Do not pipe output into a pager."
+msgstr  "Do not pipe output into a pager."
+#
+# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 299
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 175
+msgid   "When to use colors (always, auto, never)."
+msgstr  "When to use colors (always, auto, never)."
+#
+# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 134
+msgid   "List all detected units as YAML."
+msgstr  ""
+#
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 155
+#, rust-format
+msgid   "Total {total} unit(s)."
+msgstr  "Total {total} unit(s)."
+#
 # File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 87
 #, rust-format
 msgid   "Staging failed: {message}."
@@ -972,6 +1004,10 @@ msgstr  ""
 #
 # File: ../crates/backend/systema-sysf/systema-sysf-rc/src/main.rs, line: 64
 msgid   "System F — rc finder"
+msgstr  ""
+#
+# File: ../crates/backend/systema-sysf/systema-sysf-rc/src/main.rs, line: 122
+msgid   "List all detected units."
 msgstr  ""
 #
 # File: ../crates/backend/systema-sysk/src/controller.rs, line: 83
@@ -2235,6 +2271,19 @@ msgstr  "Unit file {base} not found."
 msgid   "No unit with invocation ID {invocation_id}."
 msgstr  "No unit with invocation ID {invocation_id}."
 #
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 143
+msgid   "Interface"
+msgstr  "Interface"
+#
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 145
+msgid   "Object path"
+msgstr  "Object path"
+#
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 148
+#, rust-format
+msgid   "{kind} {pattern} not found"
+msgstr  "{kind} {pattern} not found"
+#
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 222
 #, rust-format
 msgid   "Too many levels of symbolic links while resolving {name}."
@@ -2342,6 +2391,10 @@ msgstr  "control session ended — reconnect required"
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 39
 msgid   "System Wrapper — systemd D-Bus bridge"
 msgstr  "System Wrapper — systemd D-Bus bridge"
+#
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 99
+msgid   "Write D-Bus XML introspection data for PATH (or \"list\")."
+msgstr  "Write D-Bus XML introspection data for PATH (or \"list\")."
 #
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/managed_oom.rs, line: 36
 #, rust-format
@@ -2509,10 +2562,6 @@ msgstr  "(null)"
 msgid   "Invalid regex '{pattern}'."
 msgstr  "Invalid regex '{pattern}'."
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 246
-msgid   "No staging areas found."
-msgstr  "No staging areas found."
-#
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 277
 #, rust-format
 msgid   "Commit failed: {message}"
@@ -2531,20 +2580,10 @@ msgstr  "Output in JSON format."
 msgid   "Log file to append to; without it, nothing is written to a file."
 msgstr  "Log file to append to; without it, nothing is written to a file."
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 296
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 172
-msgid   "Do not pipe output into a pager."
-msgstr  "Do not pipe output into a pager."
-#
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 320
 # File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 197
 msgid   "Talk to the per-user instance (systema-sysu) instead of the system instance."
 msgstr  "Talk to the per-user instance (systema-sysu) instead of the system instance."
-#
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 299
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 175
-msgid   "When to use colors (always, auto, never)."
-msgstr  "When to use colors (always, auto, never)."
 #
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 302
 msgid   "List staging areas and their contents."
@@ -2568,10 +2607,6 @@ msgstr  "No per-user instance is listening on {socket}; start one with 'systema-
 msgid   "Failed to parse unit state JSON."
 msgstr  "Failed to parse unit state JSON."
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 78
-msgid   "Failed to render unit as YAML."
-msgstr  "Failed to render unit as YAML."
-#
 # File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 108
 #, rust-format
 msgid   "No unit's name matches '{name}' exactly, and '{name}' is not a valid regular expression."
@@ -2586,11 +2621,6 @@ msgstr  "Warning: {message}"
 #, rust-format
 msgid   "No unit matches '{name}'."
 msgstr  "No unit matches '{name}'."
-#
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 155
-#, rust-format
-msgid   "Total {total} unit(s)."
-msgstr  "Total {total} unit(s)."
 #
 # File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 166
 msgid   "System A — Unit State Controller"
@@ -2614,10 +2644,12 @@ msgid   "System H — boot-log console frontend"
 msgstr  ""
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 581
 #, rust-format
 #~ msgid        "enqueue failed: {e}"
 #~ msgstr       "enqueue failed: {e}"
+#
 #
 #
 # File: ../crates/backend/systema-sysk/src/socket.rs, line: 831
@@ -2626,10 +2658,12 @@ msgstr  ""
 #~ msgstr       "Failed to spawn child for '{unit_name}'."
 #
 #
+#
 # File: ../crates/backend/systema-sysk/src/socket.rs, line: 838
 #, rust-format
 #~ msgid        "Failed to wait for child for '{unit_name}'."
 #~ msgstr       "Failed to wait for child for '{unit_name}'."
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 72
@@ -2638,9 +2672,11 @@ msgstr  ""
 #~ msgstr       "connecting to control socket {path}"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 180
 #~ msgid        "manager.hello handshake"
 #~ msgstr       "manager.hello handshake"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 183
@@ -2649,10 +2685,12 @@ msgstr  ""
 #~ msgstr       "control bus rejected us: {message}"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 208
 #, rust-format
 #~ msgid        "encoding {method} request"
 #~ msgstr       "encoding {method} request"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 214
@@ -2660,9 +2698,11 @@ msgstr  ""
 #~ msgstr       "control session closed (writer task gone)"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 219
 #~ msgid        "control session closed"
 #~ msgstr       "control session closed"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 220
@@ -2670,9 +2710,11 @@ msgstr  ""
 #~ msgstr       "control session closed (disconnected)"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 226
 #~ msgid        "decoding manager.error payload"
 #~ msgstr       "decoding manager.error payload"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 238
@@ -2682,9 +2724,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/main.rs, line: 90
 #~ msgid        "Finder executable to run on daemon-reload (default: Finder= from init.conf; empty disables the scan)."
 #~ msgstr       "Finder executable to run on daemon-reload (default: Finder= from init.conf; empty disables the scan)."
+#
 #
 #
 #
@@ -2696,9 +2740,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysf/src/main.rs, line: 106
 #~ msgid        "Run only the finder executable with this file name (default: every finder found)."
 #~ msgstr       "Run only the finder executable with this file name (default: every finder found)."
+#
 #
 #
 #
@@ -2714,9 +2760,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysi/src/main.rs, line: 302
 #~ msgid        "Search for the systema-* binaries only in this directory (default: PATH)."
 #~ msgstr       "Search for the systema-* binaries only in this directory (default: PATH)."
+#
 #
 #
 #
@@ -2736,9 +2784,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 38
 #~ msgid        "chmod for mount point failed"
 #~ msgstr       "chmod for mount point failed"
+#
 #
 #
 #
@@ -2760,9 +2810,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 1443
 #~ msgid        "Worker disconnected"
 #~ msgstr       "Worker disconnected"
+#
 #
 #
 #
@@ -2791,9 +2843,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 568
 #~ msgid        "failed to load unit"
 #~ msgstr       "failed to load unit"
+#
 #
 #
 #
@@ -2822,6 +2876,7 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 623
 #, rust-format
 #~ msgid        "Cannot forward power transition for '{name}' to System Init (notify socket unreachable)."
@@ -2838,10 +2893,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/unit/loader.rs, line: 275
 #, rust-format
 #~ msgid        "Unit {name} is a template and cannot be loaded directly"
 #~ msgstr       "Unit {name} is a template and cannot be loaded directly"
+#
 #
 #
 #
@@ -2872,10 +2929,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/graph/mod.rs, line: 142
 #, rust-format
 #~ msgid        "Unable to resolve dependency cycles after removing {count} edges."
 #~ msgstr       "Unable to resolve dependency cycles after removing {count} edges."
+#
 #
 #
 #
@@ -2909,10 +2968,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-syss/src/pam.rs, line: 249
 #, rust-format
 #~ msgid        "pam_start('{pam_name}') failed: {r}"
 #~ msgstr       "pam_start('{pam_name}') failed: {r}"
+#
 #
 #
 #
@@ -2948,10 +3009,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/libsysa/src/logging.rs, line: 237
 #, rust-format
 #~ msgid        "Invalid log level '{level}' ({e}); using info"
 #~ msgstr       "Invalid log level '{level}' ({e}); using info"
+#
 #
 #
 #
@@ -2989,9 +3052,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysi/src/main.rs, line: 272
 #~ msgid        "Directory for per-process log files (systema-sysa.log, ...)."
 #~ msgstr       "Directory for per-process log files (systema-sysa.log, ...)."
+#
 #
 #
 #
@@ -3033,10 +3098,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 169
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 202
 #~ msgid        "timed out connecting to the system bus"
 #~ msgstr       "timed out connecting to the system bus"
+#
 #
 #
 #
@@ -3081,10 +3148,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 252
 #, rust-format
 #~ msgid        "INI parse error in {name}: {error}."
 #~ msgstr       "INI parse error in {name}: {error}."
+#
 #
 #
 #

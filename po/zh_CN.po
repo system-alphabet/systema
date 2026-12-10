@@ -7,7 +7,7 @@
 msgid   ""
 msgstr  "Project-Id-Version: systema 0.0.1\n"
         "Report-Msgid-Bugs-To: https://github.com/system-alphabet/systema/issues\n"
-        "POT-Creation-Date: 2026-11-28 22:52+0800\n"
+        "POT-Creation-Date: 2026-12-10 18:56+0800\n"
         "PO-Revision-Date: 2026-10-03 18:07+0800\n"
         "Last-Translator: ChenPi11 <wushengwuxi-msctinoulk@outlook.com>\n"
         "Language-Team: none\n"
@@ -243,6 +243,15 @@ msgstr  "l10n_debug：bind_textdomain_codeset 失败：{e}"
 msgid   "l10n_debug: Initialized gettext with mo_dir: {mo_dir}"
 msgstr  "l10n_debug：已使用 mo_dir 初始化 gettext：{mo_dir}"
 #
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 78
+#. / Render one finder's detected [`UnitIR`] as a YAML document.
+#. /
+#. / The IR is serialized to its JSON form (the same shape it has on the wire)
+#. / and printed with [`render_doc`], so every finder's `list` output shares a
+#. / single layout.  `color` selects ANSI highlighting.
+msgid   "Failed to render unit as YAML."
+msgstr  "无法将单元渲染为 YAML。"
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 149
 #, rust-format
 msgid   "control frame error: {e}"
@@ -284,6 +293,10 @@ msgstr  "权限不足（UID {uid}）：只有 root 或 UID {sys_uid} 可以检�
 #, rust-format
 msgid   "unknown admin method '{other}'"
 msgstr  "未知的管理方法“{other}”"
+#
+# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 246
+msgid   "No staging areas found."
+msgstr  "未找到暂存区。"
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 440
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 471
@@ -862,6 +875,25 @@ msgstr  "正在扫描 {dir} ..."
 msgid   "System F — systemd finder"
 msgstr  "System F — systemd 查找器"
 #
+# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 296
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 172
+msgid   "Do not pipe output into a pager."
+msgstr  "不要将输出通过管道传递给分页器。"
+#
+# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 299
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 175
+msgid   "When to use colors (always, auto, never)."
+msgstr  "何时使用颜色（always、auto、never）。"
+#
+# File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 134
+msgid   "List all detected units as YAML."
+msgstr  ""
+#
+# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 155
+#, rust-format
+msgid   "Total {total} unit(s)."
+msgstr  "共 {total} 个单元。"
+#
 # File: ../crates/backend/systema-sysf/systema-sysf-systemd/src/main.rs, line: 87
 #, rust-format
 msgid   "Staging failed: {message}."
@@ -971,6 +1003,10 @@ msgstr  ""
 #
 # File: ../crates/backend/systema-sysf/systema-sysf-rc/src/main.rs, line: 64
 msgid   "System F — rc finder"
+msgstr  ""
+#
+# File: ../crates/backend/systema-sysf/systema-sysf-rc/src/main.rs, line: 122
+msgid   "List all detected units."
 msgstr  ""
 #
 # File: ../crates/backend/systema-sysk/src/controller.rs, line: 83
@@ -2234,6 +2270,19 @@ msgstr  "未找到单元文件 {base}。"
 msgid   "No unit with invocation ID {invocation_id}."
 msgstr  "没有调用 ID 为 {invocation_id} 的单元。"
 #
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 143
+msgid   "Interface"
+msgstr  "接口"
+#
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 145
+msgid   "Object path"
+msgstr  "对象路径"
+#
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/introspect.rs, line: 148
+#, rust-format
+msgid   "{kind} {pattern} not found"
+msgstr  "未找到{kind} {pattern}"
+#
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/install/mod.rs, line: 222
 #, rust-format
 msgid   "Too many levels of symbolic links while resolving {name}."
@@ -2341,6 +2390,10 @@ msgstr  "控制会话已结束 — 需要重新连接"
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 39
 msgid   "System Wrapper — systemd D-Bus bridge"
 msgstr  "System Wrapper — systemd D-Bus 桥接"
+#
+# File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/main.rs, line: 99
+msgid   "Write D-Bus XML introspection data for PATH (or \"list\")."
+msgstr  "为 PATH 输出 D-Bus XML 内省数据（或 \"list\"）。"
 #
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/managed_oom.rs, line: 36
 #, rust-format
@@ -2508,10 +2561,6 @@ msgstr  "（null）"
 msgid   "Invalid regex '{pattern}'."
 msgstr  "无效的正则表达式“{pattern}”。"
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 246
-msgid   "No staging areas found."
-msgstr  "未找到暂存区。"
-#
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 277
 #, rust-format
 msgid   "Commit failed: {message}"
@@ -2530,20 +2579,10 @@ msgstr  "以 JSON 格式输出。"
 msgid   "Log file to append to; without it, nothing is written to a file."
 msgstr  "要追加的日志文件；不指定则不写入文件。"
 #
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 296
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 172
-msgid   "Do not pipe output into a pager."
-msgstr  "不要将输出通过管道传递给分页器。"
-#
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 320
 # File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 197
 msgid   "Talk to the per-user instance (systema-sysu) instead of the system instance."
 msgstr  "与用户实例（systema-sysu）通信，而不是系统实例。"
-#
-# File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 299
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 175
-msgid   "When to use colors (always, auto, never)."
-msgstr  "何时使用颜色（always、auto、never）。"
 #
 # File: ../crates/frontend/systema-stagingctl/src/main.rs, line: 302
 msgid   "List staging areas and their contents."
@@ -2567,10 +2606,6 @@ msgstr  "没有用户实例在 {socket} 上监听；请用 'systema-sysu --login
 msgid   "Failed to parse unit state JSON."
 msgstr  "无法解析单元状态 JSON。"
 #
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 78
-msgid   "Failed to render unit as YAML."
-msgstr  "无法将单元渲染为 YAML。"
-#
 # File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 108
 #, rust-format
 msgid   "No unit's name matches '{name}' exactly, and '{name}' is not a valid regular expression."
@@ -2585,11 +2620,6 @@ msgstr  "警告：{message}"
 #, rust-format
 msgid   "No unit matches '{name}'."
 msgstr  "没有单元匹配“{name}”。"
-#
-# File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 155
-#, rust-format
-msgid   "Total {total} unit(s)."
-msgstr  "共 {total} 个单元。"
 #
 # File: ../crates/frontend/systema-unitstatectl/src/main.rs, line: 166
 msgid   "System A — Unit State Controller"
@@ -2613,10 +2643,12 @@ msgid   "System H — boot-log console frontend"
 msgstr  ""
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 581
 #, rust-format
 #~ msgid        "enqueue failed: {e}"
 #~ msgstr       "入队失败：{e}"
+#
 #
 #
 # File: ../crates/backend/systema-sysk/src/socket.rs, line: 831
@@ -2625,10 +2657,12 @@ msgstr  ""
 #~ msgstr       "无法为“{unit_name}”启动子进程。"
 #
 #
+#
 # File: ../crates/backend/systema-sysk/src/socket.rs, line: 838
 #, rust-format
 #~ msgid        "Failed to wait for child for '{unit_name}'."
 #~ msgstr       "无法等待“{unit_name}”的子进程。"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 72
@@ -2637,9 +2671,11 @@ msgstr  ""
 #~ msgstr       "正在连接到控制套接字 {path}"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 180
 #~ msgid        "manager.hello handshake"
 #~ msgstr       "manager.hello 握手"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 183
@@ -2648,10 +2684,12 @@ msgstr  ""
 #~ msgstr       "控制总线拒绝了我们：{message}"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 208
 #, rust-format
 #~ msgid        "encoding {method} request"
 #~ msgstr       "正在编码 {method} 请求"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 214
@@ -2659,9 +2697,11 @@ msgstr  ""
 #~ msgstr       "控制会话已关闭（写入任务已消失）"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 219
 #~ msgid        "control session closed"
 #~ msgstr       "控制会话已关闭"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 220
@@ -2669,9 +2709,11 @@ msgstr  ""
 #~ msgstr       "控制会话已关闭（已断开连接）"
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 226
 #~ msgid        "decoding manager.error payload"
 #~ msgstr       "正在解码 manager.error 载荷"
+#
 #
 #
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 238
@@ -2681,9 +2723,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/main.rs, line: 90
 #~ msgid        "Finder executable to run on daemon-reload (default: Finder= from init.conf; empty disables the scan)."
 #~ msgstr       "daemon-reload 时要运行的 finder 可执行文件（默认：init.conf 中的 Finder=；空值禁用扫描）。"
+#
 #
 #
 #
@@ -2695,9 +2739,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysf/src/main.rs, line: 106
 #~ msgid        "Run only the finder executable with this file name (default: every finder found)."
 #~ msgstr       "只运行文件名为此值的查找器可执行文件（默认：运行找到的全部查找器）。"
+#
 #
 #
 #
@@ -2713,9 +2759,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysi/src/main.rs, line: 302
 #~ msgid        "Search for the systema-* binaries only in this directory (default: PATH)."
 #~ msgstr       "仅在此目录中查找 systema-* 二进制文件（默认：PATH）。"
+#
 #
 #
 #
@@ -2735,9 +2783,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 38
 #~ msgid        "chmod for mount point failed"
 #~ msgstr       "为挂载点执行 chmod 失败"
+#
 #
 #
 #
@@ -2759,9 +2809,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 1443
 #~ msgid        "Worker disconnected"
 #~ msgstr       "工作进程已断开连接"
+#
 #
 #
 #
@@ -2790,9 +2842,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 568
 #~ msgid        "failed to load unit"
 #~ msgstr       "无法加载单元"
+#
 #
 #
 #
@@ -2821,6 +2875,7 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 623
 #, rust-format
 #~ msgid        "Cannot forward power transition for '{name}' to System Init (notify socket unreachable)."
@@ -2837,10 +2892,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/unit/loader.rs, line: 275
 #, rust-format
 #~ msgid        "Unit {name} is a template and cannot be loaded directly"
 #~ msgstr       "单元 {name} 是模板，无法直接加载"
+#
 #
 #
 #
@@ -2871,10 +2928,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/graph/mod.rs, line: 142
 #, rust-format
 #~ msgid        "Unable to resolve dependency cycles after removing {count} edges."
 #~ msgstr       "移除 {count} 条边后仍无法解决依赖循环。"
+#
 #
 #
 #
@@ -2908,10 +2967,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-syss/src/pam.rs, line: 249
 #, rust-format
 #~ msgid        "pam_start('{pam_name}') failed: {r}"
 #~ msgstr       "pam_start('{pam_name}') 失败：{r}"
+#
 #
 #
 #
@@ -2947,10 +3008,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/libsysa/src/logging.rs, line: 237
 #, rust-format
 #~ msgid        "Invalid log level '{level}' ({e}); using info"
 #~ msgstr       "无效的日志级别“{level}”（{e}）；使用 info"
+#
 #
 #
 #
@@ -2988,9 +3051,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysi/src/main.rs, line: 272
 #~ msgid        "Directory for per-process log files (systema-sysa.log, ...)."
 #~ msgstr       "每个进程日志文件的目录（systema-sysa.log 等）。"
+#
 #
 #
 #
@@ -3032,10 +3097,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 169
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 202
 #~ msgid        "timed out connecting to the system bus"
 #~ msgstr       "连接系统总线超时"
+#
 #
 #
 #
@@ -3080,10 +3147,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 252
 #, rust-format
 #~ msgid        "INI parse error in {name}: {error}."
 #~ msgstr       "{name} 的 INI 解析错误：{error}。"
+#
 #
 #
 #

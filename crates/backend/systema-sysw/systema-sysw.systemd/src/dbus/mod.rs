@@ -6,6 +6,7 @@
 //! `manager.*` control RPC.  The bridge never touches System A's allocator.
 
 pub mod activator;
+pub mod introspect;
 pub mod manager;
 pub mod mount_obj;
 pub mod path_obj;

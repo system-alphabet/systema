@@ -106,8 +106,13 @@ pub struct ControlClient {
 pub type ControlEventStream = mpsc::UnboundedReceiver<ControlEvent>;
 
 impl ControlClient {
-    #[cfg(test)]
-    pub fn mock(flavor: &str) -> Self {
+    /// Build a client that is not attached to a control session.
+    ///
+    /// Offline commands use this to construct the interface objects they need
+    /// for introspection; every RPC fails immediately because the writer side
+    /// has no receiver.
+    #[doc(hidden)]
+    pub fn detached(flavor: &str) -> Self {
         let (writer, _) = mpsc::unbounded_channel();
         let (_, event_rx) = mpsc::unbounded_channel();
         let (_, closed_rx) = watch::channel(false);
@@ -119,6 +124,11 @@ impl ControlClient {
             next_request_id: Arc::new(AtomicU64::new(1)),
             flavor: flavor.to_string(),
         }
+    }
+
+    #[cfg(test)]
+    pub fn mock(flavor: &str) -> Self {
+        Self::detached(flavor)
     }
 
     /// Connect to `socket_path` and perform the `manager.hello` handshake.
