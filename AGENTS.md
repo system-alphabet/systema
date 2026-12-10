@@ -106,8 +106,10 @@ changes do **not** need to be written back into these docs.
 ## Conventions
 - **l10n**: every user-visible string goes through `sysa::l10n::t_()`, with
   named placeholders via `l10n::fmt(t_("… {e}"), &[("e", …)])`. Deliberately
-  *not* wrapped: tracing logs, IDs, field names, protocol values. After
-  adding strings run `make -C po update-po` (repo root).
+  *not* wrapped: tracing logs, IDs, field names, protocol values. New
+  strings are picked up by `make -C po update-po` (repo root) in a separate
+  translation pass — never run it as part of a code change (see Workflow
+  rules).
 - Every binary shares one fixed `main` skeleton / flag set:
   `paths::init()` → `l10n::init()` → `signals::install_signal_guard()` →
   clap parsed manually with `.mut_arg(…)` localized help →
@@ -186,6 +188,9 @@ When modifying any module, if you find the patterns above, report them to
 the user promptly and let the user decide whether to clean them up.
 
 ## Workflow rules
+- Do **not** touch anything under `po/` after modifying code — no
+  `make -C po update-po`, no manual `.po` edits — unless the user
+  explicitly asks for it.
 - Do **not** `git commit` or `git add` (stage) anything after making
   changes — only on the user's explicit request.
 - When a change **fully implements / fully fixes** the feature it touches,
