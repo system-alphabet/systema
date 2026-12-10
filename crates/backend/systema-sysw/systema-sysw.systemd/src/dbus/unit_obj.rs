@@ -8,7 +8,7 @@ use std::sync::Arc;
 use zbus::interface;
 use zbus::OwnedObjectPath;
 
-use super::manager::job_object_path;
+use super::manager::{job_object_path, UnitLookupError};
 use super::BridgeContext;
 
 /// D-Bus object representing a single loaded unit.
@@ -558,6 +558,18 @@ impl UnitObject {
     async fn unref(&self) -> zbus::fdo::Result<()> {
         let manager = self.manager();
         manager.unref_unit(&self.unit_name).await
+    }
+
+    /// Send a UNIX signal to this unit's processes (`Unit.Kill`).
+    async fn kill(&self, whom: &str, signal: i32) -> Result<(), UnitLookupError> {
+        super::manager::signal_unit(&self.ctx, &self.unit_name, whom, signal, "", "all").await
+    }
+
+    /// Send a UNIX signal to one cgroup sub-path of this unit
+    /// (`Unit.KillSubgroup`); systemd always targets the cgroup here.
+    async fn kill_subgroup(&self, subgroup: &str, signal: i32) -> Result<(), UnitLookupError> {
+        super::manager::signal_unit(&self.ctx, &self.unit_name, "", signal, subgroup, "cgroup")
+            .await
     }
 
     /// Reset the unit's failed state via the control plane.

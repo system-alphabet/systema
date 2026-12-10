@@ -22,8 +22,8 @@ use sysa::proto::{
     AdminStagingOp, AdminStagingResult, CgroupMetricsUpdate, CommitUnits, Envelope, EventSubscribe,
     EventUnsubscribe, MethodResult, PathFired, RegisterAck, RegisterUnits, ResourcePrepareResult,
     StagingAreaEntry, StagingQuery, StagingQueryResult, TimerFired, UnitCgroupQuery,
-    UnitCgroupResult, UnitDefineResult, UnitRegistrationAck, UnitStateUpdate, UnitStateUpdateAck,
-    UnitSyncReport, WorkerExit, WorkerRegistration,
+    UnitCgroupResult, UnitDefineResult, UnitRegistrationAck, UnitSignalResult, UnitStateUpdate,
+    UnitStateUpdateAck, UnitSyncReport, WorkerExit, WorkerRegistration,
 };
 
 use crate::event::{replay_active_units, WorkerEventForwarder};
@@ -632,6 +632,27 @@ async fn handle_worker_session(
                             drop(state);
                             debug!(
                                 "resource.cgroup_result from worker '{}' with unknown request_id {} — ignoring",
+                                worker_id_recv, qid
+                            );
+                        }
+                        continue;
+                    }
+
+                    if env.method == "unit.signal_result" {
+                        let qid = env.request_id;
+                        let result = UnitSignalResult::decode(env.payload.as_slice()).unwrap_or(
+                            UnitSignalResult {
+                                success: false,
+                                message: String::new(),
+                            },
+                        );
+                        let mut state = alloc_for_recv.write();
+                        if let Some(tx) = state.signal_txs.remove(&qid) {
+                            let _ = tx.send(result);
+                        } else {
+                            drop(state);
+                            debug!(
+                                "unit.signal_result from worker '{}' with unknown request_id {} — ignoring",
                                 worker_id_recv, qid
                             );
                         }

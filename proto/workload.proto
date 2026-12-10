@@ -318,6 +318,29 @@ message UnitCgroupResult {
     string error = 4;
 }
 
+// `unit.signal` — System A asks a worker to send a signal to the processes
+// of one of its units (D-Bus `Manager.KillUnit` / `Unit.Kill`).  The worker
+// resolves the pids from the unit's live cgroup, the way systemd's
+// `unit_kill_context()` does, instead of signalling a cached pid that may
+// already belong to another process.
+message UnitSignalRequest {
+    string unit_name = 1;
+    // systemd `whom`: "main", "control", "all" or "main-control".
+    string whom = 2;
+    // Signal number; must be a valid signal (1–64 on Linux).
+    int32 signal = 3;
+    // Cgroup subpath for `KillUnitSubgroup`/`Unit.KillSubgroup`; empty
+    // signals the unit's whole cgroup subtree.
+    string subgroup = 4;
+}
+
+// Reply to `unit.signal`, echoed on the same request_id.
+message UnitSignalResult {
+    bool success = 1;
+    // Human-readable diagnostic, empty on success.
+    string message = 2;
+}
+
 // Periodic cgroup runtime metrics pushed by System R to System A.
 // Fire-and-forget (no ACK); System A caches the snapshot opaquely and
 // serves it from the systemd-compatible D-Bus properties.

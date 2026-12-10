@@ -434,6 +434,11 @@ pub struct AllocatorState {
     /// `unit.cgroup` question.  The result is moved through verbatim: this
     /// map never caches or interprets the path.
     pub cgroup_query_txs: HashMap<u64, tokio::sync::oneshot::Sender<sysa::proto::UnitCgroupResult>>,
+    /// Completion senders for pending `unit.signal` requests relayed to a
+    /// unit's worker — keyed by the request_id of the envelope sent there.
+    /// The IPC receiver completes the channel when `unit.signal_result`
+    /// arrives, so `manager.kill_unit` can report the worker's verdict.
+    pub signal_txs: HashMap<u64, tokio::sync::oneshot::Sender<sysa::proto::UnitSignalResult>>,
     /// Restart rate-limiting state, keyed by unit name.
     pub start_limit_state: HashMap<String, StartLimitState>,
     /// In-process event bus for pub/sub event distribution.
@@ -523,6 +528,7 @@ impl AllocatorState {
             unit_define_txs: HashMap::new(),
             resource_prepare_txs: HashMap::new(),
             cgroup_query_txs: HashMap::new(),
+            signal_txs: HashMap::new(),
             start_limit_state: HashMap::new(),
             event_bus: Arc::new(TokioRwLock::new(EventBus::new())),
             staging_areas: HashMap::new(),

@@ -981,6 +981,62 @@ impl WorkerIpc {
                         }
                     }
 
+                    "unit.signal" => {
+                        // Resolve pids from live state and reply on the same
+                        // request_id; a failure is reported to System A rather
+                        // than logged only here, so `KillUnit` can fail.
+                        let request = UnitSignalRequest::decode(env.payload.as_slice());
+                        let result = match request {
+                            Ok(request) => {
+                                match controller
+                                    .signal(
+                                        &request.unit_name,
+                                        &request.whom,
+                                        request.signal,
+                                        &request.subgroup,
+                                    )
+                                    .await
+                                {
+                                    Ok(()) => UnitSignalResult {
+                                        success: true,
+                                        message: String::new(),
+                                    },
+                                    Err(e) => UnitSignalResult {
+                                        success: false,
+                                        message: e.to_string(),
+                                    },
+                                }
+                            }
+                            Err(e) => {
+                                // The message text deliberately stays empty:
+                                // this crate carries no localization, so the
+                                // requester supplies its own wording.
+                                warn!("Failed to decode unit.signal: {e}");
+                                UnitSignalResult {
+                                    success: false,
+                                    message: String::new(),
+                                }
+                            }
+                        };
+                        match make_envelope(
+                            env.request_id,
+                            &self.worker_id,
+                            "system-a",
+                            "unit.signal_result",
+                            result,
+                        )
+                        .and_then(encode_envelope)
+                        {
+                            Ok(encoded) => {
+                                if out_tx.send(encoded).is_err() {
+                                    warn!("Outgoing channel closed; cannot send signal result");
+                                    break;
+                                }
+                            }
+                            Err(e) => warn!("Failed to encode unit.signal_result: {}", e),
+                        }
+                    }
+
                     "unit.sync_request" => {
                         let units = controller.sync_state().await;
                         let report = UnitSyncReport {

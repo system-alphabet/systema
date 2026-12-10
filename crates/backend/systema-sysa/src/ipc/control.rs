@@ -33,13 +33,13 @@ use sysa::proto::{
     ClearJobsRequest, DaemonReloadResult, EnqueueJobRequest, EnqueueJobResult,
     EnqueueJobUnitResult, EnqueueMarkedJobsRequest, EnqueueMarkedJobsResult, Envelope,
     GetJobRequest, GetJobResult, GetUnitByInvocationRequest, GetUnitByPidRequest,
-    GetUnitByPidResult, JobOrderRequest, JobOrderResult, ListUnitsRequest, ListUnitsResult,
-    LoadUnitRequest, LoadUnitResult, ManagerHelloRequest, ManagerHelloResult, ManagerValue,
-    RefUnitRequest, RefUnitResult, RegisterPowerUnitsRequest, RegisterPowerUnitsResult,
-    ResetFailedUnitRequest, SetUnitMarkersRequest, SetUnitMarkersResult, SetUnitPropertiesRequest,
-    SimpleManagerResult, StartUnitsRequest, StartUnitsResult, StopUnitsRequest, StopUnitsResult,
-    TransientProperty, TransientUnitRequest, UnitInfo, UnitSnapshotRequest, UnitStartResult,
-    UnitStateEntry, UnitStateEof, UnitStateListRequest,
+    GetUnitByPidResult, JobOrderRequest, JobOrderResult, KillUnitRequest, ListUnitsRequest,
+    ListUnitsResult, LoadUnitRequest, LoadUnitResult, ManagerHelloRequest, ManagerHelloResult,
+    ManagerValue, RefUnitRequest, RefUnitResult, RegisterPowerUnitsRequest,
+    RegisterPowerUnitsResult, ResetFailedUnitRequest, SetUnitMarkersRequest, SetUnitMarkersResult,
+    SetUnitPropertiesRequest, SimpleManagerResult, StartUnitsRequest, StartUnitsResult,
+    StopUnitsRequest, StopUnitsResult, TransientProperty, TransientUnitRequest, UnitInfo,
+    UnitSnapshotRequest, UnitStartResult, UnitStateEntry, UnitStateEof, UnitStateListRequest,
 };
 
 use crate::scheduler::job_type::JobType;
@@ -593,6 +593,7 @@ async fn dispatch(allocator: &AllocatorHandle, env: Envelope) -> Result<Option<E
         "manager.ref_unit" => manager_ref_unit(allocator, env, true).await?,
         "manager.unref_unit" => manager_ref_unit(allocator, env, false).await?,
         "manager.abandon_scope" => manager_abandon_scope(allocator, env).await?,
+        "manager.kill_unit" => manager_kill_unit(allocator, env).await?,
         "manager.unit_snapshot" => manager_unit_snapshot(allocator, env).await?,
         "manager.list_snapshots" => manager_list_snapshots(allocator).await?,
         "manager.list_jobs" => manager_list_jobs(allocator).await?,
@@ -1002,6 +1003,138 @@ async fn manager_ref_unit(
             message: String::new(),
             n_refs,
         },
+    )
+}
+
+/// How long `manager.kill_unit` waits for the unit's worker to signal the
+/// processes before reporting a timeout.  Signal delivery is local work, so
+/// this only has to cover a loaded worker session.
+const KILL_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// `manager.kill_unit` — relay a signal request to the unit's worker.
+///
+/// System A does not resolve pids itself: the worker owns the unit's live
+/// cgroup, which is the only set that matches systemd's
+/// `unit_kill_context()` (a cached pid may already belong to another
+/// process).
+async fn manager_kill_unit(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
+    let req = KillUnitRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.kill_unit"))?;
+    let name = allocator.read().resolve_unit_name(&req.name);
+
+    let worker = {
+        let state = allocator.read();
+        state
+            .worker_for_unit(&name)
+            .map(|worker| (worker.worker_id.clone(), worker.envelope_tx.clone()))
+    };
+    let Some((worker_id, envelope_tx)) = worker else {
+        return kill_unit_reply(
+            false,
+            sysa::l10n::fmt(
+                sysa::l10n::t_("No worker is connected for unit '{name}'."),
+                &[("name", &name.to_string())],
+            ),
+        );
+    };
+
+    let request_id = next_request_id();
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    allocator.write().signal_txs.insert(request_id, tx);
+
+    let request = sysa::proto::UnitSignalRequest {
+        unit_name: name.clone(),
+        whom: req.whom.clone(),
+        signal: req.signal,
+        subgroup: req.subgroup.clone(),
+    };
+    let envelope = match sysa::ipc::make_envelope(
+        request_id,
+        "system-a",
+        &worker_id,
+        "unit.signal",
+        request,
+    ) {
+        Ok(envelope) => envelope,
+        Err(e) => {
+            allocator.write().signal_txs.remove(&request_id);
+            return kill_unit_reply(
+                false,
+                sysa::l10n::fmt(
+                    sysa::l10n::t_("Cannot send unit.signal to '{worker}': {e}"),
+                    &[("worker", &worker_id), ("e", &e.to_string())],
+                ),
+            );
+        }
+    };
+    let mut buf = bytes::BytesMut::new();
+    if let Err(e) = envelope.encode(&mut buf) {
+        allocator.write().signal_txs.remove(&request_id);
+        return kill_unit_reply(
+            false,
+            sysa::l10n::fmt(
+                sysa::l10n::t_("Cannot encode unit.signal for '{worker}': {e}"),
+                &[("worker", &worker_id), ("e", &e.to_string())],
+            ),
+        );
+    }
+    if envelope_tx.send(buf.freeze()).await.is_err() {
+        allocator.write().signal_txs.remove(&request_id);
+        return kill_unit_reply(
+            false,
+            sysa::l10n::fmt(
+                sysa::l10n::t_("Worker '{worker}' disconnected before receiving the signal."),
+                &[("worker", &worker_id)],
+            ),
+        );
+    }
+
+    let result = match tokio::time::timeout(KILL_TIMEOUT, rx).await {
+        Ok(Ok(result)) => result,
+        Ok(Err(_)) => {
+            return kill_unit_reply(
+                false,
+                sysa::l10n::fmt(
+                    sysa::l10n::t_("Worker '{worker}' dropped the signal reply."),
+                    &[("worker", &worker_id)],
+                ),
+            );
+        }
+        Err(_) => {
+            allocator.write().signal_txs.remove(&request_id);
+            return kill_unit_reply(
+                false,
+                sysa::l10n::fmt(
+                    sysa::l10n::t_("Signalling unit '{name}' timed out."),
+                    &[("name", &name)],
+                ),
+            );
+        }
+    };
+
+    if result.success {
+        kill_unit_reply(true, String::new())
+    } else if result.message.is_empty() {
+        kill_unit_reply(
+            false,
+            sysa::l10n::fmt(
+                sysa::l10n::t_("Failed to send the signal to unit '{name}'."),
+                &[("name", &name)],
+            ),
+        )
+    } else {
+        kill_unit_reply(false, result.message)
+    }
+}
+
+/// Build the `manager.kill_unit` reply envelope.
+fn kill_unit_reply(success: bool, message: String) -> Result<Envelope> {
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        "manager.kill_unit.result",
+        SimpleManagerResult { success, message },
     )
 }
 

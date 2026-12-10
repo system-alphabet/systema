@@ -151,6 +151,51 @@ mod imp {
         }
     }
 
+    /// PIDs inside the cgroup subpath `subgroup` of `path` (and below it).
+    ///
+    /// `subgroup` must be a normalized relative path: anything absolute or
+    /// carrying `.`/`..` components yields an empty list, so a malformed
+    /// `KillUnitSubgroup` request can never reach outside the unit's cgroup.
+    pub fn read_pids_under(path: &str, subgroup: &str) -> Vec<u32> {
+        if subgroup.is_empty() {
+            return read_pids(path);
+        }
+        if subgroup.starts_with('/')
+            || subgroup
+                .split('/')
+                .any(|part| part.is_empty() || part == "." || part == "..")
+        {
+            return Vec::new();
+        }
+        let mut pids = Vec::new();
+        collect_pids(&Path::new(path).join(subgroup), &mut pids, 0);
+        pids
+    }
+
+    /// Whether `signal` names a real signal (`SIGNAL_VALID()` in systemd).
+    pub fn signal_is_valid(signal: i32) -> bool {
+        // `SIGNAL_VALID()`: anything from 1 up to `SIGRTMAX` (64 on Linux).
+        (1..=libc::SIGRTMAX()).contains(&signal)
+    }
+
+    /// Send `signal` to `pid`.
+    ///
+    /// A vanished process is not an error — systemd's kill loop ignores
+    /// `ESRCH` — so only genuinely unexpected failures are reported.
+    pub fn send_signal(pid: u32, signal: i32) -> Result<(), String> {
+        use nix::errno::Errno;
+        use nix::sys::signal::{kill, Signal};
+        use nix::unistd::Pid;
+
+        let Ok(signal) = Signal::try_from(signal) else {
+            return Err(sysa::l10n::t_("Signal number out of range.").to_string());
+        };
+        match kill(Pid::from_raw(pid as i32), signal) {
+            Ok(()) | Err(Errno::ESRCH) => Ok(()),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
     /// Whether the cgroup subtree holds live processes, according to the
     /// `populated` line of `cgroup.events`.  `None` when the flag cannot be
     /// read (old kernels) — the caller then falls back to watching
@@ -194,6 +239,22 @@ mod imp {
     /// SIGKILL path.
     pub fn kill(_path: &str) -> bool {
         false
+    }
+
+    /// No cgroup subhierarchy exists, so no pids to narrow down.
+    pub fn read_pids_under(_path: &str, _subgroup: &str) -> Vec<u32> {
+        Vec::new()
+    }
+
+    /// The signal range is validated against the POSIX numbering; delivery
+    /// is refused because this platform has no signal backend here.
+    pub fn signal_is_valid(signal: i32) -> bool {
+        (1..=64).contains(&signal)
+    }
+
+    /// Signals are unsupported without a signal backend on this platform.
+    pub fn send_signal(_pid: u32, _signal: i32) -> Result<(), String> {
+        Err(sysa::l10n::t_("Signalling is not supported on this platform.").to_string())
     }
 }
 
@@ -349,6 +410,36 @@ mod fs_tests {
     #[test]
     fn read_pids_tolerates_a_missing_cgroup() {
         assert!(read_pids("/nonexistent/systema/cgroup").is_empty());
+    }
+
+    /// `KillUnitSubgroup` narrows the walk to one sub-path, and only within
+    /// the unit's own cgroup.
+    #[test]
+    fn read_pids_under_only_reaches_into_the_given_subgroup() {
+        let dir = fake_cgroup("subgroup", None, Some("12\n"));
+        let child = dir.join("child");
+        fs::create_dir_all(&child).unwrap();
+        fs::write(child.join("cgroup.procs"), "345\n").unwrap();
+
+        assert_eq!(read_pids_under(dir.to_str().unwrap(), "child"), vec![345]);
+        // An empty sub-path is the whole unit subtree.
+        let mut all = read_pids_under(dir.to_str().unwrap(), "");
+        all.sort_unstable();
+        assert_eq!(all, vec![12, 345]);
+        // Anything that could escape the unit's cgroup yields nothing.
+        assert!(read_pids_under(dir.to_str().unwrap(), "../child").is_empty());
+        assert!(read_pids_under(dir.to_str().unwrap(), "/child").is_empty());
+        assert!(read_pids_under(dir.to_str().unwrap(), "child/../../x").is_empty());
+    }
+
+    #[test]
+    fn signal_numbers_follow_the_systemd_range() {
+        assert!(signal_is_valid(libc::SIGTERM));
+        assert!(signal_is_valid(libc::SIGKILL));
+        assert!(signal_is_valid(libc::SIGRTMAX()));
+        assert!(!signal_is_valid(0));
+        assert!(!signal_is_valid(-1));
+        assert!(!signal_is_valid(libc::SIGRTMAX() + 1));
     }
 
     #[test]

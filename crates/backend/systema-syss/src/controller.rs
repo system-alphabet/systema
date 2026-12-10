@@ -1026,6 +1026,105 @@ impl UnitController for ServiceController {
         }
         Ok(())
     }
+
+    /// Send a UNIX signal to this unit's processes (systemd `KillUnit`).
+    ///
+    /// Targets come from the unit's live cgroup, not from a cached pid: a
+    /// recycled pid would otherwise receive a signal meant for a process
+    /// that already exited.
+    async fn signal(&self, unit_name: &str, whom: &str, signal: i32, subgroup: &str) -> Result<()> {
+        let whom = KillWhom::parse(whom, KillWhom::All)?;
+        if !crate::cgroup::signal_is_valid(signal) {
+            return Err(anyhow!(
+                sysa::l10n::t_("Signal number out of range.").to_string()
+            ));
+        }
+        if !subgroup.is_empty() && !matches!(whom, KillWhom::Cgroup) {
+            return Err(anyhow!(sysa::l10n::t_(
+                "A cgroup sub-path can only be used with whom 'cgroup' or 'cgroup-fail'."
+            )
+            .to_string()));
+        }
+
+        let (main_pid, cached) = {
+            let registry = self.registry.lock();
+            registry
+                .get(unit_name)
+                .map(|instance| (instance.main_pid, instance.cgroup_path.clone()))
+                .unwrap_or((None, None))
+        };
+
+        let mut pids: Vec<u32> = Vec::new();
+        if matches!(whom, KillWhom::Main | KillWhom::All) {
+            if let Some(pid) = main_pid {
+                pids.push(pid);
+            }
+        }
+        // `control` targets systemd's `ControlPID`, which this worker never
+        // has (its helper processes are already part of the cgroup), so the
+        // set stays empty and the call is a successful no-op.
+        if matches!(whom, KillWhom::All | KillWhom::Cgroup) {
+            let path = self.cgroup.resolve(unit_name, cached).await;
+            match path {
+                Some(path) => pids.extend(crate::cgroup::read_pids_under(&path, subgroup)),
+                None if whom == KillWhom::Cgroup => {
+                    return Err(anyhow!(sysa::l10n::fmt(
+                        sysa::l10n::t_("Unit '{unit}' has no cgroup to signal."),
+                        &[("unit", &unit_name.to_string())],
+                    )));
+                }
+                None => {}
+            }
+        }
+
+        pids.sort_unstable();
+        pids.dedup();
+        let signalled = pids.len();
+        for pid in pids {
+            if let Err(e) = crate::cgroup::send_signal(pid, signal) {
+                return Err(anyhow!(sysa::l10n::fmt(
+                    sysa::l10n::t_("Cannot send signal {signal} to PID {pid}: {e}"),
+                    &[
+                        ("signal", &signal.to_string()),
+                        ("pid", &pid.to_string()),
+                        ("e", &e),
+                    ],
+                )));
+            }
+        }
+        info!(
+            "{}: sent signal {} to {} process(es) (whom={:?}, subgroup='{}')",
+            unit_name, signal, signalled, whom, subgroup
+        );
+        Ok(())
+    }
+}
+
+/// The process set a kill request targets (systemd `KillWhom`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum KillWhom {
+    Main,
+    Control,
+    All,
+    Cgroup,
+}
+
+impl KillWhom {
+    /// Parse systemd's `whom` argument; `default` applies to the empty string
+    /// (`all` for `Kill`/`KillUnit`, `cgroup` for the `*Subgroup` variants).
+    fn parse(value: &str, default: KillWhom) -> Result<Self> {
+        match value {
+            "" => Ok(default),
+            "main" | "main-fail" => Ok(KillWhom::Main),
+            "control" | "control-fail" => Ok(KillWhom::Control),
+            "all" | "all-fail" => Ok(KillWhom::All),
+            "cgroup" | "cgroup-fail" => Ok(KillWhom::Cgroup),
+            other => Err(anyhow!(sysa::l10n::fmt(
+                sysa::l10n::t_("Invalid whom argument: {whom}"),
+                &[("whom", &other.to_string())],
+            ))),
+        }
+    }
 }
 
 #[cfg(test)]

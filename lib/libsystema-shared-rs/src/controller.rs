@@ -115,4 +115,24 @@ pub trait UnitController: Send + Sync {
     async fn sync_state(&self) -> Vec<UnitStatus> {
         Vec::new()
     }
+
+    /// Send `signal` to the processes of `unit_name` (D-Bus `KillUnit`).
+    ///
+    /// `whom` is systemd's selector (`"main"`, `"control"`, `"all"`,
+    /// `"main-control"`) and `subgroup` narrows the target to one cgroup
+    /// subpath (`KillUnitSubgroup`); both empty/`"all"` cover the whole unit.
+    ///
+    /// The default implementation refuses: a worker that cannot resolve live
+    /// pids must not guess, and System A turns the refusal into a D-Bus
+    /// failure instead of pretending the signal was delivered.
+    async fn signal(
+        &self,
+        unit_name: &str,
+        whom: &str,
+        signal: i32,
+        subgroup: &str,
+    ) -> anyhow::Result<()> {
+        let _ = (unit_name, whom, signal, subgroup);
+        anyhow::bail!("signalling units is not supported by this worker")
+    }
 }

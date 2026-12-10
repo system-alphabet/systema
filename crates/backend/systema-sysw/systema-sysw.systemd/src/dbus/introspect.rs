@@ -371,6 +371,8 @@ mod tests {
             "ReloadOrRestart",
             "ReloadOrTryRestart",
             "EnqueueJob",
+            "Kill",
+            "KillSubgroup",
             "SetProperties",
             "Ref",
             "Unref",

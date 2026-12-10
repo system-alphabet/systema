@@ -277,6 +277,20 @@ message SetUnitPropertiesRequest {
     PropertyBag properties = 3;
 }
 
+// `manager.kill_unit` — send a signal to a loaded unit's processes
+// (systemd `KillUnit`/`KillUnitSubgroup`/`Unit.Kill`/`Unit.KillSubgroup`).
+// System A relays it to the unit's worker as `unit.signal`, so the pids come
+// from the live cgroup rather than from cached state.
+message KillUnitRequest {
+    string name = 1;
+    // systemd `whom`: "main", "control", "all" or "main-control".
+    string whom = 2;
+    int32 signal = 3;
+    // Empty kills the whole unit cgroup; otherwise only processes under this
+    // cgroup subpath.
+    string subgroup = 4;
+}
+
 // `manager.reset_failed` — clear all start-limit failure state.
 message ResetFailedRequest {}
 

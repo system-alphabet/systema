@@ -231,6 +231,91 @@ impl JobError {
     }
 }
 
+/// The `whom` selectors systemd accepts for `KillUnit` and friends.
+const KILL_WHOMS: [&str; 8] = [
+    "main",
+    "control",
+    "all",
+    "main-fail",
+    "control-fail",
+    "all-fail",
+    "cgroup",
+    "cgroup-fail",
+];
+
+/// Relay a `KillUnit`-style request to System A, which forwards it to the
+/// unit's worker.
+///
+/// Argument validation mirrors `unit_kill_common()`: an unknown `whom`, a
+/// signal outside `1..=SIGRTMAX`, a non-normalized sub-path, or a sub-path
+/// combined with a non-cgroup `whom` are `InvalidArgs`, and an unknown unit
+/// is `NoSuchUnit`.
+pub(crate) async fn signal_unit(
+    ctx: &Arc<BridgeContext>,
+    name: &str,
+    whom: &str,
+    signal: i32,
+    subgroup: &str,
+    default_whom: &str,
+) -> Result<(), UnitLookupError> {
+    let whom = if whom.is_empty() { default_whom } else { whom };
+    if !KILL_WHOMS.contains(&whom) {
+        return Err(UnitLookupError::invalid_args(sysa::l10n::fmt(
+            sysa::l10n::t_("Invalid whom argument: {whom}"),
+            &[("whom", whom)],
+        )));
+    }
+    if !(1..=64).contains(&signal) {
+        return Err(UnitLookupError::invalid_args(
+            sysa::l10n::t_("Signal number out of range.").to_string(),
+        ));
+    }
+    if !subgroup.is_empty() {
+        let normalized = !subgroup.starts_with('/')
+            && !subgroup
+                .split('/')
+                .any(|part| part.is_empty() || part == "." || part == "..");
+        if !normalized {
+            return Err(UnitLookupError::invalid_args(
+                sysa::l10n::t_("Specified cgroup sub-path is not valid.").to_string(),
+            ));
+        }
+        if !matches!(whom, "cgroup" | "cgroup-fail") {
+            return Err(UnitLookupError::invalid_args(
+                sysa::l10n::t_(
+                    "A cgroup sub-path can only be used with whom 'cgroup' or 'cgroup-fail'.",
+                )
+                .to_string(),
+            ));
+        }
+    }
+
+    let name = super::resolve_canonical(ctx, name).await;
+    if ctx.mirror.read().get(&name).is_none() {
+        return Err(UnitLookupError::NoSuchUnit(sysa::l10n::fmt(
+            sysa::l10n::t_("Unit {name} is not loaded."),
+            &[("name", &name.to_string())],
+        )));
+    }
+
+    let request = sysa::proto::KillUnitRequest {
+        name,
+        whom: whom.to_string(),
+        signal,
+        subgroup: subgroup.to_string(),
+    };
+    let reply: SimpleManagerResult = ctx
+        .client
+        .call("manager.kill_unit", &request)
+        .await
+        .map_err(|e| UnitLookupError::failed(e.to_string()))?;
+    if reply.success {
+        Ok(())
+    } else {
+        Err(UnitLookupError::failed(reply.message))
+    }
+}
+
 /// Errors systemd returns when resolving a unit by PID or invocation ID.
 ///
 /// The variant names *are* the D-Bus error names: clients branch on them
@@ -956,6 +1041,32 @@ impl ManagerInterface {
         info!("D-Bus ReloadUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "reload", mode, false).await
+    }
+
+    /// Send a UNIX signal to a unit's processes (`Manager.KillUnit`).
+    async fn kill_unit(&self, name: &str, whom: &str, signal: i32) -> Result<(), UnitLookupError> {
+        info!(
+            "D-Bus KillUnit: {} (whom='{}', signal={})",
+            name, whom, signal
+        );
+        signal_unit(&self.ctx, name, whom, signal, "", "all").await
+    }
+
+    /// Send a UNIX signal to one cgroup sub-path of a unit
+    /// (`Manager.KillUnitSubgroup`).
+    #[zbus(name = "KillUnitSubgroup")]
+    async fn kill_unit_subgroup(
+        &self,
+        name: &str,
+        whom: &str,
+        subgroup: &str,
+        signal: i32,
+    ) -> Result<(), UnitLookupError> {
+        info!(
+            "D-Bus KillUnitSubgroup: {} (whom='{}', subgroup='{}', signal={})",
+            name, whom, subgroup, signal
+        );
+        signal_unit(&self.ctx, name, whom, signal, subgroup, "cgroup").await
     }
 
     #[zbus(out_args("job"))]
