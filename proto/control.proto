@@ -442,6 +442,9 @@ message UnitSnapshot {
     // [Device] SysfsPath= (fallback when the worker does not report the
     // discovered sysfs path in `extensions["sysfs_path"]`).
     string device_sysfs_path = 47;
+    // Runtime unit markers (systemd `Markers`): "needs-start",
+    // "needs-reload", "needs-restart" or "needs-stop".
+    repeated string markers = 48;
 }
 
 // `manager.unit_snapshot` — fetch the snapshot of one unit.
@@ -496,6 +499,63 @@ message ListJobsResult {
     bool success = 1;
     string message = 2;
     repeated JobInfo jobs = 3;
+}
+
+// `manager.get_job` — fetch one running job by id.
+message GetJobRequest {
+    uint64 job_id = 1;
+}
+
+// Reply to GetJobRequest. `job` is absent when the id is not running.
+message GetJobResult {
+    bool success = 1;
+    string message = 2;
+    JobInfo job = 3;
+}
+
+// `manager.get_job_after` / `manager.get_job_before` — jobs ordered after or
+// before one running job.
+message JobOrderRequest {
+    uint64 job_id = 1;
+}
+
+// Reply to JobOrderRequest.
+message JobOrderResult {
+    bool success = 1;
+    string message = 2;
+    repeated JobInfo jobs = 3;
+}
+
+// `manager.clear_jobs` — cancel every running job.
+message ClearJobsRequest {}
+
+// `manager.set_unit_markers` — replace the runtime markers of one unit.
+// Marker strings are "needs-start", "needs-reload", "needs-restart" or
+// "needs-stop"; an empty list clears them.  This is a System A control-plane
+// extension used to feed `manager.enqueue_marked_jobs`.
+message SetUnitMarkersRequest {
+    string name = 1;
+    repeated string markers = 2;
+}
+
+// Reply to SetUnitMarkersRequest with the effective, normalized marker set.
+message SetUnitMarkersResult {
+    bool success = 1;
+    string message = 2;
+    repeated string markers = 3;
+}
+
+// `manager.enqueue_marked_jobs` — enqueue the jobs requested by current unit
+// markers, using the same fail-mode semantics as systemd's
+// `EnqueueMarkedJobs`.
+message EnqueueMarkedJobsRequest {}
+
+// Reply to EnqueueMarkedJobsRequest.  `results` carries one entry per unit
+// that had a marker, including units whose enqueue failed.
+message EnqueueMarkedJobsResult {
+    bool success = 1;
+    string message = 2;
+    repeated EnqueueJobUnitResult results = 3;
 }
 
 // `manager.get_unit_by_pid` — resolve which unit owns a PID.

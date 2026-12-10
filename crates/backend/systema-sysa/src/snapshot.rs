@@ -7,11 +7,11 @@
 //! pure and lock-confined: it takes no locks beyond the single read lock the
 //! call site already holds.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use sysa::proto::{JobEvent, JobInfo, ListJobsResult, ResourceConfig, SocketListen, UnitSnapshot};
 
-use crate::state::{AllocatorState, JobResultKind, JobStatus};
+use crate::state::{AllocatorState, Job, JobKind, JobResultKind, JobStatus};
 use crate::unit::types::ResourceControl;
 
 /// Convert a parsed `ResourceControl` block into the protobuf projection.
@@ -276,6 +276,7 @@ pub fn unit_snapshot(state: &AllocatorState, name: &str) -> UnitSnapshot {
         automount_directory_mode: 0o755,
         automount_timeout_idle_sec: 0,
         device_sysfs_path: String::new(),
+        markers: Vec::new(),
     };
 
     let Some(unit) = state.units.get(&canonical) else {
@@ -294,6 +295,11 @@ pub fn unit_snapshot(state: &AllocatorState, name: &str) -> UnitSnapshot {
     snap.wants = sorted(&unit.unit.wants);
     snap.after = sorted(&unit.unit.after);
     snap.wanted_by = sorted(&unit.install.wanted_by);
+    snap.markers = state
+        .unit_markers
+        .get(&canonical)
+        .map(sorted)
+        .unwrap_or_default();
     snap.exec_reload = exec_reload_line(unit);
     snap.resource = unit_rc(unit).map(rc_to_proto);
     service_snapshot(unit, &mut snap);
@@ -349,22 +355,170 @@ pub fn list_snapshots(state: &AllocatorState) -> Vec<UnitSnapshot> {
         .collect()
 }
 
+fn job_info(job: &Job) -> JobInfo {
+    JobInfo {
+        job_id: job.id,
+        unit_name: job.unit_name.clone(),
+        job_type: job.kind.as_str().to_string(),
+        status: "running".to_string(),
+    }
+}
+
 /// Build the `manager.list_jobs` reply payload (running jobs only, like
 /// systemd's `ListJobs`).
 pub fn list_jobs(state: &AllocatorState) -> Vec<JobInfo> {
     let mut jobs: Vec<JobInfo> = state
         .jobs
-        .iter()
-        .filter(|(_, job)| job.status == JobStatus::Running)
-        .map(|(job_id, job)| JobInfo {
-            job_id: *job_id,
-            unit_name: job.unit_name.clone(),
-            job_type: job.kind.as_str().to_string(),
-            status: "running".to_string(),
-        })
+        .values()
+        .filter(|job| job.status == JobStatus::Running)
+        .map(job_info)
         .collect();
     jobs.sort_by_key(|j| j.job_id);
     jobs
+}
+
+/// One running job by id.
+pub fn get_job(state: &AllocatorState, job_id: u64) -> Option<JobInfo> {
+    state
+        .jobs
+        .get(&job_id)
+        .filter(|job| job.status == JobStatus::Running)
+        .map(job_info)
+}
+
+/// Pick the running job of one unit deterministically when the table ever
+/// holds more than one (systemd keeps a single `Unit.job`).
+fn running_job_for<'a>(state: &'a AllocatorState, unit_name: &str) -> Option<&'a Job> {
+    state
+        .jobs
+        .values()
+        .filter(|job| job.unit_name == unit_name && job.status == JobStatus::Running)
+        .min_by_key(|job| job.id)
+}
+
+/// Units this unit must be started after, including inverse `Before=` edges.
+fn units_after(state: &AllocatorState, unit_name: &str) -> HashSet<String> {
+    let mut units = state
+        .units
+        .get(unit_name)
+        .map(|unit| unit.unit.after.clone())
+        .unwrap_or_default();
+    for (other, unit) in &state.units {
+        if unit.unit.before.contains(unit_name) {
+            units.insert(other.clone());
+        }
+    }
+    units.remove(unit_name);
+    units
+}
+
+/// Units this unit must be started before, including inverse `After=` edges.
+fn units_before(state: &AllocatorState, unit_name: &str) -> HashSet<String> {
+    let mut units = state
+        .units
+        .get(unit_name)
+        .map(|unit| unit.unit.before.clone())
+        .unwrap_or_default();
+    for (other, unit) in &state.units {
+        if unit.unit.after.contains(unit_name) {
+            units.insert(other.clone());
+        }
+    }
+    units.remove(unit_name);
+    units
+}
+
+/// systemd `job_compare()` for the job kinds System A stores.
+fn compare_jobs(a: &Job, b: &Job, assume_after: bool) -> i32 {
+    if a.kind == JobKind::Nop || b.kind == JobKind::Nop {
+        return 0;
+    }
+    if a.ignore_order || b.ignore_order {
+        return 0;
+    }
+    if assume_after {
+        return -compare_jobs(b, a, false);
+    }
+    if matches!(b.kind, JobKind::Stop | JobKind::Restart) {
+        1
+    } else {
+        -1
+    }
+}
+
+fn ordered_jobs(
+    state: &AllocatorState,
+    job: &Job,
+    candidates: impl IntoIterator<Item = String>,
+    assume_after: bool,
+) -> Vec<JobInfo> {
+    let mut selected: HashMap<u64, &Job> = HashMap::new();
+    for unit_name in candidates {
+        let Some(other) = running_job_for(state, &unit_name) else {
+            continue;
+        };
+        if compare_jobs(job, other, assume_after) <= 0 {
+            continue;
+        }
+        selected.insert(other.id, other);
+    }
+    let mut jobs: Vec<JobInfo> = selected.values().map(|job| job_info(job)).collect();
+    jobs.sort_by_key(|job| job.job_id);
+    jobs
+}
+
+/// Jobs that must finish before `job_id` may start (systemd `GetJobBefore`).
+pub fn jobs_before(state: &AllocatorState, job_id: u64) -> Option<Vec<JobInfo>> {
+    let job = state
+        .jobs
+        .get(&job_id)
+        .filter(|job| job.status == JobStatus::Running)?;
+    if job.ignore_order {
+        return Some(Vec::new());
+    }
+    let mut before = ordered_jobs(state, job, units_after(state, &job.unit_name), true);
+    before.extend(ordered_jobs(
+        state,
+        job,
+        units_before(state, &job.unit_name),
+        false,
+    ));
+    before.sort_by_key(|job| job.job_id);
+    before.dedup_by_key(|job| job.job_id);
+    Some(before)
+}
+
+/// Jobs waiting for `job_id` to finish (systemd `GetJobAfter`).
+pub fn jobs_after(state: &AllocatorState, job_id: u64) -> Option<Vec<JobInfo>> {
+    let job = state
+        .jobs
+        .get(&job_id)
+        .filter(|job| job.status == JobStatus::Running)?;
+    if job.ignore_order {
+        return Some(Vec::new());
+    }
+    let mut after = Vec::new();
+    for unit_name in units_before(state, &job.unit_name) {
+        let Some(other) = running_job_for(state, &unit_name) else {
+            continue;
+        };
+        if other.ignore_order || compare_jobs(job, other, false) >= 0 {
+            continue;
+        }
+        after.push(job_info(other));
+    }
+    for unit_name in units_after(state, &job.unit_name) {
+        let Some(other) = running_job_for(state, &unit_name) else {
+            continue;
+        };
+        if other.ignore_order || compare_jobs(job, other, true) >= 0 {
+            continue;
+        }
+        after.push(job_info(other));
+    }
+    after.sort_by_key(|job| job.job_id);
+    after.dedup_by_key(|job| job.job_id);
+    Some(after)
 }
 
 /// Build the `job.completed` event payload.  `result` is one of
@@ -614,6 +768,60 @@ mod tests {
     }
 
     #[test]
+    fn job_order_follows_unit_dependencies_and_job_types() {
+        let mut state = AllocatorState::new();
+        let mut a = UnitFile::new("a.service");
+        a.kind = UnitKind::Service;
+        a.unit.after.insert("b.service".to_string());
+        let mut b = UnitFile::new("b.service");
+        b.kind = UnitKind::Service;
+        state.units.insert(a.name.clone(), a);
+        state.units.insert(b.name.clone(), b);
+        for (id, unit) in [(1, "a.service"), (2, "b.service")] {
+            state.jobs.insert(
+                id,
+                crate::state::Job {
+                    id,
+                    task_id: 0,
+                    unit_name: unit.to_string(),
+                    kind: crate::state::JobKind::Start,
+                    status: crate::state::JobStatus::Running,
+                    ignore_order: false,
+                    timeout_abort: None,
+                },
+            );
+        }
+
+        assert_eq!(
+            jobs_before(&state, 1).unwrap(),
+            vec![JobInfo {
+                job_id: 2,
+                unit_name: "b.service".to_string(),
+                job_type: "start".to_string(),
+                status: "running".to_string(),
+            }]
+        );
+        assert_eq!(jobs_after(&state, 2).unwrap()[0].job_id, 1);
+        assert!(jobs_after(&state, 1).unwrap().is_empty());
+    }
+
+    #[test]
+    fn snapshot_projects_sorted_unit_markers() {
+        let mut state = AllocatorState::new();
+        let unit = service_unit();
+        state.units.insert(unit.name.clone(), unit);
+        state.unit_markers.insert(
+            "sshd.service".to_string(),
+            HashSet::from(["needs-start".to_string(), "needs-reload".to_string()]),
+        );
+
+        assert_eq!(
+            unit_snapshot(&state, "sshd.service").markers,
+            vec!["needs-reload".to_string(), "needs-start".to_string()]
+        );
+    }
+
+    #[test]
     fn snapshot_reports_running_job_id() {
         let mut state = AllocatorState::new();
         let unit = service_unit();
@@ -622,9 +830,11 @@ mod tests {
             7,
             crate::state::Job {
                 id: 7,
+                task_id: 0,
                 unit_name: "sshd.service".to_string(),
                 kind: crate::state::JobKind::Start,
                 status: crate::state::JobStatus::Running,
+                ignore_order: false,
                 timeout_abort: None,
             },
         );

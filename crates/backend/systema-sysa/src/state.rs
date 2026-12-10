@@ -177,11 +177,58 @@ pub enum JobStatus {
 #[derive(Debug)]
 pub struct Job {
     pub id: u64,
+    /// IPC task id used by `serial_completion_txs` (0 for jobs that were
+    /// completed without a worker dispatch).
+    pub task_id: u64,
     pub unit_name: String,
     pub kind: JobKind,
     pub status: JobStatus,
+    /// Ordering relations are ignored for this job (`--ignore-dependencies`).
+    pub ignore_order: bool,
     /// Handle to abort the job's timeout task when the job completes normally.
     pub timeout_abort: Option<AbortHandle>,
+}
+
+/// systemd unit markers managed through the control plane.
+pub const UNIT_MARKER_NEEDS_START: &str = "needs-start";
+pub const UNIT_MARKER_NEEDS_RELOAD: &str = "needs-reload";
+pub const UNIT_MARKER_NEEDS_RESTART: &str = "needs-restart";
+pub const UNIT_MARKER_NEEDS_STOP: &str = "needs-stop";
+
+/// Validate and normalize an absolute unit-marker set.
+///
+/// Returns `None` for an unknown marker.  Conflicts follow systemd's
+/// `unit_normalize_markers()` precedence: restart > start > stop > reload.
+pub fn normalize_unit_markers(markers: &[String]) -> Option<HashSet<String>> {
+    let mut set = HashSet::with_capacity(markers.len());
+    for marker in markers {
+        match marker.as_str() {
+            UNIT_MARKER_NEEDS_START
+            | UNIT_MARKER_NEEDS_RELOAD
+            | UNIT_MARKER_NEEDS_RESTART
+            | UNIT_MARKER_NEEDS_STOP => {
+                set.insert(marker.clone());
+            }
+            _ => return None,
+        }
+    }
+    if set.contains(UNIT_MARKER_NEEDS_RESTART)
+        || set.contains(UNIT_MARKER_NEEDS_START)
+        || set.contains(UNIT_MARKER_NEEDS_STOP)
+    {
+        set.remove(UNIT_MARKER_NEEDS_RELOAD);
+    }
+    if set.contains(UNIT_MARKER_NEEDS_STOP) {
+        set.remove(UNIT_MARKER_NEEDS_RESTART);
+        set.remove(UNIT_MARKER_NEEDS_RELOAD);
+    }
+    if set.contains(UNIT_MARKER_NEEDS_START) {
+        set.remove(UNIT_MARKER_NEEDS_STOP);
+    }
+    if set.contains(UNIT_MARKER_NEEDS_RESTART) && set.contains(UNIT_MARKER_NEEDS_START) {
+        set.remove(UNIT_MARKER_NEEDS_START);
+    }
+    Some(set)
 }
 
 /// Notification sent over an internal channel so the control port can emit
@@ -423,6 +470,11 @@ pub struct AllocatorState {
     /// Control-port snapshots read from this cache synchronously.
     pub unit_states: HashMap<String, CachedUnitState>,
 
+    /// Runtime unit markers, keyed by canonical unit name.  Markers are an
+    /// admin/control-plane hint consumed by `manager.enqueue_marked_jobs`;
+    /// they do not affect normal scheduling.
+    pub unit_markers: HashMap<String, HashSet<String>>,
+
     /// Unit ownership table: unit_name → worker_id.
     ///
     /// An owner is assigned when a job for the unit is dispatched to a
@@ -478,6 +530,7 @@ impl AllocatorState {
             n_refs: HashMap::new(),
             invocation_ids: HashMap::new(),
             unit_states: HashMap::new(),
+            unit_markers: HashMap::new(),
             unit_owners: HashMap::new(),
             cgroup_metrics: HashMap::new(),
             user_sessions: HashMap::new(),
@@ -485,6 +538,25 @@ impl AllocatorState {
         };
         state.ensure_root_slice();
         state
+    }
+
+    /// Drop markers that the unit's new active state makes obsolete.
+    pub fn clear_unit_markers_for_state(&mut self, unit_name: &str, active_state: &str) {
+        let Some(markers) = self.unit_markers.get_mut(unit_name) else {
+            return;
+        };
+        if matches!(active_state, "inactive" | "failed") {
+            markers.remove(UNIT_MARKER_NEEDS_RELOAD);
+            markers.remove(UNIT_MARKER_NEEDS_RESTART);
+            markers.remove(UNIT_MARKER_NEEDS_STOP);
+        } else if matches!(active_state, "active" | "activating") {
+            markers.remove(UNIT_MARKER_NEEDS_START);
+        } else if active_state == "reloading" {
+            markers.remove(UNIT_MARKER_NEEDS_RELOAD);
+        }
+        if markers.is_empty() {
+            self.unit_markers.remove(unit_name);
+        }
     }
 
     /// Send a job-lifecycle event to the event bus channel.  A no-op when
@@ -2362,5 +2434,28 @@ mod tests {
             .unwrap();
         assert_eq!((created, updated), (0, 0));
         assert!(state.templates.is_empty());
+    }
+
+    #[test]
+    fn unit_markers_normalize_like_systemd() {
+        let markers = vec![
+            UNIT_MARKER_NEEDS_RELOAD.to_string(),
+            UNIT_MARKER_NEEDS_START.to_string(),
+            UNIT_MARKER_NEEDS_STOP.to_string(),
+        ];
+        assert_eq!(
+            normalize_unit_markers(&markers).unwrap(),
+            HashSet::from([UNIT_MARKER_NEEDS_START.to_string()])
+        );
+
+        let markers = vec![
+            UNIT_MARKER_NEEDS_RESTART.to_string(),
+            UNIT_MARKER_NEEDS_STOP.to_string(),
+        ];
+        assert_eq!(
+            normalize_unit_markers(&markers).unwrap(),
+            HashSet::from([UNIT_MARKER_NEEDS_STOP.to_string()])
+        );
+        assert!(normalize_unit_markers(&["unknown".to_string()]).is_none());
     }
 }

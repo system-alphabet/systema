@@ -249,6 +249,58 @@ public:
         return take_named_reply(sysa_control_client_unit_snapshot, name_text.get());
     }
 
+    /// Cancel one running job (protobuf `CancelJobResult`).
+    [[nodiscard]] Expected<Bytes> cancel_job(std::uint64_t job_id) const
+    {
+        return take_id_reply(sysa_control_client_cancel_job, job_id);
+    }
+
+    /// Fetch one running job (protobuf `GetJobResult`).
+    [[nodiscard]] Expected<Bytes> get_job(std::uint64_t job_id) const
+    {
+        return take_id_reply(sysa_control_client_get_job, job_id);
+    }
+
+    /// Jobs that must finish before one job (protobuf `JobOrderResult`).
+    [[nodiscard]] Expected<Bytes> get_job_before(std::uint64_t job_id) const
+    {
+        return take_id_reply(sysa_control_client_get_job_before, job_id);
+    }
+
+    /// Jobs waiting for one job to finish (protobuf `JobOrderResult`).
+    [[nodiscard]] Expected<Bytes> get_job_after(std::uint64_t job_id) const
+    {
+        return take_id_reply(sysa_control_client_get_job_after, job_id);
+    }
+
+    /// Cancel every running job (protobuf `SimpleManagerResult`).
+    [[nodiscard]] Expected<Bytes> clear_jobs() const { return take_reply(sysa_control_client_clear_jobs); }
+
+    /// Replace one unit's runtime markers (protobuf `SetUnitMarkersResult`).
+    template <StringLike Name, StringSequence Markers>
+    [[nodiscard]] Expected<Bytes> set_unit_markers(Name const& name, Markers const& markers) const
+    {
+        detail::CString name_text{name};
+        detail::CStringArray markers_text{markers};
+        detail::clear_last_error();
+        std::uint8_t* data = nullptr;
+        std::size_t size = 0;
+        const auto raw_status = sysa_control_client_set_unit_markers(handle_, name_text.get(), markers_text.data(),
+                                                                     markers_text.size(), &data, &size);
+        if (raw_status != SYSA_STATUS_OK)
+        {
+            return std::unexpected(detail::take_error(detail::to_status(raw_status)));
+        }
+        return Bytes{data, size};
+    }
+
+    /// Enqueue the jobs requested by current unit markers (protobuf
+    /// `EnqueueMarkedJobsResult`).
+    [[nodiscard]] Expected<Bytes> enqueue_marked_jobs() const
+    {
+        return take_reply(sysa_control_client_enqueue_marked_jobs);
+    }
+
     /// List the current running jobs (protobuf `ListJobsResult`).
     [[nodiscard]] Expected<Bytes> list_jobs() const { return take_reply(sysa_control_client_list_jobs); }
 
@@ -304,6 +356,7 @@ public:
 private:
     using ReplyFn = SysaStatus (*)(const SysaControlClient*, std::uint8_t**, std::size_t*);
     using NamedReplyFn = SysaStatus (*)(const SysaControlClient*, const char*, std::uint8_t**, std::size_t*);
+    using IdReplyFn = SysaStatus (*)(const SysaControlClient*, std::uint64_t, std::uint8_t**, std::size_t*);
 
     explicit ControlClient(SysaControlClient* handle) noexcept : handle_{handle} {}
 
@@ -342,6 +395,19 @@ private:
         std::uint8_t* data = nullptr;
         std::size_t size = 0;
         const auto raw_status = reply(handle_, text, &data, &size);
+        if (raw_status != SYSA_STATUS_OK)
+        {
+            return std::unexpected(detail::take_error(detail::to_status(raw_status)));
+        }
+        return Bytes{data, size};
+    }
+
+    [[nodiscard]] Expected<Bytes> take_id_reply(IdReplyFn reply, std::uint64_t id) const
+    {
+        detail::clear_last_error();
+        std::uint8_t* data = nullptr;
+        std::size_t size = 0;
+        const auto raw_status = reply(handle_, id, &data, &size);
         if (raw_status != SYSA_STATUS_OK)
         {
             return std::unexpected(detail::take_error(detail::to_status(raw_status)));

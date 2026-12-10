@@ -7,7 +7,7 @@
 msgid   ""
 msgstr  "Project-Id-Version: systema 0.0.1\n"
         "Report-Msgid-Bugs-To: https://github.com/system-alphabet/systema/issues\n"
-        "POT-Creation-Date: 2026-12-10 19:12+0800\n"
+        "POT-Creation-Date: 2026-12-10 19:48+0800\n"
         "PO-Revision-Date: 2026-10-03 18:07+0800\n"
         "Last-Translator: ChenPi11 <wushengwuxi-msctinoulk@outlook.com>\n"
         "Language-Team: none\n"
@@ -408,6 +408,44 @@ msgstr  ""
 #, rust-format
 msgid   "Job {job_id} not found."
 msgstr  "未找到作业 {job_id}。"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1158
+msgid   "bad manager.get_job"
+msgstr  "manager.get_job 无效"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1190
+#, rust-format
+msgid   "bad {method}"
+msgstr  "{method} 无效"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1225
+msgid   "bad manager.clear_jobs"
+msgstr  "manager.clear_jobs 无效"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1270
+msgid   "bad manager.set_unit_markers"
+msgstr  "manager.set_unit_markers 无效"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1278
+#, rust-format
+msgid   "Unit {unit} is not loaded"
+msgstr  "单元 {unit} 未加载"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1305
+msgid   "Unknown unit marker."
+msgstr  "未知的单元标记。"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1326
+msgid   "bad manager.enqueue_marked_jobs"
+msgstr  "manager.enqueue_marked_jobs 无效"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1391
+msgid   "no job was enqueued"
+msgstr  "未入队任何作业"
+#
+# File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 1408
+msgid   "failed to enqueue some marked jobs"
+msgstr  "部分标记作业入队失败"
 #
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 959
 msgid   "bad manager.get_unit_by_pid"
@@ -2654,10 +2692,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 581
 #, rust-format
 #~ msgid        "enqueue failed: {e}"
 #~ msgstr       "入队失败：{e}"
+#
 #
 #
 #
@@ -2670,10 +2710,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysk/src/socket.rs, line: 838
 #, rust-format
 #~ msgid        "Failed to wait for child for '{unit_name}'."
 #~ msgstr       "无法等待“{unit_name}”的子进程。"
+#
 #
 #
 #
@@ -2686,9 +2728,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 180
 #~ msgid        "manager.hello handshake"
 #~ msgstr       "manager.hello 握手"
+#
 #
 #
 #
@@ -2701,10 +2745,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 208
 #, rust-format
 #~ msgid        "encoding {method} request"
 #~ msgstr       "正在编码 {method} 请求"
+#
 #
 #
 #
@@ -2716,9 +2762,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 219
 #~ msgid        "control session closed"
 #~ msgstr       "控制会话已关闭"
+#
 #
 #
 #
@@ -2730,9 +2778,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw-common/src/client.rs, line: 226
 #~ msgid        "decoding manager.error payload"
 #~ msgstr       "正在解码 manager.error 载荷"
+#
 #
 #
 #
@@ -2746,9 +2796,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/main.rs, line: 90
 #~ msgid        "Finder executable to run on daemon-reload (default: Finder= from init.conf; empty disables the scan)."
 #~ msgstr       "daemon-reload 时要运行的 finder 可执行文件（默认：init.conf 中的 Finder=；空值禁用扫描）。"
+#
 #
 #
 #
@@ -2764,9 +2816,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysf/src/main.rs, line: 106
 #~ msgid        "Run only the finder executable with this file name (default: every finder found)."
 #~ msgstr       "只运行文件名为此值的查找器可执行文件（默认：运行找到的全部查找器）。"
+#
 #
 #
 #
@@ -2786,9 +2840,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysi/src/main.rs, line: 302
 #~ msgid        "Search for the systema-* binaries only in this directory (default: PATH)."
 #~ msgstr       "仅在此目录中查找 systema-* 二进制文件（默认：PATH）。"
+#
 #
 #
 #
@@ -2812,9 +2868,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysm/systema-sysm.linux/src/mount.rs, line: 38
 #~ msgid        "chmod for mount point failed"
 #~ msgstr       "为挂载点执行 chmod 失败"
+#
 #
 #
 #
@@ -2840,9 +2898,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 1443
 #~ msgid        "Worker disconnected"
 #~ msgstr       "工作进程已断开连接"
+#
 #
 #
 #
@@ -2875,9 +2935,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/ipc/control.rs, line: 568
 #~ msgid        "failed to load unit"
 #~ msgstr       "无法加载单元"
+#
 #
 #
 #
@@ -2910,6 +2972,7 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/scheduler/mod.rs, line: 623
 #, rust-format
 #~ msgid        "Cannot forward power transition for '{name}' to System Init (notify socket unreachable)."
@@ -2928,10 +2991,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/unit/loader.rs, line: 275
 #, rust-format
 #~ msgid        "Unit {name} is a template and cannot be loaded directly"
 #~ msgstr       "单元 {name} 是模板，无法直接加载"
+#
 #
 #
 #
@@ -2966,10 +3031,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/graph/mod.rs, line: 142
 #, rust-format
 #~ msgid        "Unable to resolve dependency cycles after removing {count} edges."
 #~ msgstr       "移除 {count} 条边后仍无法解决依赖循环。"
+#
 #
 #
 #
@@ -3007,10 +3074,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-syss/src/pam.rs, line: 249
 #, rust-format
 #~ msgid        "pam_start('{pam_name}') failed: {r}"
 #~ msgstr       "pam_start('{pam_name}') 失败：{r}"
+#
 #
 #
 #
@@ -3050,10 +3119,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/libsysa/src/logging.rs, line: 237
 #, rust-format
 #~ msgid        "Invalid log level '{level}' ({e}); using info"
 #~ msgstr       "无效的日志级别“{level}”（{e}）；使用 info"
+#
 #
 #
 #
@@ -3095,9 +3166,11 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysi/src/main.rs, line: 272
 #~ msgid        "Directory for per-process log files (systema-sysa.log, ...)."
 #~ msgstr       "每个进程日志文件的目录（systema-sysa.log 等）。"
+#
 #
 #
 #
@@ -3143,10 +3216,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 169
 # File: ../crates/backend/systema-sysw/systema-sysw.systemd/src/dbus/mod.rs, line: 202
 #~ msgid        "timed out connecting to the system bus"
 #~ msgstr       "连接系统总线超时"
+#
 #
 #
 #
@@ -3195,10 +3270,12 @@ msgstr  ""
 #
 #
 #
+#
 # File: ../crates/backend/systema-sysa/src/unit/parser.rs, line: 252
 #, rust-format
 #~ msgid        "INI parse error in {name}: {error}."
 #~ msgstr       "{name} 的 INI 解析错误：{error}。"
+#
 #
 #
 #

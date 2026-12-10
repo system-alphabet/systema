@@ -1487,9 +1487,11 @@ async fn dispatch_plan(
                     job_id,
                     Job {
                         id: job_id,
+                        task_id,
                         unit_name: name.clone(),
                         kind: step_kind,
                         status: JobStatus::Running,
+                        ignore_order: step.ignore_order || ignore_deps,
                         timeout_abort: None,
                     },
                 );
@@ -4168,9 +4170,11 @@ mod tests {
                 jid,
                 Job {
                     id: jid,
+                    task_id: 0,
                     unit_name: "demo.service".to_string(),
                     kind: JobKind::Start,
                     status: JobStatus::Running,
+                    ignore_order: false,
                     timeout_abort: None,
                 },
             );
@@ -4379,9 +4383,11 @@ mod tests {
             jid,
             Job {
                 id: jid,
+                task_id: 0,
                 unit_name: unit.to_string(),
                 kind,
                 status: JobStatus::Running,
+                ignore_order: false,
                 timeout_abort: None,
             },
         );

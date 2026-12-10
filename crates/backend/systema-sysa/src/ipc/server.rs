@@ -468,6 +468,10 @@ async fn handle_worker_session(
                                             .entry(result.unit_name.clone())
                                             .or_default();
                                         apply_state_to_cache(entry, &unit_status);
+                                        state.clear_unit_markers_for_state(
+                                            &result.unit_name,
+                                            &unit_status.active_state,
+                                        );
                                     }
                                 } else {
                                     drop(state);
@@ -1615,6 +1619,7 @@ fn revert_cache_to_failed(state: &mut crate::state::AllocatorState, unit_name: &
     if entry.inactive_enter_timestamp == 0 {
         entry.inactive_enter_timestamp = now;
     }
+    state.clear_unit_markers_for_state(unit_name, "failed");
 }
 
 /// Whether the unit's most recent Start/Restart job failed, as recorded on
@@ -1672,6 +1677,8 @@ fn update_cache_on_task_result(
         // attributed to them; keep the match exhaustive defensively.
         crate::state::JobKind::Nop => {}
     }
+    let active_state = entry.active_state.clone();
+    state.clear_unit_markers_for_state(unit_name, &active_state);
 }
 
 /// Handle a `unit.state_update` push (or `unit.sync_report` snapshot) from
@@ -1756,6 +1763,7 @@ async fn handle_state_update(
                 entry.invocation_id = id.clone();
                 state.invocation_ids.insert(status_c.unit_name.clone(), id);
             }
+            state.clear_unit_markers_for_state(&status_c.unit_name, &status_c.active_state);
         }
         debug!(
             "unit.state_update: {} active={} sub={} (full_snapshot={})",

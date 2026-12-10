@@ -12,8 +12,9 @@ use std::time::Duration;
 use prost::Message;
 use systema_shared::manager::{ControlClient, ControlEventKind, ControlEventStream};
 use systema_shared::proto::{
-    EnqueueJobRequest, GetUnitByInvocationRequest, GetUnitByPidRequest, ListJobsRequest,
-    ListSnapshotsRequest, LoadUnitRequest, UnitSnapshotRequest,
+    CancelJobRequest, ClearJobsRequest, EnqueueJobRequest, EnqueueMarkedJobsRequest, GetJobRequest,
+    GetUnitByInvocationRequest, GetUnitByPidRequest, JobOrderRequest, ListJobsRequest,
+    ListSnapshotsRequest, LoadUnitRequest, SetUnitMarkersRequest, UnitSnapshotRequest,
 };
 use tokio::sync::Mutex;
 
@@ -431,6 +432,175 @@ pub extern "C" fn sysa_control_client_unit_snapshot(
             out,
             out_len,
             raw_call(handle, "manager.unit_snapshot", request.encode_to_vec()),
+        )
+    })
+}
+
+/// Cancel one running job (protobuf `CancelJobResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_cancel_job(
+    client: *const SysaControlClient,
+    job_id: u64,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        let request = CancelJobRequest { job_id };
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(handle, "manager.cancel_job", request.encode_to_vec()),
+        )
+    })
+}
+
+/// Fetch one running job (protobuf `GetJobResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_get_job(
+    client: *const SysaControlClient,
+    job_id: u64,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        let request = GetJobRequest { job_id };
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(handle, "manager.get_job", request.encode_to_vec()),
+        )
+    })
+}
+
+/// Jobs that must finish before one job (protobuf `JobOrderResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_get_job_before(
+    client: *const SysaControlClient,
+    job_id: u64,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        let request = JobOrderRequest { job_id };
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(handle, "manager.get_job_before", request.encode_to_vec()),
+        )
+    })
+}
+
+/// Jobs waiting for one job to finish (protobuf `JobOrderResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_get_job_after(
+    client: *const SysaControlClient,
+    job_id: u64,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        let request = JobOrderRequest { job_id };
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(handle, "manager.get_job_after", request.encode_to_vec()),
+        )
+    })
+}
+
+/// Cancel every running job (protobuf `SimpleManagerResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_clear_jobs(
+    client: *const SysaControlClient,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(
+                handle,
+                "manager.clear_jobs",
+                ClearJobsRequest {}.encode_to_vec(),
+            ),
+        )
+    })
+}
+
+/// Replace one unit's runtime markers (protobuf `SetUnitMarkersResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_set_unit_markers(
+    client: *const SysaControlClient,
+    name: *const c_char,
+    markers: *const *const c_char,
+    marker_count: usize,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        let name = match unsafe { crate::ffi::require_str(name, "name") } {
+            Ok(value) => value.to_string(),
+            Err(status) => return status,
+        };
+        let markers = match read_string_array(markers, marker_count, "markers") {
+            Ok(values) => values,
+            Err(status) => return status,
+        };
+        let request = SetUnitMarkersRequest { name, markers };
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(handle, "manager.set_unit_markers", request.encode_to_vec()),
+        )
+    })
+}
+
+/// Enqueue the jobs requested by current unit markers (protobuf
+/// `EnqueueMarkedJobsResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_enqueue_marked_jobs(
+    client: *const SysaControlClient,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(
+                handle,
+                "manager.enqueue_marked_jobs",
+                EnqueueMarkedJobsRequest {}.encode_to_vec(),
+            ),
         )
     })
 }

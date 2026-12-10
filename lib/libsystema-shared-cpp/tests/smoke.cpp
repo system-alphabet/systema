@@ -285,6 +285,14 @@ void check_clients()
         static_cast<void>(manager->try_restart(names));
         static_cast<void>(manager->reload_or_restart(names));
         static_cast<void>(manager->start("a.service"));
+        static_cast<void>(manager->cancel_job(1));
+        static_cast<void>(manager->get_job(1));
+        static_cast<void>(manager->get_job_before(1));
+        static_cast<void>(manager->get_job_after(1));
+        static_cast<void>(manager->clear_jobs());
+        std::array markers{"needs-restart"};
+        static_cast<void>(manager->set_unit_markers("a.service", markers));
+        static_cast<void>(manager->enqueue_marked_jobs());
     }
 }
 

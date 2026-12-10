@@ -30,20 +30,24 @@ use sysa::ipc::make_envelope;
 use sysa::proto::manager_value::Value;
 use sysa::proto::{
     AbandonScopeRequest, AdminStagingOp, AdminStagingResult, CancelJobRequest, CancelJobResult,
-    DaemonReloadResult, EnqueueJobRequest, EnqueueJobResult, Envelope, GetUnitByInvocationRequest,
-    GetUnitByPidRequest, GetUnitByPidResult, ListUnitsRequest, ListUnitsResult, LoadUnitRequest,
-    LoadUnitResult, ManagerHelloRequest, ManagerHelloResult, ManagerValue, RefUnitRequest,
-    RefUnitResult, RegisterPowerUnitsRequest, RegisterPowerUnitsResult, ResetFailedUnitRequest,
-    SetUnitPropertiesRequest, SimpleManagerResult, StartUnitsRequest, StartUnitsResult,
-    StopUnitsRequest, StopUnitsResult, TransientProperty, TransientUnitRequest, UnitInfo,
-    UnitSnapshotRequest, UnitStartResult, UnitStateEntry, UnitStateEof, UnitStateListRequest,
+    ClearJobsRequest, DaemonReloadResult, EnqueueJobRequest, EnqueueJobResult,
+    EnqueueJobUnitResult, EnqueueMarkedJobsRequest, EnqueueMarkedJobsResult, Envelope,
+    GetJobRequest, GetJobResult, GetUnitByInvocationRequest, GetUnitByPidRequest,
+    GetUnitByPidResult, JobOrderRequest, JobOrderResult, ListUnitsRequest, ListUnitsResult,
+    LoadUnitRequest, LoadUnitResult, ManagerHelloRequest, ManagerHelloResult, ManagerValue,
+    RefUnitRequest, RefUnitResult, RegisterPowerUnitsRequest, RegisterPowerUnitsResult,
+    ResetFailedUnitRequest, SetUnitMarkersRequest, SetUnitMarkersResult, SetUnitPropertiesRequest,
+    SimpleManagerResult, StartUnitsRequest, StartUnitsResult, StopUnitsRequest, StopUnitsResult,
+    TransientProperty, TransientUnitRequest, UnitInfo, UnitSnapshotRequest, UnitStartResult,
+    UnitStateEntry, UnitStateEof, UnitStateListRequest,
 };
 
 use crate::scheduler::job_type::JobType;
 use crate::snapshot;
 use crate::state::{
-    next_request_id, next_task_id, AllocatorHandle, AllocatorState, DesiredState, JobKind, JobMode,
-    JobResultKind,
+    next_request_id, next_task_id, normalize_unit_markers, AllocatorHandle, AllocatorState,
+    DesiredState, JobKind, JobMode, JobResultKind, UNIT_MARKER_NEEDS_RELOAD,
+    UNIT_MARKER_NEEDS_RESTART, UNIT_MARKER_NEEDS_START, UNIT_MARKER_NEEDS_STOP,
 };
 use crate::unit::types::{
     ExecCommand, PathSection, ResourceControl, ServiceSection, ServiceType, TimerSection, UnitFile,
@@ -592,7 +596,17 @@ async fn dispatch(allocator: &AllocatorHandle, env: Envelope) -> Result<Option<E
         "manager.unit_snapshot" => manager_unit_snapshot(allocator, env).await?,
         "manager.list_snapshots" => manager_list_snapshots(allocator).await?,
         "manager.list_jobs" => manager_list_jobs(allocator).await?,
+        "manager.get_job" => manager_get_job(allocator, env).await?,
+        "manager.get_job_after" => {
+            manager_job_order(allocator, env, true, "manager.get_job_after").await?
+        }
+        "manager.get_job_before" => {
+            manager_job_order(allocator, env, false, "manager.get_job_before").await?
+        }
         "manager.cancel_job" => manager_cancel_job(allocator, env).await?,
+        "manager.clear_jobs" => manager_clear_jobs(allocator, env).await?,
+        "manager.set_unit_markers" => manager_set_unit_markers(allocator, env).await?,
+        "manager.enqueue_marked_jobs" => manager_enqueue_marked_jobs(allocator, env).await?,
         "manager.get_unit_by_pid" => manager_get_unit_by_pid(allocator, env).await?,
         "manager.get_unit_by_invocation" => manager_get_unit_by_invocation(allocator, env).await?,
         "manager.list_units" => manager_list_units(allocator, env).await?,
@@ -1094,7 +1108,9 @@ async fn manager_cancel_job(allocator: &AllocatorHandle, env: Envelope) -> Resul
             if let Some(abort) = job.timeout_abort {
                 abort.abort();
             }
-            state.serial_completion_txs.remove(&req.job_id);
+            if job.task_id != 0 {
+                state.serial_completion_txs.remove(&job.task_id);
+            }
             crate::scheduler::emit_job_completed(
                 &mut state,
                 req.job_id,
@@ -1133,6 +1149,267 @@ async fn manager_list_jobs(allocator: &AllocatorHandle) -> Result<Envelope> {
         "",
         "manager.list_jobs.result",
         result,
+    )
+}
+
+/// `manager.get_job` — fetch one running job by id.
+async fn manager_get_job(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
+    let req = GetJobRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.get_job"))?;
+    let job = snapshot::get_job(&allocator.read(), req.job_id);
+    let result = match job {
+        Some(job) => GetJobResult {
+            success: true,
+            message: String::new(),
+            job: Some(job),
+        },
+        None => GetJobResult {
+            success: false,
+            message: job_not_found(req.job_id),
+            job: None,
+        },
+    };
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        "manager.get_job.result",
+        result,
+    )
+}
+
+/// `manager.get_job_after` / `manager.get_job_before` — job ordering.
+async fn manager_job_order(
+    allocator: &AllocatorHandle,
+    env: Envelope,
+    after: bool,
+    method: &str,
+) -> Result<Envelope> {
+    let req = JobOrderRequest::decode(env.payload.as_slice())
+        .with_context(|| sysa::l10n::fmt(sysa::l10n::t_("bad {method}"), &[("method", method)]))?;
+    let state = allocator.read();
+    let jobs = if after {
+        snapshot::jobs_after(&state, req.job_id)
+    } else {
+        snapshot::jobs_before(&state, req.job_id)
+    };
+    drop(state);
+    let result = match jobs {
+        Some(jobs) => JobOrderResult {
+            success: true,
+            message: String::new(),
+            jobs,
+        },
+        None => JobOrderResult {
+            success: false,
+            message: job_not_found(req.job_id),
+            jobs: Vec::new(),
+        },
+    };
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        &format!("{method}.result"),
+        result,
+    )
+}
+
+/// `manager.clear_jobs` — cancel every running job.
+async fn manager_clear_jobs(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
+    let _ = ClearJobsRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.clear_jobs"))?;
+    let mut state = allocator.write();
+    let mut job_ids: Vec<u64> = state
+        .jobs
+        .values()
+        .filter(|job| job.status == crate::state::JobStatus::Running)
+        .map(|job| job.id)
+        .collect();
+    job_ids.sort_unstable();
+    for job_id in job_ids {
+        let Some(job) = state.jobs.remove(&job_id) else {
+            continue;
+        };
+        if let Some(abort) = job.timeout_abort {
+            abort.abort();
+        }
+        if job.task_id != 0 {
+            state.serial_completion_txs.remove(&job.task_id);
+        }
+        crate::scheduler::emit_job_completed(
+            &mut state,
+            job_id,
+            &job.unit_name,
+            JobResultKind::Cancelled,
+        );
+    }
+    drop(state);
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        "manager.clear_jobs.result",
+        SimpleManagerResult {
+            success: true,
+            message: String::new(),
+        },
+    )
+}
+
+/// `manager.set_unit_markers` — replace a unit's runtime marker set.
+async fn manager_set_unit_markers(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
+    let req = SetUnitMarkersRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.set_unit_markers"))?;
+    let result = {
+        let mut state = allocator.write();
+        let name = state.resolve_unit_name(&req.name);
+        if !state.units.contains_key(&name) {
+            SetUnitMarkersResult {
+                success: false,
+                message: sysa::l10n::fmt(
+                    sysa::l10n::t_("Unit {unit} is not loaded"),
+                    &[("unit", &name)],
+                ),
+                markers: Vec::new(),
+            }
+        } else {
+            match normalize_unit_markers(&req.markers) {
+                Some(markers) if markers.is_empty() => {
+                    state.unit_markers.remove(&name);
+                    SetUnitMarkersResult {
+                        success: true,
+                        message: String::new(),
+                        markers: Vec::new(),
+                    }
+                }
+                Some(markers) => {
+                    let mut effective: Vec<String> = markers.iter().cloned().collect();
+                    effective.sort();
+                    state.unit_markers.insert(name, markers);
+                    SetUnitMarkersResult {
+                        success: true,
+                        message: String::new(),
+                        markers: effective,
+                    }
+                }
+                None => SetUnitMarkersResult {
+                    success: false,
+                    message: sysa::l10n::t_("Unknown unit marker.").to_string(),
+                    markers: Vec::new(),
+                },
+            }
+        }
+    };
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        "manager.set_unit_markers.result",
+        result,
+    )
+}
+
+/// `manager.enqueue_marked_jobs` — enqueue the jobs requested by markers.
+async fn manager_enqueue_marked_jobs(
+    allocator: &AllocatorHandle,
+    env: Envelope,
+) -> Result<Envelope> {
+    let _ = EnqueueMarkedJobsRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.enqueue_marked_jobs"))?;
+    let work: Vec<(String, JobType, bool, &'static str)> = {
+        let state = allocator.read();
+        let mut units: Vec<&String> = state.unit_markers.keys().collect();
+        units.sort();
+        units
+            .into_iter()
+            .filter_map(|name| {
+                let markers = state.unit_markers.get(name)?;
+                let marker = if markers.contains(UNIT_MARKER_NEEDS_RESTART) {
+                    (JobType::TryRestart, false, UNIT_MARKER_NEEDS_RESTART)
+                } else if markers.contains(UNIT_MARKER_NEEDS_RELOAD) {
+                    (JobType::TryRestart, true, UNIT_MARKER_NEEDS_RELOAD)
+                } else if markers.contains(UNIT_MARKER_NEEDS_STOP) {
+                    (JobType::Stop, false, UNIT_MARKER_NEEDS_STOP)
+                } else if markers.contains(UNIT_MARKER_NEEDS_START) {
+                    (JobType::Start, false, UNIT_MARKER_NEEDS_START)
+                } else {
+                    return None;
+                };
+                Some((name.clone(), marker.0, marker.1, marker.2))
+            })
+            .collect()
+    };
+
+    let mut results = Vec::with_capacity(work.len());
+    let mut all_ok = true;
+    for (name, job_type, reload_if_possible, marker) in work {
+        let outcome = crate::scheduler::enqueue_job_type_batch(
+            allocator.clone(),
+            std::slice::from_ref(&name),
+            job_type,
+            reload_if_possible,
+            JobMode::Fail,
+        )
+        .await;
+        match outcome.into_iter().next().map(|(_, result)| result) {
+            Some(Ok((job_id, _kind))) => {
+                let mut state = allocator.write();
+                if let Some(markers) = state.unit_markers.get_mut(&name) {
+                    markers.remove(marker);
+                    if markers.is_empty() {
+                        state.unit_markers.remove(&name);
+                    }
+                }
+                results.push(EnqueueJobUnitResult {
+                    success: true,
+                    message: String::new(),
+                    job_id,
+                    unit_name: name,
+                });
+            }
+            Some(Err(e)) => {
+                all_ok = false;
+                results.push(EnqueueJobUnitResult {
+                    success: false,
+                    message: e.to_string(),
+                    job_id: 0,
+                    unit_name: name,
+                });
+            }
+            None => {
+                all_ok = false;
+                results.push(EnqueueJobUnitResult {
+                    success: false,
+                    message: sysa::l10n::t_("no job was enqueued").to_string(),
+                    job_id: 0,
+                    unit_name: name,
+                });
+            }
+        }
+    }
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        "manager.enqueue_marked_jobs.result",
+        EnqueueMarkedJobsResult {
+            success: all_ok,
+            message: if all_ok {
+                String::new()
+            } else {
+                sysa::l10n::t_("failed to enqueue some marked jobs").to_string()
+            },
+            results,
+        },
+    )
+}
+
+/// One localized "job not found" message shared by the job RPCs.
+fn job_not_found(job_id: u64) -> String {
+    sysa::l10n::fmt(
+        sysa::l10n::t_("Job {job_id} not found."),
+        &[("job_id", &job_id.to_string())],
     )
 }
 
@@ -2405,9 +2682,11 @@ mod tests {
                 11,
                 crate::state::Job {
                     id: 11,
+                    task_id: 0,
                     unit_name: "foo.service".to_string(),
                     kind: JobKind::Start,
                     status: crate::state::JobStatus::Running,
+                    ignore_order: false,
                     timeout_abort: None,
                 },
             );
@@ -2428,6 +2707,143 @@ mod tests {
             crate::state::JobLifecycle::Completed(done)
                 if done.job_id == 11 && done.result == crate::state::JobResultKind::Cancelled
         ));
+    }
+
+    #[tokio::test]
+    async fn get_job_and_job_order_are_served_from_the_live_table() {
+        let allocator = test_allocator();
+        {
+            let mut state = allocator.write();
+            let mut bar = UnitFile::new("bar.service");
+            bar.unit.after.insert("foo.service".to_string());
+            state.units.insert("bar.service".to_string(), bar);
+            for (id, unit) in [(11, "foo.service"), (12, "bar.service")] {
+                state.jobs.insert(
+                    id,
+                    crate::state::Job {
+                        id,
+                        task_id: 0,
+                        unit_name: unit.to_string(),
+                        kind: JobKind::Start,
+                        status: crate::state::JobStatus::Running,
+                        ignore_order: false,
+                        timeout_abort: None,
+                    },
+                );
+            }
+        }
+
+        let reply = call(
+            "manager.get_job",
+            req_env("manager.get_job", GetJobRequest { job_id: 11 }),
+            allocator.clone(),
+        )
+        .await;
+        let job = GetJobResult::decode(reply.payload.as_slice()).unwrap();
+        assert!(job.success);
+        assert_eq!(job.job.unwrap().unit_name, "foo.service");
+
+        let reply = call(
+            "manager.get_job_before",
+            req_env("manager.get_job_before", JobOrderRequest { job_id: 12 }),
+            allocator.clone(),
+        )
+        .await;
+        let before = JobOrderResult::decode(reply.payload.as_slice()).unwrap();
+        assert_eq!(before.jobs[0].job_id, 11);
+
+        let reply = call(
+            "manager.get_job_after",
+            req_env("manager.get_job_after", JobOrderRequest { job_id: 11 }),
+            allocator.clone(),
+        )
+        .await;
+        let after = JobOrderResult::decode(reply.payload.as_slice()).unwrap();
+        assert_eq!(after.jobs[0].job_id, 12);
+    }
+
+    #[tokio::test]
+    async fn clear_jobs_cancels_every_running_job() {
+        let allocator = test_allocator();
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        {
+            let mut state = allocator.write();
+            state.job_event_tx = Some(tx);
+            for id in [21, 22] {
+                state.jobs.insert(
+                    id,
+                    crate::state::Job {
+                        id,
+                        task_id: 0,
+                        unit_name: "foo.service".to_string(),
+                        kind: JobKind::Start,
+                        status: crate::state::JobStatus::Running,
+                        ignore_order: false,
+                        timeout_abort: None,
+                    },
+                );
+            }
+        }
+
+        let reply = call(
+            "manager.clear_jobs",
+            req_env("manager.clear_jobs", ClearJobsRequest {}),
+            allocator.clone(),
+        )
+        .await;
+        assert!(
+            SimpleManagerResult::decode(reply.payload.as_slice())
+                .unwrap()
+                .success
+        );
+        assert!(allocator.read().jobs.is_empty());
+        assert!(matches!(
+            rx.try_recv().expect("first completion"),
+            crate::state::JobLifecycle::Completed(done)
+                if done.job_id == 21 && done.result == crate::state::JobResultKind::Cancelled
+        ));
+        assert!(matches!(
+            rx.try_recv().expect("second completion"),
+            crate::state::JobLifecycle::Completed(done)
+                if done.job_id == 22 && done.result == crate::state::JobResultKind::Cancelled
+        ));
+    }
+
+    #[tokio::test]
+    async fn unit_markers_are_normalized_and_consumed_by_enqueue_marked_jobs() {
+        let allocator = test_allocator();
+        register_service_worker(&allocator);
+
+        let reply = call(
+            "manager.set_unit_markers",
+            req_env(
+                "manager.set_unit_markers",
+                SetUnitMarkersRequest {
+                    name: "foo.service".to_string(),
+                    markers: vec![
+                        UNIT_MARKER_NEEDS_START.to_string(),
+                        UNIT_MARKER_NEEDS_RESTART.to_string(),
+                    ],
+                },
+            ),
+            allocator.clone(),
+        )
+        .await;
+        let set = SetUnitMarkersResult::decode(reply.payload.as_slice()).unwrap();
+        assert!(set.success);
+        assert_eq!(set.markers, vec![UNIT_MARKER_NEEDS_RESTART.to_string()]);
+
+        let reply = call(
+            "manager.enqueue_marked_jobs",
+            req_env("manager.enqueue_marked_jobs", EnqueueMarkedJobsRequest {}),
+            allocator.clone(),
+        )
+        .await;
+        let enqueued = EnqueueMarkedJobsResult::decode(reply.payload.as_slice()).unwrap();
+        assert!(enqueued.success);
+        assert_eq!(enqueued.results.len(), 1);
+        assert!(enqueued.results[0].success);
+        assert!(allocator.read().unit_markers.is_empty());
     }
 
     #[tokio::test]

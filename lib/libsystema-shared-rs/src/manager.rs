@@ -29,8 +29,10 @@ use tracing::{debug, warn};
 
 use crate::ipc::{connect_control, exchange_version, frame_stream, make_envelope};
 use crate::proto::{
-    EnqueueJobRequest, EnqueueJobResult, Envelope, ManagerHelloRequest, ManagerHelloResult,
-    SimpleManagerResult,
+    CancelJobRequest, CancelJobResult, ClearJobsRequest, EnqueueJobRequest, EnqueueJobResult,
+    EnqueueMarkedJobsRequest, EnqueueMarkedJobsResult, Envelope, GetJobRequest, GetJobResult,
+    JobInfo, JobOrderRequest, JobOrderResult, ManagerHelloRequest, ManagerHelloResult,
+    SetUnitMarkersRequest, SetUnitMarkersResult, SimpleManagerResult,
 };
 
 /// The well-known event methods System A pushes to control sessions.
@@ -416,6 +418,89 @@ impl ControlClient {
         self.enqueue(names, "reload-or-restart", "replace", true)
             .await
     }
+
+    /// Cancel one running job by id.
+    pub async fn cancel_job(&self, job_id: u64) -> Result<()> {
+        let reply: CancelJobResult = self
+            .call("manager.cancel_job", &CancelJobRequest { job_id })
+            .await?;
+        if !reply.success {
+            bail!("cancel_job {job_id}: {}", reply.message);
+        }
+        Ok(())
+    }
+
+    /// Fetch one running job by id.
+    pub async fn get_job(&self, job_id: u64) -> Result<JobInfo> {
+        let reply: GetJobResult = self
+            .call("manager.get_job", &GetJobRequest { job_id })
+            .await?;
+        if !reply.success {
+            bail!("get_job {job_id}: {}", reply.message);
+        }
+        reply
+            .job
+            .ok_or_else(|| anyhow::anyhow!("get_job {job_id}: no job in reply"))
+    }
+
+    /// Jobs that must finish before `job_id` may start.
+    pub async fn get_job_before(&self, job_id: u64) -> Result<Vec<JobInfo>> {
+        self.job_order("manager.get_job_before", job_id).await
+    }
+
+    /// Jobs waiting for `job_id` to finish.
+    pub async fn get_job_after(&self, job_id: u64) -> Result<Vec<JobInfo>> {
+        self.job_order("manager.get_job_after", job_id).await
+    }
+
+    async fn job_order(&self, method: &str, job_id: u64) -> Result<Vec<JobInfo>> {
+        let reply: JobOrderResult = self.call(method, &JobOrderRequest { job_id }).await?;
+        if !reply.success {
+            bail!("{method} {job_id}: {}", reply.message);
+        }
+        Ok(reply.jobs)
+    }
+
+    /// Cancel every running job.
+    pub async fn clear_jobs(&self) -> Result<()> {
+        let reply: SimpleManagerResult = self
+            .call("manager.clear_jobs", &ClearJobsRequest {})
+            .await?;
+        if !reply.success {
+            bail!("clear_jobs: {}", reply.message);
+        }
+        Ok(())
+    }
+
+    /// Replace one unit's runtime markers with `markers`.
+    ///
+    /// Valid values are `needs-start`, `needs-reload`, `needs-restart` and
+    /// `needs-stop`; an empty slice clears them.  Returns the normalized set.
+    pub async fn set_unit_markers<S: AsRef<str>>(
+        &self,
+        name: &str,
+        markers: &[S],
+    ) -> Result<Vec<String>> {
+        let request = SetUnitMarkersRequest {
+            name: name.to_string(),
+            markers: markers.iter().map(|m| m.as_ref().to_string()).collect(),
+        };
+        let reply: SetUnitMarkersResult = self.call("manager.set_unit_markers", &request).await?;
+        if !reply.success {
+            bail!("set_unit_markers {name}: {}", reply.message);
+        }
+        Ok(reply.markers)
+    }
+
+    /// Enqueue the jobs requested by current unit markers.
+    ///
+    /// Unlike the other convenience methods this returns a partially failed
+    /// reply instead of converting it into an error, so callers can inspect
+    /// each unit's result.
+    pub async fn enqueue_marked_jobs(&self) -> Result<EnqueueMarkedJobsResult> {
+        self.call("manager.enqueue_marked_jobs", &EnqueueMarkedJobsRequest {})
+            .await
+    }
 }
 
 /// Convenience accessors for the RPC payload types used by bridge flavors.
@@ -646,6 +731,113 @@ mod tests {
                         )?;
                         send_envelope(&mut self.framed, &reply).await?;
                     }
+                    "manager.cancel_job" => {
+                        let reply = CancelJobResult {
+                            success: true,
+                            message: String::new(),
+                        };
+                        let reply = make_envelope(
+                            env.request_id,
+                            "system-a",
+                            "mock-server",
+                            "manager.cancel_job.result",
+                            reply,
+                        )?;
+                        send_envelope(&mut self.framed, &reply).await?;
+                    }
+                    "manager.get_job" => {
+                        let req = GetJobRequest::decode(env.payload.as_slice())?;
+                        let reply = GetJobResult {
+                            success: true,
+                            message: String::new(),
+                            job: Some(JobInfo {
+                                job_id: req.job_id,
+                                unit_name: "demo.service".to_string(),
+                                job_type: "start".to_string(),
+                                status: "running".to_string(),
+                            }),
+                        };
+                        let reply = make_envelope(
+                            env.request_id,
+                            "system-a",
+                            "mock-server",
+                            "manager.get_job.result",
+                            reply,
+                        )?;
+                        send_envelope(&mut self.framed, &reply).await?;
+                    }
+                    "manager.get_job_after" | "manager.get_job_before" => {
+                        let req = JobOrderRequest::decode(env.payload.as_slice())?;
+                        let method = env.method.clone();
+                        let reply = JobOrderResult {
+                            success: true,
+                            message: String::new(),
+                            jobs: vec![JobInfo {
+                                job_id: req.job_id + 1,
+                                unit_name: "next.service".to_string(),
+                                job_type: "start".to_string(),
+                                status: "running".to_string(),
+                            }],
+                        };
+                        let reply = make_envelope(
+                            env.request_id,
+                            "system-a",
+                            "mock-server",
+                            &format!("{method}.result"),
+                            reply,
+                        )?;
+                        send_envelope(&mut self.framed, &reply).await?;
+                    }
+                    "manager.clear_jobs" => {
+                        let reply = SimpleManagerResult {
+                            success: true,
+                            message: String::new(),
+                        };
+                        let reply = make_envelope(
+                            env.request_id,
+                            "system-a",
+                            "mock-server",
+                            "manager.clear_jobs.result",
+                            reply,
+                        )?;
+                        send_envelope(&mut self.framed, &reply).await?;
+                    }
+                    "manager.set_unit_markers" => {
+                        let req = SetUnitMarkersRequest::decode(env.payload.as_slice())?;
+                        let reply = SetUnitMarkersResult {
+                            success: true,
+                            message: String::new(),
+                            markers: req.markers,
+                        };
+                        let reply = make_envelope(
+                            env.request_id,
+                            "system-a",
+                            "mock-server",
+                            "manager.set_unit_markers.result",
+                            reply,
+                        )?;
+                        send_envelope(&mut self.framed, &reply).await?;
+                    }
+                    "manager.enqueue_marked_jobs" => {
+                        let reply = EnqueueMarkedJobsResult {
+                            success: true,
+                            message: String::new(),
+                            results: vec![crate::proto::EnqueueJobUnitResult {
+                                success: true,
+                                message: String::new(),
+                                job_id: 9,
+                                unit_name: "demo.service".to_string(),
+                            }],
+                        };
+                        let reply = make_envelope(
+                            env.request_id,
+                            "system-a",
+                            "mock-server",
+                            "manager.enqueue_marked_jobs.result",
+                            reply,
+                        )?;
+                        send_envelope(&mut self.framed, &reply).await?;
+                    }
                     other => {
                         // Unknown RPC → manager.error so the client's `call`
                         // surfaces a clean failure instead of hanging.
@@ -695,6 +887,22 @@ mod tests {
         // A second round-trip on the same session keeps working.
         let enqueued = calls::list_jobs(&client).await;
         assert!(enqueued.is_ok());
+
+        client.cancel_job(7).await.unwrap();
+        assert_eq!(client.get_job(7).await.unwrap().unit_name, "demo.service");
+        assert_eq!(client.get_job_before(7).await.unwrap()[0].job_id, 8);
+        assert_eq!(client.get_job_after(7).await.unwrap()[0].job_id, 8);
+        client.clear_jobs().await.unwrap();
+        assert_eq!(
+            client
+                .set_unit_markers("demo.service", &["needs-restart"])
+                .await
+                .unwrap(),
+            vec!["needs-restart".to_string()]
+        );
+        let marked = client.enqueue_marked_jobs().await.unwrap();
+        assert!(marked.success);
+        assert_eq!(marked.results[0].job_id, 9);
     }
 
     #[tokio::test]
