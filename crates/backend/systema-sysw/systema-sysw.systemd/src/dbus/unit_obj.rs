@@ -458,6 +458,108 @@ impl UnitObject {
         Vec::new()
     }
 
+    // ------------------------------------------------------------------
+    // Unit lifecycle
+    //
+    // systemd exposes these on the unit object as shortcuts for the manager's
+    // job methods, so they delegate to the same control-plane calls.
+    // ------------------------------------------------------------------
+
+    #[zbus(out_args("job"))]
+    async fn start(&self, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+        let manager = self.manager();
+        manager.start_unit(&self.unit_name, mode).await
+    }
+
+    #[zbus(out_args("job"))]
+    async fn stop(&self, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+        let manager = self.manager();
+        manager.stop_unit(&self.unit_name, mode).await
+    }
+
+    #[zbus(out_args("job"))]
+    async fn reload(&self, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+        let manager = self.manager();
+        manager.reload_unit(&self.unit_name, mode).await
+    }
+
+    #[zbus(out_args("job"))]
+    async fn restart(&self, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+        let manager = self.manager();
+        manager.restart_unit(&self.unit_name, mode).await
+    }
+
+    #[zbus(out_args("job"))]
+    async fn try_restart(&self, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+        let manager = self.manager();
+        manager.try_restart_unit(&self.unit_name, mode).await
+    }
+
+    #[zbus(out_args("job"))]
+    async fn reload_or_restart(&self, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+        let manager = self.manager();
+        manager.reload_or_restart_unit(&self.unit_name, mode).await
+    }
+
+    #[zbus(out_args("job"))]
+    async fn reload_or_try_restart(&self, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+        let manager = self.manager();
+        manager
+            .reload_or_try_restart_unit(&self.unit_name, mode)
+            .await
+    }
+
+    #[zbus(out_args(
+        "job_id",
+        "job_path",
+        "unit_id",
+        "unit_path",
+        "job_type",
+        "affected_jobs"
+    ))]
+    async fn enqueue_job(
+        &self,
+        job_type: &str,
+        job_mode: &str,
+    ) -> zbus::fdo::Result<(
+        u32,
+        OwnedObjectPath,
+        String,
+        OwnedObjectPath,
+        String,
+        Vec<(u32, OwnedObjectPath, String, OwnedObjectPath, String)>,
+    )> {
+        let manager = self.manager();
+        manager
+            .enqueue_unit_job(&self.unit_name, job_type, job_mode)
+            .await
+    }
+
+    /// Apply runtime resource-control properties (`Unit.SetProperties`).
+    async fn set_properties(
+        &self,
+        runtime: bool,
+        properties: Vec<(String, zbus::OwnedVariant)>,
+    ) -> zbus::fdo::Result<()> {
+        let manager = self.manager();
+        manager
+            .set_unit_properties(&self.unit_name, runtime, properties)
+            .await
+    }
+
+    /// Pin the unit in memory (`Unit.Ref`).
+    #[zbus(name = "Ref")]
+    async fn ref_unit(&self) -> zbus::fdo::Result<()> {
+        let manager = self.manager();
+        manager.ref_unit(&self.unit_name).await
+    }
+
+    /// Drop a reference taken with `Ref` (`Unit.Unref`).
+    async fn unref(&self) -> zbus::fdo::Result<()> {
+        let manager = self.manager();
+        manager.unref_unit(&self.unit_name).await
+    }
+
     /// Reset the unit's failed state via the control plane.
     async fn reset_failed(&self) -> zbus::fdo::Result<()> {
         let req = sysa::proto::ResetFailedUnitRequest {
@@ -479,6 +581,12 @@ impl UnitObject {
 
 /// Internal helpers, not exposed on D-Bus.
 impl UnitObject {
+    /// A manager interface sharing this object's context, used to reuse the
+    /// control-plane calls the manager's job methods make.
+    fn manager(&self) -> super::manager::ManagerInterface {
+        super::manager::ManagerInterface::new(self.ctx.clone())
+    }
+
     fn snapshot(&self) -> sysa::proto::UnitSnapshot {
         self.ctx
             .mirror

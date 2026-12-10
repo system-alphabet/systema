@@ -904,7 +904,11 @@ impl ManagerInterface {
     // ------------------------------------------------------------------
 
     #[zbus(out_args("job"))]
-    async fn start_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+    pub(crate) async fn start_unit(
+        &self,
+        name: &str,
+        mode: &str,
+    ) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus StartUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "start", mode, false).await
@@ -922,28 +926,44 @@ impl ManagerInterface {
     }
 
     #[zbus(out_args("job"))]
-    async fn stop_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+    pub(crate) async fn stop_unit(
+        &self,
+        name: &str,
+        mode: &str,
+    ) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus StopUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "stop", mode, false).await
     }
 
     #[zbus(out_args("job"))]
-    async fn restart_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+    pub(crate) async fn restart_unit(
+        &self,
+        name: &str,
+        mode: &str,
+    ) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus RestartUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "restart", mode, false).await
     }
 
     #[zbus(out_args("job"))]
-    async fn reload_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+    pub(crate) async fn reload_unit(
+        &self,
+        name: &str,
+        mode: &str,
+    ) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus ReloadUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "reload", mode, false).await
     }
 
     #[zbus(out_args("job"))]
-    async fn try_restart_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
+    pub(crate) async fn try_restart_unit(
+        &self,
+        name: &str,
+        mode: &str,
+    ) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus TryRestartUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "try-restart", mode, false).await
@@ -956,7 +976,7 @@ impl ManagerInterface {
     }
 
     #[zbus(out_args("job"))]
-    async fn reload_or_restart_unit(
+    pub(crate) async fn reload_or_restart_unit(
         &self,
         name: &str,
         mode: &str,
@@ -968,7 +988,7 @@ impl ManagerInterface {
     }
 
     #[zbus(out_args("job"))]
-    async fn reload_or_try_restart_unit(
+    pub(crate) async fn reload_or_try_restart_unit(
         &self,
         name: &str,
         mode: &str,
@@ -987,7 +1007,7 @@ impl ManagerInterface {
         "job_type",
         "affected_jobs"
     ))]
-    async fn enqueue_unit_job(
+    pub(crate) async fn enqueue_unit_job(
         &self,
         name: &str,
         job_type: &str,
@@ -1163,7 +1183,7 @@ impl ManagerInterface {
         Ok(jobs)
     }
 
-    async fn set_unit_properties(
+    pub(crate) async fn set_unit_properties(
         &self,
         name: &str,
         runtime: bool,
@@ -1808,7 +1828,7 @@ impl ManagerInterface {
         }
     }
 
-    async fn ref_unit(&self, name: &str) -> zbus::fdo::Result<()> {
+    pub(crate) async fn ref_unit(&self, name: &str) -> zbus::fdo::Result<()> {
         debug!("D-Bus RefUnit: name={}", name);
         let req = RefUnitRequest {
             name: name.to_string(),
@@ -1826,7 +1846,7 @@ impl ManagerInterface {
         }
     }
 
-    async fn unref_unit(&self, name: &str) -> zbus::fdo::Result<()> {
+    pub(crate) async fn unref_unit(&self, name: &str) -> zbus::fdo::Result<()> {
         debug!("D-Bus UnrefUnit: name={}", name);
         let req = RefUnitRequest {
             name: name.to_string(),

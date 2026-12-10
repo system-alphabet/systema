@@ -360,6 +360,32 @@ mod tests {
     }
 
     #[test]
+    fn unit_interface_exposes_its_lifecycle_methods() {
+        let xml = render(UNIT_INTERFACE).unwrap();
+        for method in [
+            "Start",
+            "Stop",
+            "Reload",
+            "Restart",
+            "TryRestart",
+            "ReloadOrRestart",
+            "ReloadOrTryRestart",
+            "EnqueueJob",
+            "SetProperties",
+            "Ref",
+            "Unref",
+            "ResetFailed",
+        ] {
+            assert!(
+                xml.contains(&format!("<method name=\"{method}\">")),
+                "unit exposes {method}"
+            );
+        }
+        // systemd names the job return value, not `ret`/`arg0`.
+        assert!(xml.contains("<arg name=\"job\" type=\"o\" direction=\"out\"/>"));
+    }
+
+    #[test]
     fn interface_members_use_one_space_per_level() {
         let xml = render("org.freedesktop.systemd1.Service").unwrap();
         assert!(xml.contains("\n  <property name=\"BusName\" type=\"s\" access=\"read\"/>"));
