@@ -183,7 +183,10 @@ pub async fn register_unit_object(
             }
         }
         "timer" => {
-            let obj = timer_obj::TimerObject;
+            let obj = timer_obj::TimerObject {
+                ctx: ctx.clone(),
+                unit_name: unit_name.to_string(),
+            };
             if let Err(e) = conn.object_server().at(path.clone(), obj).await {
                 warn!(
                     "Failed to register Timer interface for {}: {}",

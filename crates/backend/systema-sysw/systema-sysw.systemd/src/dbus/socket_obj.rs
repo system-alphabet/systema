@@ -40,7 +40,11 @@ impl SocketObject {
     /// reads this with a fatally-checked `Properties.Get`.
     #[zbus(property)]
     fn listen(&self) -> Vec<(String, String)> {
-        Vec::new()
+        self.snapshot()
+            .socket_listen
+            .into_iter()
+            .map(|listen| (listen.kind, listen.address))
+            .collect()
     }
 
     #[zbus(property)]

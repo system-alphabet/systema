@@ -329,6 +329,15 @@ message SimpleManagerResult {
 // ──────────────────────────────────────────────────────────────────
 // Control bus: unit snapshots & queries
 // ──────────────────────────────────────────────────────────────────
+// One configured socket listening address (`ListenStream=`, …).
+message SocketListen {
+    // "Stream", "Datagram", "SequentialPacket", "FIFO", "Netlink" or
+    // "Special".
+    string kind = 1;
+    // Raw directive value, e.g. "/run/myapp.sock" or "22".
+    string address = 2;
+}
+
 // A full point-in-time snapshot of one unit's state: everything the
 // systemd1-compatible bridge needs to serve `org.freedesktop.systemd1.Unit`
 // and the per-type unit interfaces without reaching into the allocator.
@@ -414,6 +423,14 @@ message UnitSnapshot {
     // Drop-in snippets applied on top of the unit file, in application
     // order (systemd `DropInPaths`).
     repeated string drop_in_paths = 38;
+    // [Timer] next elapse (µs since Unix epoch; 0 = not scheduled).
+    uint64 timer_next_elapse = 39;
+    // [Timer] last trigger (µs since Unix epoch; 0 = never).
+    uint64 timer_last_trigger = 40;
+    // Unit activated by a timer or socket (systemd `Activates=`).
+    string activates = 41;
+    // [Socket] configured listening addresses.
+    repeated SocketListen socket_listen = 42;
 }
 
 // `manager.unit_snapshot` — fetch the snapshot of one unit.

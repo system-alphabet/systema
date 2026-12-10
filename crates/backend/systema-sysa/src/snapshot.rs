@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 
-use sysa::proto::{JobEvent, JobInfo, ListJobsResult, ResourceConfig, UnitSnapshot};
+use sysa::proto::{JobEvent, JobInfo, ListJobsResult, ResourceConfig, SocketListen, UnitSnapshot};
 
 use crate::state::{AllocatorState, JobResultKind, JobStatus};
 use crate::unit::types::ResourceControl;
@@ -77,6 +77,77 @@ fn mount_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) 
     snap.mount_what = m.what.clone();
     snap.mount_options = m.options.clone();
     snap.mount_timeout_sec = m.timeout_sec as u64;
+}
+
+/// The unit a timer/socket activates by default: the same stem with a
+/// `.service` suffix (`backup.timer` → `backup.service`).
+fn default_activates(name: &str) -> String {
+    let stem = name.rsplit_once('.').map(|(stem, _)| stem).unwrap_or(name);
+    format!("{stem}.service")
+}
+
+/// `[Timer]` projection plus the schedule the timer worker reports through
+/// `UnitStatus.extensions` (epoch seconds).
+fn timer_snapshot(
+    unit: &crate::unit::types::UnitFile,
+    cached: Option<&crate::state::CachedUnitState>,
+    snap: &mut UnitSnapshot,
+) {
+    let Some(timer) = unit.timer.as_ref() else {
+        return;
+    };
+    snap.activates = if timer.unit.is_empty() {
+        default_activates(&unit.name)
+    } else {
+        timer.unit.clone()
+    };
+    let Some(cached) = cached else {
+        return;
+    };
+    if let Some(target) = cached.extensions.get("target_unit") {
+        snap.activates = target.clone();
+    }
+    snap.timer_next_elapse = cached
+        .extensions
+        .get("next_elapse")
+        .and_then(|value| value.parse::<u64>().ok())
+        .map(|secs| secs.saturating_mul(1_000_000))
+        .unwrap_or(0);
+    snap.timer_last_trigger = cached
+        .extensions
+        .get("last_elapse")
+        .and_then(|value| value.parse::<u64>().ok())
+        .map(|secs| secs.saturating_mul(1_000_000))
+        .unwrap_or(0);
+}
+
+/// `[Socket]` projection: every configured `Listen*=` address with its
+/// socket type, plus the service the socket activates.
+fn socket_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+    let Some(socket) = unit.socket.as_ref() else {
+        return;
+    };
+    snap.activates = if socket.service.is_empty() {
+        default_activates(&unit.name)
+    } else {
+        socket.service.clone()
+    };
+    let lists = [
+        ("Stream", &socket.listen_stream),
+        ("Datagram", &socket.listen_datagram),
+        ("SequentialPacket", &socket.listen_sequential_packet),
+        ("FIFO", &socket.listen_fifo),
+        ("Netlink", &socket.listen_netlink),
+        ("Special", &socket.listen_special),
+    ];
+    for (kind, addresses) in lists {
+        for address in addresses {
+            snap.socket_listen.push(SocketListen {
+                kind: kind.to_string(),
+                address: address.clone(),
+            });
+        }
+    }
 }
 
 /// The `ExecReload=` command line, or empty when unset/not a service unit.
@@ -163,6 +234,10 @@ pub fn unit_snapshot(state: &AllocatorState, name: &str) -> UnitSnapshot {
         mount_timeout_sec: 0,
         fragment_path: String::new(),
         drop_in_paths: Vec::new(),
+        timer_next_elapse: 0,
+        timer_last_trigger: 0,
+        activates: String::new(),
+        socket_listen: Vec::new(),
     };
 
     let Some(unit) = state.units.get(&canonical) else {
@@ -186,6 +261,8 @@ pub fn unit_snapshot(state: &AllocatorState, name: &str) -> UnitSnapshot {
     service_snapshot(unit, &mut snap);
     scope_snapshot(unit, &mut snap);
     mount_snapshot(unit, &mut snap);
+    timer_snapshot(unit, state.unit_states.get(&canonical), &mut snap);
+    socket_snapshot(unit, &mut snap);
 
     if let Some(cached) = state.unit_states.get(&canonical) {
         snap.active_state = cached.active_state.clone();
@@ -561,6 +638,64 @@ mod tests {
         assert_eq!(
             unit_snapshot(&state, "sshd.service").unit_file_state,
             "linked"
+        );
+    }
+
+    #[test]
+    fn timer_and_socket_snapshots_project_schedule_and_listen_addresses() {
+        use crate::unit::types::{SocketSection, TimerSection};
+
+        let mut state = AllocatorState::new();
+        let mut timer = UnitFile::new("backup.timer");
+        timer.kind = UnitKind::Timer;
+        timer.timer = Some(TimerSection {
+            unit: "backup.service".to_string(),
+            on_calendar: vec!["*-*-* 02:00:00".to_string()],
+            ..Default::default()
+        });
+        state.units.insert(timer.name.clone(), timer);
+        state.unit_states.insert(
+            "backup.timer".to_string(),
+            CachedUnitState {
+                active_state: "active".to_string(),
+                sub_state: "waiting".to_string(),
+                extensions: HashMap::from([
+                    ("next_elapse".to_string(), "1700000000".to_string()),
+                    ("last_elapse".to_string(), "1699990000".to_string()),
+                    ("target_unit".to_string(), "backup.service".to_string()),
+                ]),
+                ..Default::default()
+            },
+        );
+
+        let snap = unit_snapshot(&state, "backup.timer");
+        assert_eq!(snap.activates, "backup.service");
+        assert_eq!(snap.timer_next_elapse, 1_700_000_000_000_000);
+        assert_eq!(snap.timer_last_trigger, 1_699_990_000_000_000);
+
+        let mut socket = UnitFile::new("myapp.socket");
+        socket.kind = UnitKind::Socket;
+        socket.socket = Some(SocketSection {
+            listen_stream: vec!["/run/myapp.sock".to_string()],
+            listen_datagram: vec!["127.0.0.1:9999".to_string()],
+            ..Default::default()
+        });
+        state.units.insert(socket.name.clone(), socket);
+
+        let snap = unit_snapshot(&state, "myapp.socket");
+        assert_eq!(snap.activates, "myapp.service");
+        assert_eq!(
+            snap.socket_listen,
+            vec![
+                SocketListen {
+                    kind: "Stream".to_string(),
+                    address: "/run/myapp.sock".to_string(),
+                },
+                SocketListen {
+                    kind: "Datagram".to_string(),
+                    address: "127.0.0.1:9999".to_string(),
+                },
+            ]
         );
     }
 }

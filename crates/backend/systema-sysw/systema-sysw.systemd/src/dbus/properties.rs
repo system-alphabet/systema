@@ -177,7 +177,11 @@ impl Properties {
                 Some(Interface::get_all(&obj, server, connection, None, emitter).await)
             }
             "org.freedesktop.systemd1.Timer" if kind == "timer" => {
-                Some(Interface::get_all(&TimerObject, server, connection, None, emitter).await)
+                let obj = TimerObject {
+                    ctx: self.ctx.clone(),
+                    unit_name: self.unit_name.clone(),
+                };
+                Some(Interface::get_all(&obj, server, connection, None, emitter).await)
             }
             "org.freedesktop.systemd1.Path" if kind == "path" => {
                 Some(Interface::get_all(&PathObject, server, connection, None, emitter).await)
@@ -255,8 +259,11 @@ impl Properties {
                 }
             }
             "timer" => {
-                if let Ok(props) =
-                    Interface::get_all(&TimerObject, server, connection, None, emitter).await
+                let obj = TimerObject {
+                    ctx: self.ctx.clone(),
+                    unit_name: self.unit_name.clone(),
+                };
+                if let Ok(props) = Interface::get_all(&obj, server, connection, None, emitter).await
                 {
                     result.extend(props);
                 }
@@ -383,7 +390,11 @@ impl Properties {
                 Interface::get(&obj, &prop_name, server, connection, None, emitter).await
             }
             "org.freedesktop.systemd1.Timer" if kind == "timer" => {
-                Interface::get(&TimerObject, &prop_name, server, connection, None, emitter).await
+                let obj = TimerObject {
+                    ctx: self.ctx.clone(),
+                    unit_name: self.unit_name.clone(),
+                };
+                Interface::get(&obj, &prop_name, server, connection, None, emitter).await
             }
             "org.freedesktop.systemd1.Path" if kind == "path" => {
                 Interface::get(&PathObject, &prop_name, server, connection, None, emitter).await

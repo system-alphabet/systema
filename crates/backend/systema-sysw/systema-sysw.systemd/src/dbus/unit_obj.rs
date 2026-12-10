@@ -163,13 +163,19 @@ impl UnitObject {
         Vec::new()
     }
 
+    /// Units activated by this timer or socket (systemd `Triggers`).
     #[zbus(property)]
-    fn triggers(&self) -> Vec<OwnedObjectPath> {
-        Vec::new()
+    fn triggers(&self) -> Vec<String> {
+        let activates = self.snapshot().activates;
+        if activates.is_empty() {
+            Vec::new()
+        } else {
+            vec![activates]
+        }
     }
 
     #[zbus(property)]
-    fn triggered_by(&self) -> Vec<OwnedObjectPath> {
+    fn triggered_by(&self) -> Vec<String> {
         Vec::new()
     }
 
