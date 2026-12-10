@@ -755,6 +755,7 @@ impl ManagerInterface {
     // Unit lookup methods
     // ------------------------------------------------------------------
 
+    #[zbus(out_args("unit"))]
     async fn get_unit(&self, name: &str) -> zbus::fdo::Result<OwnedObjectPath> {
         debug!("D-Bus GetUnit: {}", name);
         let name = super::resolve_canonical(&self.ctx, name).await;
@@ -879,6 +880,7 @@ impl ManagerInterface {
         Ok((unit_object_path(&name), name, invocation_id))
     }
 
+    #[zbus(out_args("unit"))]
     async fn load_unit(&self, name: &str) -> zbus::fdo::Result<OwnedObjectPath> {
         debug!("D-Bus LoadUnit: {}", name);
         let req = LoadUnitRequest {
@@ -901,6 +903,7 @@ impl ManagerInterface {
     // Job enqueueing methods
     // ------------------------------------------------------------------
 
+    #[zbus(out_args("job"))]
     async fn start_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus StartUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
@@ -918,24 +921,28 @@ impl ManagerInterface {
         Ok(())
     }
 
+    #[zbus(out_args("job"))]
     async fn stop_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus StopUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "stop", mode, false).await
     }
 
+    #[zbus(out_args("job"))]
     async fn restart_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus RestartUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "restart", mode, false).await
     }
 
+    #[zbus(out_args("job"))]
     async fn reload_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus ReloadUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
         self.enqueue_job(name, "reload", mode, false).await
     }
 
+    #[zbus(out_args("job"))]
     async fn try_restart_unit(&self, name: &str, mode: &str) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus TryRestartUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
@@ -948,6 +955,7 @@ impl ManagerInterface {
         self.enqueue_job(name, "try-reload", mode, false).await
     }
 
+    #[zbus(out_args("job"))]
     async fn reload_or_restart_unit(
         &self,
         name: &str,
@@ -959,6 +967,7 @@ impl ManagerInterface {
             .await
     }
 
+    #[zbus(out_args("job"))]
     async fn reload_or_try_restart_unit(
         &self,
         name: &str,
@@ -970,6 +979,14 @@ impl ManagerInterface {
             .await
     }
 
+    #[zbus(out_args(
+        "job_id",
+        "job_path",
+        "unit_id",
+        "unit_path",
+        "job_type",
+        "affected_jobs"
+    ))]
     async fn enqueue_unit_job(
         &self,
         name: &str,
@@ -1015,6 +1032,7 @@ impl ManagerInterface {
         ))
     }
 
+    #[zbus(out_args("jobs"))]
     async fn enqueue_unit_job_many(
         &self,
         units: Vec<String>,
@@ -1072,13 +1090,14 @@ impl ManagerInterface {
         Ok(jobs)
     }
 
+    #[zbus(out_args("job"))]
     async fn start_transient_unit(
         &self,
         #[zbus(header)] header: zbus::message::Header<'_>,
         name: &str,
         mode: &str,
         properties: Vec<(String, OwnedValue)>,
-        _aux_units: Vec<(String, Vec<(String, OwnedValue)>)>,
+        aux: Vec<(String, Vec<(String, OwnedValue)>)>,
     ) -> zbus::fdo::Result<OwnedObjectPath> {
         info!("D-Bus StartTransientUnit: {} (mode={})", name, mode);
         parse_job_mode(mode)?;
@@ -1089,7 +1108,7 @@ impl ManagerInterface {
             properties: properties_to_bag(&properties),
             sender_pid: sender_pid.unwrap_or(0),
             mode: mode.to_string(),
-            aux_units: aux_units_to_proto(_aux_units),
+            aux_units: aux_units_to_proto(aux),
         };
         let reply: EnqueueJobResult = self
             .ctx
@@ -1179,6 +1198,7 @@ impl ManagerInterface {
     // Listing methods
     // ------------------------------------------------------------------
 
+    #[zbus(out_args("units"))]
     async fn list_units(&self) -> zbus::fdo::Result<Vec<UnitInfo>> {
         debug!("D-Bus ListUnits");
         let mirror = self.ctx.mirror.read();
@@ -1190,6 +1210,7 @@ impl ManagerInterface {
         Ok(result)
     }
 
+    #[zbus(out_args("units"))]
     async fn list_units_filtered(&self, states: Vec<String>) -> zbus::fdo::Result<Vec<UnitInfo>> {
         debug!("D-Bus ListUnitsFiltered: states={:?}", states);
         let mirror = self.ctx.mirror.read();
@@ -1202,6 +1223,7 @@ impl ManagerInterface {
         Ok(result)
     }
 
+    #[zbus(out_args("units"))]
     async fn list_units_by_patterns(
         &self,
         states: Vec<String>,
@@ -1229,6 +1251,7 @@ impl ManagerInterface {
         Ok(result)
     }
 
+    #[zbus(out_args("units"))]
     async fn list_units_by_names(&self, names: Vec<String>) -> zbus::fdo::Result<Vec<UnitInfo>> {
         debug!("D-Bus ListUnitsByNames: names={:?}", names);
         let mut result = Vec::new();
@@ -1241,6 +1264,7 @@ impl ManagerInterface {
         Ok(result)
     }
 
+    #[zbus(out_args("jobs"))]
     async fn list_jobs(&self) -> zbus::fdo::Result<Vec<JobInfoTuple>> {
         debug!("D-Bus ListJobs");
         let mirror = self.ctx.mirror.read();
@@ -1248,6 +1272,7 @@ impl ManagerInterface {
         Ok(result)
     }
 
+    #[zbus(out_args("job"))]
     async fn get_job(&self, id: u32) -> Result<OwnedObjectPath, JobError> {
         debug!("D-Bus GetJob: id={id}");
         let request = GetJobRequest { job_id: id as u64 };
@@ -1262,11 +1287,13 @@ impl ManagerInterface {
         Ok(job_object_path(job.job_id))
     }
 
+    #[zbus(out_args("jobs"))]
     async fn get_job_after(&self, id: u32) -> Result<Vec<JobInfoTuple>, JobError> {
         debug!("D-Bus GetJobAfter: id={id}");
         waiting_jobs(&self.ctx, id as u64, true).await
     }
 
+    #[zbus(out_args("jobs"))]
     async fn get_job_before(&self, id: u32) -> Result<Vec<JobInfoTuple>, JobError> {
         debug!("D-Bus GetJobBefore: id={id}");
         waiting_jobs(&self.ctx, id as u64, false).await
@@ -1292,6 +1319,7 @@ impl ManagerInterface {
         }
     }
 
+    #[zbus(out_args("jobs"))]
     async fn enqueue_marked_jobs(&self) -> zbus::fdo::Result<Vec<OwnedObjectPath>> {
         debug!("D-Bus EnqueueMarkedJobs");
         let reply: EnqueueMarkedJobsResult = self
@@ -1314,6 +1342,7 @@ impl ManagerInterface {
         Ok(jobs)
     }
 
+    #[zbus(out_args("unit_files"))]
     async fn list_unit_files(&self) -> zbus::fdo::Result<Vec<UnitFileInfo>> {
         debug!("D-Bus ListUnitFiles");
         let mirror = self.ctx.mirror.read();
@@ -1335,6 +1364,7 @@ impl ManagerInterface {
         Ok(result)
     }
 
+    #[zbus(out_args("unit_files"))]
     async fn list_unit_files_by_patterns(
         &self,
         states: Vec<String>,
@@ -1372,6 +1402,7 @@ impl ManagerInterface {
         Ok(result)
     }
 
+    #[zbus(out_args("state"))]
     async fn get_unit_file_state(&self, file: &str) -> zbus::fdo::Result<String> {
         debug!("D-Bus GetUnitFileState: file={}", file);
         let base = std::path::Path::new(file)
@@ -1396,13 +1427,14 @@ impl ManagerInterface {
         )))
     }
 
+    #[zbus(out_args("processes"))]
     async fn get_unit_processes(
         &self,
-        unit_name: &str,
+        name: &str,
     ) -> zbus::fdo::Result<Vec<(String, u32, String)>> {
-        debug!("D-Bus GetUnitProcesses: unit={}", unit_name);
+        debug!("D-Bus GetUnitProcesses: unit={}", name);
         let mirror = self.ctx.mirror.read();
-        let Some(snap) = mirror.get(unit_name) else {
+        let Some(snap) = mirror.get(name) else {
             return Ok(Vec::new());
         };
         let Some(metrics) = &snap.metrics else {
@@ -1441,6 +1473,7 @@ impl ManagerInterface {
     // Unit-file installation (enable/disable/mask/...)
     // ------------------------------------------------------------------
 
+    #[zbus(out_args("carries_install_info", "changes"))]
     async fn enable_unit_files(
         &self,
         files: Vec<String>,
@@ -1458,6 +1491,7 @@ impl ManagerInterface {
         ))
     }
 
+    #[zbus(out_args("carries_install_info", "changes"))]
     async fn enable_unit_files_with_flags(
         &self,
         files: Vec<String>,
@@ -1475,6 +1509,7 @@ impl ManagerInterface {
         ))
     }
 
+    #[zbus(out_args("changes"))]
     async fn disable_unit_files(
         &self,
         files: Vec<String>,
@@ -1497,6 +1532,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("changes"))]
     async fn disable_unit_files_with_flags(
         &self,
         files: Vec<String>,
@@ -1520,6 +1556,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("carries_install_info", "changes"))]
     async fn disable_unit_files_with_flags_and_install_info(
         &self,
         files: Vec<String>,
@@ -1539,6 +1576,7 @@ impl ManagerInterface {
         ))
     }
 
+    #[zbus(out_args("carries_install_info", "changes"))]
     async fn reenable_unit_files(
         &self,
         files: Vec<String>,
@@ -1558,6 +1596,7 @@ impl ManagerInterface {
         ))
     }
 
+    #[zbus(out_args("changes"))]
     async fn link_unit_files(
         &self,
         files: Vec<String>,
@@ -1572,6 +1611,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("changes"))]
     async fn mask_unit_files(
         &self,
         files: Vec<String>,
@@ -1586,6 +1626,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("changes"))]
     async fn unmask_unit_files(
         &self,
         files: Vec<String>,
@@ -1599,6 +1640,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("changes"))]
     async fn revert_unit_files(
         &self,
         files: Vec<String>,
@@ -1608,6 +1650,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("carries_install_info", "changes"))]
     async fn preset_unit_files(
         &self,
         files: Vec<String>,
@@ -1627,6 +1670,7 @@ impl ManagerInterface {
         ))
     }
 
+    #[zbus(out_args("carries_install_info", "changes"))]
     async fn preset_unit_files_with_mode(
         &self,
         files: Vec<String>,
@@ -1647,6 +1691,7 @@ impl ManagerInterface {
         ))
     }
 
+    #[zbus(out_args("changes"))]
     async fn preset_all_unit_files(
         &self,
         mode: String,
@@ -1663,6 +1708,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("changes"))]
     async fn set_default_target(
         &self,
         name: String,
@@ -1675,6 +1721,7 @@ impl ManagerInterface {
         Ok(outcome.changes)
     }
 
+    #[zbus(out_args("name"))]
     async fn get_default_target(&self) -> zbus::fdo::Result<String> {
         debug!("D-Bus GetDefaultTarget");
         let outcome = self

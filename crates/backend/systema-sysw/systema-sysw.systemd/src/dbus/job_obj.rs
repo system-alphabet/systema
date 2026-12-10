@@ -67,11 +67,13 @@ impl JobObject {
     }
 
     /// Jobs that must run after this one (systemd `GetAfter`).
+    #[zbus(out_args("jobs"))]
     async fn get_after(&self) -> Result<Vec<JobInfoTuple>, JobError> {
         super::manager::waiting_jobs(&self.ctx, self.job_id, true).await
     }
 
     /// Jobs that must run before this one (systemd `GetBefore`).
+    #[zbus(out_args("jobs"))]
     async fn get_before(&self) -> Result<Vec<JobInfoTuple>, JobError> {
         super::manager::waiting_jobs(&self.ctx, self.job_id, false).await
     }
