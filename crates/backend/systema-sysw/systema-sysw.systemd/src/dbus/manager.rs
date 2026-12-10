@@ -18,7 +18,9 @@ use super::BridgeContext;
 use crate::service_install::{self, Verb};
 
 use sysa::proto::{
-    EnqueueJobRequest, EnqueueJobResult, LoadUnitRequest, LoadUnitResult, RefUnitRequest,
+    CancelJobRequest, CancelJobResult, ClearJobsRequest, EnqueueJobRequest, EnqueueJobResult,
+    EnqueueMarkedJobsRequest, EnqueueMarkedJobsResult, GetJobRequest, GetJobResult, JobInfo,
+    JobOrderRequest, JobOrderResult, LoadUnitRequest, LoadUnitResult, RefUnitRequest,
     RefUnitResult, ResetFailedRequest, ResetFailedUnitRequest, SimpleManagerResult,
     TransientProperty, TransientUnitRequest, UnitSnapshot,
 };
@@ -189,6 +191,133 @@ pub type JobInfoTuple = (
     OwnedObjectPath,
     OwnedObjectPath,
 );
+
+/// Project a control-plane `JobInfo` into systemd's `a(usssoo)` tuple.
+pub(crate) fn job_info_tuple(job: &JobInfo) -> JobInfoTuple {
+    (
+        job.job_id as u32,
+        job.unit_name.clone(),
+        job.job_type.clone(),
+        job.status.clone(),
+        job_object_path(job.job_id),
+        unit_object_path(&job.unit_name),
+    )
+}
+
+/// Errors systemd uses for job lookups.  `NoSuchJob` must keep its
+/// `org.freedesktop.systemd1.NoSuchJob` name: callers such as `fsck` branch on
+/// it instead of parsing the message.
+#[derive(Debug, zbus::DBusError)]
+#[zbus(prefix = "org.freedesktop.systemd1")]
+pub(crate) enum JobError {
+    #[zbus(error)]
+    ZBus(zbus::Error),
+    NoSuchJob(String),
+}
+
+impl JobError {
+    fn transport(error: impl std::fmt::Display) -> Self {
+        Self::ZBus(zbus::Error::FDO(Box::new(zbus::fdo::Error::Failed(
+            error.to_string(),
+        ))))
+    }
+
+    fn no_such_job(job_id: u64) -> Self {
+        Self::NoSuchJob(sysa::l10n::fmt(
+            sysa::l10n::t_("Job {id} does not exist."),
+            &[("id", &job_id.to_string())],
+        ))
+    }
+}
+
+/// Errors systemd returns when resolving a unit by PID or invocation ID.
+///
+/// The variant names *are* the D-Bus error names: clients branch on them
+/// instead of parsing the message, so they must keep systemd's spelling
+/// (`NoUnitForPID`, not `NoUnitForPid`).
+#[derive(Debug, zbus::DBusError)]
+#[zbus(prefix = "org.freedesktop.systemd1")]
+pub(crate) enum UnitLookupError {
+    #[zbus(error)]
+    ZBus(zbus::Error),
+    NoUnitForPID(String),
+    NoUnitForInvocationID(String),
+    NoSuchUnit(String),
+    NoSuchProcess(String),
+}
+
+impl UnitLookupError {
+    fn failed(message: String) -> Self {
+        Self::ZBus(zbus::Error::FDO(Box::new(zbus::fdo::Error::Failed(
+            message,
+        ))))
+    }
+
+    fn invalid_args(message: String) -> Self {
+        Self::ZBus(zbus::Error::FDO(Box::new(zbus::fdo::Error::InvalidArgs(
+            message,
+        ))))
+    }
+}
+
+/// Render a 16-byte `ay` invocation ID as the 32 lowercase hex digits System A
+/// reports; `None` when the caller's array is not an `sd_id128`.
+fn invocation_id_hex(id: &[u8]) -> Option<String> {
+    if id.len() != 16 {
+        return None;
+    }
+    Some(id.iter().map(|byte| format!("{byte:02x}")).collect())
+}
+
+/// Convert a snapshot's invocation ID back to the 16 raw bytes systemd puts on
+/// the wire.  Units that never started have no ID, which systemd reports as
+/// sixteen zero bytes.
+fn invocation_id_bytes(hex: &str) -> Vec<u8> {
+    if hex.len() != 32 || !hex.is_ascii() {
+        return vec![0; 16];
+    }
+    (0..16)
+        .map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap_or(0))
+        .collect()
+}
+
+/// Cancel one running job, keeping systemd's missing-job error name.
+pub(crate) async fn cancel_job(ctx: &Arc<BridgeContext>, job_id: u64) -> Result<(), JobError> {
+    let request = CancelJobRequest { job_id };
+    let reply: CancelJobResult = ctx
+        .client
+        .call("manager.cancel_job", &request)
+        .await
+        .map_err(JobError::transport)?;
+    if reply.success {
+        Ok(())
+    } else {
+        Err(JobError::no_such_job(job_id))
+    }
+}
+
+/// Jobs that must run after/before one job, in systemd's `a(usssoo)` shape.
+pub(crate) async fn waiting_jobs(
+    ctx: &Arc<BridgeContext>,
+    job_id: u64,
+    after: bool,
+) -> Result<Vec<JobInfoTuple>, JobError> {
+    let method = if after {
+        "manager.get_job_after"
+    } else {
+        "manager.get_job_before"
+    };
+    let request = JobOrderRequest { job_id };
+    let reply: JobOrderResult = ctx
+        .client
+        .call(method, &request)
+        .await
+        .map_err(JobError::transport)?;
+    if !reply.success {
+        return Err(JobError::no_such_job(job_id));
+    }
+    Ok(reply.jobs.iter().map(job_info_tuple).collect())
+}
 
 /// (path, state) with state "enabled"/"disabled"/"static" etc.
 type UnitFileInfo = (String, String);
@@ -647,36 +776,93 @@ impl ManagerInterface {
         }
     }
 
-    async fn get_unit_by_pid(&self, pid: u32) -> zbus::fdo::Result<OwnedObjectPath> {
-        debug!("D-Bus GetUnitByPID: pid={}", pid);
-        match self.ctx.mirror.read().find_by_pid(pid) {
-            Some(name) => Ok(unit_object_path(&name)),
-            None => Err(zbus::fdo::Error::UnknownObject(sysa::l10n::fmt(
-                sysa::l10n::t_("No unit found for PID {pid}."),
+    /// systemd treats PID 0 as "the caller" and rejects values that cannot be
+    /// a `pid_t` (`u` is unsigned on the wire, `pid_t` is signed).
+    async fn caller_pid_if_zero(
+        &self,
+        pid: u32,
+        header: zbus::message::Header<'_>,
+    ) -> Result<u32, UnitLookupError> {
+        if pid > i32::MAX as u32 {
+            return Err(UnitLookupError::invalid_args(sysa::l10n::fmt(
+                sysa::l10n::t_("Invalid PID {pid}"),
                 &[("pid", &pid.to_string())],
-            ))),
+            )));
         }
+        if pid != 0 {
+            return Ok(pid);
+        }
+        self.sender_pid(header).await.ok_or_else(|| {
+            UnitLookupError::failed(
+                sysa::l10n::t_("Failed to determine the caller PID.").to_string(),
+            )
+        })
     }
 
-    async fn get_unit_by_pidfd(&self, fd: zbus::OwnedFd) -> zbus::fdo::Result<OwnedObjectPath> {
+    fn unit_name_for_pid(&self, pid: u32) -> Result<String, UnitLookupError> {
+        self.ctx.mirror.read().find_by_pid(pid).ok_or_else(|| {
+            UnitLookupError::NoUnitForPID(sysa::l10n::fmt(
+                sysa::l10n::t_("PID {pid} does not belong to any loaded unit."),
+                &[("pid", &pid.to_string())],
+            ))
+        })
+    }
+
+    #[zbus(name = "GetUnitByPID")]
+    #[zbus(out_args("unit"))]
+    async fn get_unit_by_pid(
+        &self,
+        #[zbus(header)] header: zbus::message::Header<'_>,
+        pid: u32,
+    ) -> Result<OwnedObjectPath, UnitLookupError> {
+        debug!("D-Bus GetUnitByPID: pid={pid}");
+        let pid = self.caller_pid_if_zero(pid, header).await?;
+        Ok(unit_object_path(&self.unit_name_for_pid(pid)?))
+    }
+
+    #[zbus(name = "GetUnitByPIDFD")]
+    #[zbus(out_args("unit", "unit_id", "invocation_id"))]
+    async fn get_unit_by_pidfd(
+        &self,
+        pidfd: zbus::OwnedFd,
+    ) -> Result<(OwnedObjectPath, String, Vec<u8>), UnitLookupError> {
         debug!("D-Bus GetUnitByPIDFD");
-        let raw = fd.as_raw_fd();
+        let raw = pidfd.as_raw_fd();
         let pid = match pid_from_pidfd(raw) {
             Ok(Some(pid)) => pid,
             Ok(None) => {
-                return Err(zbus::fdo::Error::InvalidArgs(sysa::l10n::fmt(
+                return Err(UnitLookupError::invalid_args(sysa::l10n::fmt(
                     sysa::l10n::t_("fd {raw} is not a pidfd (no Pid: entry in fdinfo)"),
                     &[("raw", &raw.to_string())],
                 )));
             }
             Err(e) => {
-                return Err(zbus::fdo::Error::InvalidArgs(sysa::l10n::fmt(
+                return Err(UnitLookupError::invalid_args(sysa::l10n::fmt(
                     sysa::l10n::t_("cannot read fdinfo for fd {raw}: {e}"),
                     &[("raw", &raw.to_string()), ("e", &e.to_string())],
                 )));
             }
         };
-        self.get_unit_by_pid(pid).await
+        let name = self.unit_name_for_pid(pid)?;
+        let invocation_id = self
+            .ctx
+            .mirror
+            .read()
+            .get(&name)
+            .map(|snapshot| invocation_id_bytes(&snapshot.invocation_id))
+            .unwrap_or_else(|| vec![0; 16]);
+        // systemd re-checks the PIDFD after the lookup and reports a vanished
+        // process instead of answering with a stale unit.
+        match pid_from_pidfd(raw) {
+            Ok(Some(current)) if current == pid => {}
+            _ => {
+                return Err(UnitLookupError::NoSuchProcess(sysa::l10n::fmt(
+                    sysa::l10n::t_("The PIDFD's PID {pid} changed during the lookup operation."),
+                    &[("pid", &pid.to_string())],
+                )));
+            }
+        }
+        Ok((unit_object_path(&name), name, invocation_id))
     }
 
     async fn load_unit(&self, name: &str) -> zbus::fdo::Result<OwnedObjectPath> {
@@ -1044,21 +1230,74 @@ impl ManagerInterface {
     async fn list_jobs(&self) -> zbus::fdo::Result<Vec<JobInfoTuple>> {
         debug!("D-Bus ListJobs");
         let mirror = self.ctx.mirror.read();
-        let result = mirror
-            .running_jobs()
-            .iter()
-            .map(|j| {
-                (
-                    j.job_id as u32,
-                    j.unit_name.clone(),
-                    j.job_type.clone(),
-                    j.status.clone(),
-                    job_object_path(j.job_id),
-                    unit_object_path(&j.unit_name),
-                )
-            })
-            .collect();
+        let result = mirror.running_jobs().iter().map(job_info_tuple).collect();
         Ok(result)
+    }
+
+    async fn get_job(&self, id: u32) -> Result<OwnedObjectPath, JobError> {
+        debug!("D-Bus GetJob: id={id}");
+        let request = GetJobRequest { job_id: id as u64 };
+        let reply: GetJobResult = self
+            .ctx
+            .client
+            .call("manager.get_job", &request)
+            .await
+            .map_err(JobError::transport)?;
+        let job = reply.job.ok_or_else(|| JobError::no_such_job(id as u64))?;
+        super::ensure_unit_object(&self.ctx, &job.unit_name).await;
+        Ok(job_object_path(job.job_id))
+    }
+
+    async fn get_job_after(&self, id: u32) -> Result<Vec<JobInfoTuple>, JobError> {
+        debug!("D-Bus GetJobAfter: id={id}");
+        waiting_jobs(&self.ctx, id as u64, true).await
+    }
+
+    async fn get_job_before(&self, id: u32) -> Result<Vec<JobInfoTuple>, JobError> {
+        debug!("D-Bus GetJobBefore: id={id}");
+        waiting_jobs(&self.ctx, id as u64, false).await
+    }
+
+    async fn cancel_job(&self, id: u32) -> Result<(), JobError> {
+        debug!("D-Bus CancelJob: id={id}");
+        cancel_job(&self.ctx, id as u64).await
+    }
+
+    async fn clear_jobs(&self) -> zbus::fdo::Result<()> {
+        debug!("D-Bus ClearJobs");
+        let reply: SimpleManagerResult = self
+            .ctx
+            .client
+            .call("manager.clear_jobs", &ClearJobsRequest {})
+            .await
+            .map_err(|e| zbus::fdo::Error::Failed(e.to_string()))?;
+        if reply.success {
+            Ok(())
+        } else {
+            Err(zbus::fdo::Error::Failed(reply.message))
+        }
+    }
+
+    async fn enqueue_marked_jobs(&self) -> zbus::fdo::Result<Vec<OwnedObjectPath>> {
+        debug!("D-Bus EnqueueMarkedJobs");
+        let reply: EnqueueMarkedJobsResult = self
+            .ctx
+            .client
+            .call("manager.enqueue_marked_jobs", &EnqueueMarkedJobsRequest {})
+            .await
+            .map_err(|e| zbus::fdo::Error::Failed(e.to_string()))?;
+        if !reply.success {
+            return Err(zbus::fdo::Error::Failed(reply.message));
+        }
+        let mut jobs = Vec::with_capacity(reply.results.len());
+        for result in reply.results {
+            if !result.success {
+                return Err(zbus::fdo::Error::Failed(result.message));
+            }
+            super::ensure_unit_object(&self.ctx, &result.unit_name).await;
+            jobs.push(job_object_path(result.job_id));
+        }
+        Ok(jobs)
     }
 
     async fn list_unit_files(&self) -> zbus::fdo::Result<Vec<UnitFileInfo>> {
@@ -1544,18 +1783,41 @@ impl ManagerInterface {
         }
     }
 
+    #[zbus(name = "GetUnitByInvocationID")]
+    #[zbus(out_args("unit"))]
     async fn get_unit_by_invocation_id(
         &self,
-        invocation_id: &str,
-    ) -> zbus::fdo::Result<OwnedObjectPath> {
-        debug!("D-Bus GetUnitByInvocationID: id={}", invocation_id);
-        match self.ctx.mirror.read().find_by_invocation(invocation_id) {
-            Some(name) => Ok(unit_object_path(&name)),
-            None => Err(zbus::fdo::Error::UnknownObject(sysa::l10n::fmt(
-                sysa::l10n::t_("No unit with invocation ID {invocation_id}."),
-                &[("invocation_id", &invocation_id.to_string())],
-            ))),
+        #[zbus(header)] header: zbus::message::Header<'_>,
+        invocation_id: Vec<u8>,
+    ) -> Result<OwnedObjectPath, UnitLookupError> {
+        debug!(
+            "D-Bus GetUnitByInvocationID: {} byte(s)",
+            invocation_id.len()
+        );
+        let Some(hex) = invocation_id_hex(&invocation_id) else {
+            return Err(UnitLookupError::invalid_args(
+                sysa::l10n::t_("Invalid invocation ID.").to_string(),
+            ));
+        };
+        // An all-zero ID asks for the unit the caller belongs to.
+        if invocation_id.iter().all(|byte| *byte == 0) {
+            let pid = self.caller_pid_if_zero(0, header).await?;
+            let name = self.unit_name_for_pid(pid).map_err(|_| {
+                UnitLookupError::NoSuchUnit(sysa::l10n::fmt(
+                    sysa::l10n::t_("Client {pid} not member of any unit."),
+                    &[("pid", &pid.to_string())],
+                ))
+            })?;
+            return Ok(unit_object_path(&name));
         }
+        if self.ctx.mirror.read().find_by_invocation(&hex).is_none() {
+            return Err(UnitLookupError::NoUnitForInvocationID(sysa::l10n::fmt(
+                sysa::l10n::t_("No unit with the specified invocation ID {id} known."),
+                &[("id", &hex)],
+            )));
+        }
+        // systemd answers with the invocation ID path, not the unit's own path.
+        Ok(unit_object_path(&hex))
     }
 
     // ------------------------------------------------------------------
@@ -1949,6 +2211,74 @@ mod tests {
         assert_eq!(decode_unit_path("bad_2"), None);
         assert_eq!(decode_unit_path("bad_zz"), None);
         assert_eq!(decode_unit_path("bad_ff"), None);
+    }
+
+    #[test]
+    fn job_info_uses_systemd_tuple_and_paths() {
+        let job = JobInfo {
+            job_id: 42,
+            unit_name: "nginx.service".to_string(),
+            job_type: "start".to_string(),
+            status: "running".to_string(),
+        };
+        let info = job_info_tuple(&job);
+        assert_eq!(info.0, 42);
+        assert_eq!(info.1, "nginx.service");
+        assert_eq!(info.2, "start");
+        assert_eq!(info.3, "running");
+        assert_eq!(info.4.as_str(), "/org/freedesktop/systemd1/job/42");
+        assert_eq!(
+            info.5.as_str(),
+            "/org/freedesktop/systemd1/unit/nginx_2eservice"
+        );
+    }
+
+    #[test]
+    fn missing_job_uses_the_systemd_error_name() {
+        let error = JobError::no_such_job(7);
+        assert_eq!(
+            zbus::DBusError::name(&error).as_str(),
+            "org.freedesktop.systemd1.NoSuchJob"
+        );
+        assert!(zbus::DBusError::description(&error)
+            .unwrap()
+            .contains("Job 7 does not exist"));
+    }
+
+    #[test]
+    fn unit_lookup_errors_use_the_systemd_error_names() {
+        for (error, expected) in [
+            (
+                UnitLookupError::NoUnitForPID(String::new()),
+                "org.freedesktop.systemd1.NoUnitForPID",
+            ),
+            (
+                UnitLookupError::NoUnitForInvocationID(String::new()),
+                "org.freedesktop.systemd1.NoUnitForInvocationID",
+            ),
+            (
+                UnitLookupError::NoSuchUnit(String::new()),
+                "org.freedesktop.systemd1.NoSuchUnit",
+            ),
+            (
+                UnitLookupError::NoSuchProcess(String::new()),
+                "org.freedesktop.systemd1.NoSuchProcess",
+            ),
+        ] {
+            assert_eq!(zbus::DBusError::name(&error).as_str(), expected);
+        }
+    }
+
+    #[test]
+    fn invocation_ids_convert_between_ay_and_hex() {
+        let hex = "0123456789abcdef0123456789abcdef";
+        let bytes = invocation_id_bytes(hex);
+        assert_eq!(bytes.len(), 16);
+        assert_eq!(invocation_id_hex(&bytes).as_deref(), Some(hex));
+        assert_eq!(invocation_id_hex(&bytes[..15]), None);
+        assert_eq!(invocation_id_hex(&[]), None);
+        assert_eq!(invocation_id_bytes(""), vec![0; 16]);
+        assert_eq!(invocation_id_bytes("not-hex"), vec![0; 16]);
     }
 
     #[test]

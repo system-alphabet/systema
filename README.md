@@ -196,7 +196,7 @@ dependency. It owns `org.freedesktop.systemd1` on the system bus and serves:
   `ListUnits`/`Filtered`/`ByPatterns`/`ByNames`, `ListJobs`, `ListUnitFiles`/`ByPatterns`,
   `GetUnitFileState`, `GetUnitProcesses`, `Subscribe`/`Unsubscribe`, `Reload`,
   `ResetFailed(Unit)`, `AbandonScope`, `RefUnit`/`UnrefUnit`, `GetUnitByPID`,
-  `GetUnitByPIDFD`, `GetUnitByInvocationId`, plus the `JobNew`/`JobRemoved`/
+  `GetUnitByPIDFD`, `GetUnitByInvocationID`, plus the `JobNew`/`JobRemoved`/
   `UnitRemoved`/`Reloading` signals.
 - `org.freedesktop.systemd1.Activator` — systemd-style D-Bus activation requests.
 - Per-unit objects registered by kind: `Unit`, `Service`, `Socket`, `Mount`, `Slice`,

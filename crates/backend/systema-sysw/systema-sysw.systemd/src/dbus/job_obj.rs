@@ -9,7 +9,7 @@ use std::sync::Arc;
 use zbus::interface;
 use zbus::OwnedObjectPath;
 
-use super::manager::{unit_object_path, JobInfoTuple};
+use super::manager::{unit_object_path, JobError, JobInfoTuple};
 use super::BridgeContext;
 
 pub struct JobObject {
@@ -62,30 +62,17 @@ impl JobObject {
     }
 
     /// Cancel this job (systemd `Job.Cancel`).
-    async fn cancel(&self) -> zbus::fdo::Result<()> {
-        let request = sysa::proto::CancelJobRequest {
-            job_id: self.job_id,
-        };
-        let reply: sysa::proto::CancelJobResult = self
-            .ctx
-            .client
-            .call("manager.cancel_job", &request)
-            .await
-            .map_err(|e| zbus::fdo::Error::Failed(e.to_string()))?;
-        if reply.success {
-            Ok(())
-        } else {
-            Err(zbus::fdo::Error::Failed(reply.message))
-        }
+    async fn cancel(&self) -> Result<(), JobError> {
+        super::manager::cancel_job(&self.ctx, self.job_id).await
     }
 
     /// Jobs that must run after this one (systemd `GetAfter`).
-    async fn get_after(&self) -> Vec<JobInfoTuple> {
-        Vec::new()
+    async fn get_after(&self) -> Result<Vec<JobInfoTuple>, JobError> {
+        super::manager::waiting_jobs(&self.ctx, self.job_id, true).await
     }
 
     /// Jobs that must run before this one (systemd `GetBefore`).
-    async fn get_before(&self) -> Vec<JobInfoTuple> {
-        Vec::new()
+    async fn get_before(&self) -> Result<Vec<JobInfoTuple>, JobError> {
+        super::manager::waiting_jobs(&self.ctx, self.job_id, false).await
     }
 }

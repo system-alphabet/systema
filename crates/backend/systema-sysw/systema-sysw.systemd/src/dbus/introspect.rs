@@ -319,7 +319,34 @@ mod tests {
         assert!(xml.contains(" <node name=\"job\"/>"));
         assert!(xml.contains(" <node name=\"unit\"/>"));
         assert!(xml.contains("<interface name=\"org.freedesktop.systemd1.Manager\">"));
+        for method in [
+            "GetJob",
+            "GetJobAfter",
+            "GetJobBefore",
+            "CancelJob",
+            "ClearJobs",
+            "EnqueueMarkedJobs",
+            "GetUnitByPID",
+            "GetUnitByPIDFD",
+            "GetUnitByInvocationID",
+        ] {
+            assert!(
+                xml.contains(&format!("<method name=\"{method}\">")),
+                "manager exposes {method}"
+            );
+        }
         assert!(!xml.contains("<!--"));
+    }
+
+    #[test]
+    fn job_interface_exposes_cancel_and_ordering_methods() {
+        let xml = render(JOB_INTERFACE).unwrap();
+        for method in ["Cancel", "GetAfter", "GetBefore"] {
+            assert!(
+                xml.contains(&format!("<method name=\"{method}\">")),
+                "job exposes {method}"
+            );
+        }
     }
 
     #[test]
