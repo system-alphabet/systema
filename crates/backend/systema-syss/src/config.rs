@@ -32,6 +32,10 @@ pub struct ServiceConfig {
     pub remain_after_exit: bool,
     pub bus_name: String,
     pub pid_file: String,
+    /// `GuessMainPID=`: whether a `Type=forking` service without `PIDFile=`
+    /// may adopt the daemonized process from its cgroup.  `None` means the
+    /// directive was absent, and systemd's default (yes) applies.
+    pub guess_main_pid: Option<bool>,
     pub state_directory: Vec<String>,
     pub state_directory_mode: u32,
     pub logs_directory: Vec<String>,
@@ -91,6 +95,9 @@ impl ServiceConfig {
             remain_after_exit: get_bool(map, "RemainAfterExit"),
             bus_name: get_string(map, "BusName").unwrap_or_default(),
             pid_file: get_string(map, "PIDFile").unwrap_or_default(),
+            guess_main_pid: map
+                .contains_key("GuessMainPID")
+                .then(|| get_bool(map, "GuessMainPID")),
             state_directory: get_strings(map, "StateDirectory"),
             state_directory_mode: get_mode(map, "StateDirectoryMode").unwrap_or(0),
             logs_directory: get_strings(map, "LogsDirectory"),
@@ -181,6 +188,9 @@ impl ServiceConfig {
         put("TimeoutStartSec", json!(self.timeout_start_secs));
         put("TimeoutStopSec", json!(self.timeout_stop_secs));
         put("RemainAfterExit", json!(self.remain_after_exit));
+        if let Some(guess_main_pid) = self.guess_main_pid {
+            put("GuessMainPID", json!(guess_main_pid));
+        }
         put("StateDirectoryMode", json!(self.state_directory_mode));
         put("LogsDirectoryMode", json!(self.logs_directory_mode));
         put("RuntimeDirectoryMode", json!(self.runtime_directory_mode));

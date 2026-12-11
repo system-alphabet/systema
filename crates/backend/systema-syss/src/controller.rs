@@ -395,9 +395,7 @@ impl ServiceController {
                 let remaining = timeout.map(|secs| {
                     std::time::Duration::from_secs(secs).saturating_sub(started.elapsed())
                 });
-                let main_pid = if svc.pid_file.is_empty() {
-                    Self::guess_main_pid(unit_name, cfg, pid)
-                } else {
+                let main_pid = if !svc.pid_file.is_empty() {
                     match Self::wait_for_pid_file(&svc.pid_file, remaining).await {
                         Ok(daemon) => Some(daemon),
                         Err(e) => {
@@ -405,6 +403,15 @@ impl ServiceController {
                             return Err(e);
                         }
                     }
+                } else if svc.guess_main_pid.unwrap_or(true) {
+                    Self::guess_main_pid(unit_name, cfg, pid)
+                } else {
+                    // `GuessMainPID=no`: the service is not expected to leave
+                    // a daemon behind (systemd-sysv-generator emits this for
+                    // every SysV wrapper unit), so an empty cgroup is the
+                    // normal case, not a warning.  `RemainAfterExit=yes` keeps
+                    // the unit active without a main process.
+                    None
                 };
                 {
                     let mut reg = self.registry.lock();
