@@ -191,8 +191,9 @@ the user promptly and let the user decide whether to clean them up.
 - Do **not** touch anything under `po/` after modifying code — no
   `make -C po update-po`, no manual `.po` edits — unless the user
   explicitly asks for it.
-- Do **not** `git commit` or `git add` (stage) anything after making
-  changes — only on the user's explicit request.
+- Never touch the Git staging area — no `git add`, `git commit`,
+  `git reset`, `git restore --staged`, `git rm --cached`, etc. — after
+  making changes; only on the user's explicit request.
 - When a change **fully implements / fully fixes** the feature it touches,
   provide a commit message written in **American English**
   (Conventional Commits style, per Toolchain) — don't run the commit.
