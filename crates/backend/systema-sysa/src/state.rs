@@ -19,7 +19,7 @@ use uuid::Uuid;
 
 use sysa::ir::UnitIR;
 
-use crate::unit::types::{SliceSection, SuccessAction, UnitFile, UnitKind};
+use sysa::unit::types::{SliceSection, SuccessAction, UnitFile, UnitKind};
 
 /// systemd's root slice unit name (`-.slice`).
 ///
@@ -1456,7 +1456,7 @@ mod tests {
             .service
             .as_ref()
             .expect("service section");
-        assert_eq!(service.service_type, crate::unit::types::ServiceType::Dbus);
+        assert_eq!(service.service_type, sysa::unit::types::ServiceType::Dbus);
         assert_eq!(service.bus_name, "org.deepin.dde.Authenticate1");
     }
 
@@ -1548,7 +1548,7 @@ mod tests {
         let mut existing = UnitFile::new("tmp.mount");
         existing.unit.description = "Temporary Directory /tmp".to_string();
         existing.unit.documentation = vec!["man:tmp(5)".to_string()];
-        existing.mount = Some(crate::unit::types::MountSection {
+        existing.mount = Some(sysa::unit::types::MountSection {
             what: "tmpfs".to_string(),
             where_: "/tmp".to_string(),
             timeout_sec: 30,

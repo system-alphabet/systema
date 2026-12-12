@@ -7,7 +7,7 @@ use tracing::{debug, info, warn};
 
 use crate::scheduler::{schedule_automatic_restart, should_restart_service};
 use crate::state::{AllocatorHandle, AllocatorState};
-use crate::unit::types::ExitKind;
+use sysa::unit::types::ExitKind;
 
 // ---------------------------------------------------------------------------
 // RestartHandler
@@ -291,9 +291,9 @@ pub fn build_unit_resource_event(
     let state = allocator.read();
     let unit = state.units.get(unit_name)?;
     let resource = match &unit.kind {
-        crate::unit::types::UnitKind::Service => unit.service.as_ref().map(|s| &s.rc),
-        crate::unit::types::UnitKind::Slice => unit.slice.as_ref().map(|s| &s.rc),
-        crate::unit::types::UnitKind::Scope => unit.scope.as_ref().map(|s| &s.rc),
+        sysa::unit::types::UnitKind::Service => unit.service.as_ref().map(|s| &s.rc),
+        sysa::unit::types::UnitKind::Slice => unit.slice.as_ref().map(|s| &s.rc),
+        sysa::unit::types::UnitKind::Scope => unit.scope.as_ref().map(|s| &s.rc),
         _ => None,
     }
     .map(sd_resource_control_to_proto);
@@ -387,7 +387,7 @@ pub fn replay_active_units(
 /// Convert a parsed systemd resource-control block into the protobuf
 /// projection sent to System R.
 fn sd_resource_control_to_proto(
-    rc: &crate::unit::types::ResourceControl,
+    rc: &sysa::unit::types::ResourceControl,
 ) -> sysa::proto::ResourceConfig {
     sysa::proto::ResourceConfig {
         cpu_quota: rc.cpu_quota.clone(),
@@ -477,7 +477,7 @@ mod tests {
         );
         allocator.write().units.insert(
             "demo.service".to_string(),
-            crate::unit::types::UnitFile::new("demo.service"),
+            sysa::unit::types::UnitFile::new("demo.service"),
         );
 
         let (tx, mut rx) = tokio::sync::mpsc::channel::<bytes::Bytes>(8);

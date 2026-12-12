@@ -11,7 +11,6 @@ pub fn try_init() {
             )
         );
     }
-    let _ = bindtextdomain("systema", mo_dir);
     if let Err(e) = bindtextdomain("systema", mo_dir) {
         eprintln!(
             "{}",
@@ -21,7 +20,6 @@ pub fn try_init() {
             )
         );
     }
-    let _ = bind_textdomain_codeset("systema", "UTF-8");
     if let Err(e) = bind_textdomain_codeset("systema", "UTF-8") {
         eprintln!(
             "{}",
@@ -31,11 +29,4 @@ pub fn try_init() {
             )
         );
     }
-    eprintln!(
-        "{}",
-        crate::l10n::fmt(
-            crate::l10n::t_("l10n_debug: Initialized gettext with mo_dir: {mo_dir}"),
-            &[("mo_dir", &mo_dir.to_string())]
-        )
-    );
 }

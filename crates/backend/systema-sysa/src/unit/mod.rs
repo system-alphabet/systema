@@ -6,6 +6,5 @@
 //! and enablement (`UnitFile::enabled`) arrives already decided by the
 //! Finder's scan of the unit search paths.
 
-pub use sysa::unit::types;
 pub mod loader;
 pub mod template;

@@ -1,22 +1,17 @@
 //! System F common library.
 //!
-//! Format-agnostic finder infrastructure: the unified unit intermediate
-//! representation
-//! ([`ir`] — owned by the IPC kernel and re-exported here for path
-//! stability), the [`Finder`] / [`FinderRegistry`] abstraction, and the
-//! consumer-side template instantiation (re-exported from `sysa::unit`).
+//! Format-agnostic finder infrastructure: the [`Finder`] / [`FinderRegistry`]
+//! abstraction over the unified unit intermediate representation
+//! ([`sysa::ir`]).
 //! Format-specific finders (e.g. the systemd finder in the
 //! `systema-sysf-systemd` crate) implement [`Finder`] and are discovered by
 //! the `systema-sysf` executable from the finder search paths.
-
-pub use sysa::ir;
-pub use sysa::unit::template;
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use anyhow::Result;
-use ir::UnitIR;
+use sysa::ir::UnitIR;
 
 /// A Finder is responsible for discovering and parsing configuration files
 /// from a specific init system (systemd, SysV, OpenRC, Runit, etc.),

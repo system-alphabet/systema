@@ -46,7 +46,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use tracing::{debug, warn};
 
 use crate::state::JobMode;
-use crate::unit::types::UnitFile;
+use sysa::unit::types::UnitFile;
 
 use super::job_type::{
     job_type_collapse, job_type_is_redundant, job_type_lookup_merge, job_type_merge_and_collapse,
@@ -1727,8 +1727,8 @@ pub fn build_plan_multi(
 mod tests {
     use super::super::job_type::{JobType, UnitActiveState};
     use super::*;
-    use crate::unit::types::UnitFile;
     use std::collections::HashMap;
+    use sysa::unit::types::UnitFile;
 
     use JobType::*;
     use PlannerMode::*;

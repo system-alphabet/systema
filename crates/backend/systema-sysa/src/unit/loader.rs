@@ -3,8 +3,8 @@
 //! System F and the owning workers provide parsed unit definitions. This
 //! module only injects default dependencies into definitions in memory.
 
-use super::types::UnitFile;
 use crate::state::AllocatorHandle;
+use sysa::unit::types::UnitFile;
 
 /// systemd special target names (`SPECIAL_*` in special.h).
 const TARGET_SYSINIT: &str = "sysinit.target";
@@ -84,7 +84,7 @@ pub fn inject_default_dependencies(allocator: AllocatorHandle) {
             let Some(target) = state.units.get(name) else {
                 continue;
             };
-            if target.kind != crate::unit::types::UnitKind::Target
+            if target.kind != sysa::unit::types::UnitKind::Target
                 || !target.unit.default_dependencies
             {
                 continue;
@@ -223,7 +223,7 @@ enum Field {
 fn add_type_default_dependencies(unit: &mut UnitFile, present: &std::collections::HashSet<String>) {
     let has = |target: &str| present.contains(target);
     match unit.kind {
-        crate::unit::types::UnitKind::Service => {
+        sysa::unit::types::UnitKind::Service => {
             add_default_dependency(unit, Field::Requires, TARGET_SYSINIT, has(TARGET_SYSINIT));
             add_default_dependency(unit, Field::After, TARGET_SYSINIT, has(TARGET_SYSINIT));
             add_default_dependency(unit, Field::After, TARGET_BASIC, has(TARGET_BASIC));
@@ -235,7 +235,7 @@ fn add_type_default_dependencies(unit: &mut UnitFile, present: &std::collections
                 has(TARGET_SHUTDOWN),
             );
         }
-        crate::unit::types::UnitKind::Timer => {
+        sysa::unit::types::UnitKind::Timer => {
             add_default_dependency(unit, Field::Before, TARGET_TIMERS, has(TARGET_TIMERS));
             add_default_dependency(unit, Field::Requires, TARGET_SYSINIT, has(TARGET_SYSINIT));
             add_default_dependency(unit, Field::After, TARGET_SYSINIT, has(TARGET_SYSINIT));
@@ -255,7 +255,7 @@ fn add_type_default_dependencies(unit: &mut UnitFile, present: &std::collections
                 add_default_dependency(unit, Field::After, TARGET_TIME_SET, has(TARGET_TIME_SET));
             }
         }
-        crate::unit::types::UnitKind::Socket => {
+        sysa::unit::types::UnitKind::Socket => {
             add_default_dependency(unit, Field::Before, TARGET_SOCKETS, has(TARGET_SOCKETS));
             add_default_dependency(unit, Field::Requires, TARGET_SYSINIT, has(TARGET_SYSINIT));
             add_default_dependency(unit, Field::After, TARGET_SYSINIT, has(TARGET_SYSINIT));
@@ -267,7 +267,7 @@ fn add_type_default_dependencies(unit: &mut UnitFile, present: &std::collections
                 has(TARGET_SHUTDOWN),
             );
         }
-        crate::unit::types::UnitKind::Path => {
+        sysa::unit::types::UnitKind::Path => {
             add_default_dependency(unit, Field::Before, TARGET_PATHS, has(TARGET_PATHS));
             add_default_dependency(unit, Field::Requires, TARGET_SYSINIT, has(TARGET_SYSINIT));
             add_default_dependency(unit, Field::After, TARGET_SYSINIT, has(TARGET_SYSINIT));
@@ -279,7 +279,7 @@ fn add_type_default_dependencies(unit: &mut UnitFile, present: &std::collections
                 has(TARGET_SHUTDOWN),
             );
         }
-        crate::unit::types::UnitKind::Slice => {
+        sysa::unit::types::UnitKind::Slice => {
             add_default_dependency(unit, Field::Before, TARGET_SHUTDOWN, has(TARGET_SHUTDOWN));
             add_default_dependency(
                 unit,
@@ -288,7 +288,7 @@ fn add_type_default_dependencies(unit: &mut UnitFile, present: &std::collections
                 has(TARGET_SHUTDOWN),
             );
         }
-        crate::unit::types::UnitKind::Scope => {
+        sysa::unit::types::UnitKind::Scope => {
             add_default_dependency(unit, Field::Before, TARGET_SHUTDOWN, has(TARGET_SHUTDOWN));
             add_default_dependency(
                 unit,
@@ -297,10 +297,10 @@ fn add_type_default_dependencies(unit: &mut UnitFile, present: &std::collections
                 has(TARGET_SHUTDOWN),
             );
         }
-        crate::unit::types::UnitKind::Mount => {
+        sysa::unit::types::UnitKind::Mount => {
             add_mount_default_dependencies(unit, has);
         }
-        crate::unit::types::UnitKind::Swap => {
+        sysa::unit::types::UnitKind::Swap => {
             add_swap_default_dependencies(unit, has);
         }
         _ => {}
@@ -403,7 +403,7 @@ fn fstab_test_option(options: &str, want: &str) -> bool {
 }
 
 /// `mount_is_network()`: `_netdev` option or a network filesystem type.
-fn mount_is_network(mnt: &crate::unit::types::MountSection) -> bool {
+fn mount_is_network(mnt: &sysa::unit::types::MountSection) -> bool {
     if fstab_test_option(&mnt.options, "_netdev") {
         return true;
     }
@@ -455,7 +455,7 @@ fn mount_is_nofail(unit: &UnitFile) -> bool {
 }
 
 /// `mount_is_bind()`: `bind`/`rbind` option or a `bind`/`rbind` type.
-fn mount_is_bind(mnt: &crate::unit::types::MountSection) -> bool {
+fn mount_is_bind(mnt: &sysa::unit::types::MountSection) -> bool {
     if fstab_test_option(&mnt.options, "bind") || fstab_test_option(&mnt.options, "rbind") {
         return true;
     }
@@ -463,7 +463,7 @@ fn mount_is_bind(mnt: &crate::unit::types::MountSection) -> bool {
 }
 
 /// `mount_is_loop()`: `loop` mount option.
-fn mount_is_loop(mnt: &crate::unit::types::MountSection) -> bool {
+fn mount_is_loop(mnt: &sysa::unit::types::MountSection) -> bool {
     fstab_test_option(&mnt.options, "loop")
 }
 
@@ -512,7 +512,7 @@ fn collect_mount_dependencies(
                 if mount_name == &unit.name {
                     continue;
                 }
-                if mount_unit.kind != crate::unit::types::UnitKind::Mount {
+                if mount_unit.kind != sysa::unit::types::UnitKind::Mount {
                     continue;
                 }
                 let Some(mnt) = &mount_unit.mount else {
@@ -526,7 +526,7 @@ fn collect_mount_dependencies(
         }
     }
 
-    if unit.kind != crate::unit::types::UnitKind::Mount {
+    if unit.kind != sysa::unit::types::UnitKind::Mount {
         return;
     }
     let Some(mnt) = &unit.mount else {
@@ -578,7 +578,7 @@ fn add_mounts_for_path(
         if mount_name == &unit.name {
             continue;
         }
-        if mount_unit.kind != crate::unit::types::UnitKind::Mount {
+        if mount_unit.kind != sysa::unit::types::UnitKind::Mount {
             continue;
         }
         let Some(mnt) = &mount_unit.mount else {
@@ -618,7 +618,7 @@ fn parent_dir(path: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::state::Allocator;
-    use crate::unit::types::{MountSection, SwapSection, UnitKind};
+    use sysa::unit::types::{MountSection, SwapSection, UnitKind};
 
     // =========================================================================
     // Default dependency injection

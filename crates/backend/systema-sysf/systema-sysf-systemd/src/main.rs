@@ -17,8 +17,8 @@ use anyhow::Result;
 use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum};
 use colored::Colorize;
 use sysa::finder::UnitFinder;
+use sysa::ir::UnitIR;
 use sysa_pager::{pager_eprintln, pager_println, PagerConfig, PagerGuard};
-use systema_sysf::ir::UnitIR;
 use systema_sysf::FinderRegistry;
 use systema_sysf_systemd::finder::SystemdFinder;
 use tracing::{error, info};
@@ -214,7 +214,7 @@ async fn run_register(name: &str) -> Result<()> {
 
     let mut registry = FinderRegistry::new();
     registry.register(std::sync::Arc::new(SystemdFinder));
-    let units: HashMap<String, systema_sysf::ir::UnitIR> = registry.discover_all().await?;
+    let units: HashMap<String, sysa::ir::UnitIR> = registry.discover_all().await?;
     info!("Discovered {} units", units.len());
 
     let json = serde_json::to_vec(&units)?;

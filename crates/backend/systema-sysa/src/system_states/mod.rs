@@ -9,7 +9,7 @@ mod volatile;
 use sysa::ir::Condition;
 use tracing::debug;
 
-use crate::unit::types::UnitSection;
+use sysa::unit::types::UnitSection;
 
 /// Evaluate all `Condition*=` directives of `unit`.
 ///

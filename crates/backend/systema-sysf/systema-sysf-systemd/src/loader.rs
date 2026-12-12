@@ -5,7 +5,7 @@ use anyhow::{Context, Result};
 use tracing::{debug, info, warn};
 
 use super::parser::parse_unit_from_path_as_in;
-use super::types::UnitFile;
+use sysa::unit::types::UnitFile;
 pub fn is_known_extension(name: &str) -> bool {
     matches!(
         name.rsplit('.').next().unwrap_or(""),
@@ -704,8 +704,8 @@ mod tests {
         assert_eq!(unit.name, "poweroff.power");
         assert_eq!(unit.unit.description, "Power off");
         assert_eq!(
-            crate::types::UnitKind::from_extension(&unit.name),
-            crate::types::UnitKind::Power
+            sysa::unit::types::UnitKind::from_extension(&unit.name),
+            sysa::unit::types::UnitKind::Power
         );
     }
 

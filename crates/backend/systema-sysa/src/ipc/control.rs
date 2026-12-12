@@ -49,7 +49,7 @@ use crate::state::{
     DesiredState, JobKind, JobMode, JobResultKind, UNIT_MARKER_NEEDS_RELOAD,
     UNIT_MARKER_NEEDS_RESTART, UNIT_MARKER_NEEDS_START, UNIT_MARKER_NEEDS_STOP,
 };
-use crate::unit::types::{
+use sysa::unit::types::{
     ExecCommand, PathSection, ResourceControl, ServiceSection, ServiceType, TimerSection, UnitFile,
     UnitKind,
 };
@@ -2045,7 +2045,7 @@ fn transient_unit_from_properties(
     props: &[TransientProperty],
     sender_pid: Option<u32>,
 ) -> UnitFile {
-    use crate::unit::types::ScopeSection;
+    use sysa::unit::types::ScopeSection;
 
     let mut uf = UnitFile::new(name);
     uf.transient = true;
@@ -2423,8 +2423,8 @@ mod tests {
     };
 
     use crate::state::{StagingArea, WorkerEntry};
-    use crate::unit::types::UnitSection as LocalUnitSection;
     use sysa::ir::{UnitIR, UnitType};
+    use sysa::unit::types::UnitSection as LocalUnitSection;
 
     fn test_allocator() -> AllocatorHandle {
         let state = Arc::new(parking_lot::RwLock::new(AllocatorState::new()));

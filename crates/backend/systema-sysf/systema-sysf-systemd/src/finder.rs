@@ -4,12 +4,12 @@ use std::sync::Arc;
 use anyhow::Result;
 use async_trait::async_trait;
 
-use systema_sysf::ir::{Condition, DependencySet, TemplateInfo, UnitIR, UnitType};
+use sysa::ir::{Condition, DependencySet, TemplateInfo, UnitIR, UnitType};
 use systema_sysf::Finder;
 
-use crate::config_map;
 use crate::loader;
-use crate::types::{UnitFile, UnitKind};
+use sysa::unit::config_map;
+use sysa::unit::types::{UnitFile, UnitKind};
 
 /// Systemd implementation of the [`Finder`] trait.
 ///
@@ -524,8 +524,8 @@ mod tests {
         // Type= decides when a start job completes, so it must survive the
         // conversion into the IR instead of being re-inferred downstream.
         let mut uf = unit_file("user@.service", &[]);
-        uf.service = Some(crate::types::ServiceSection {
-            service_type: crate::types::ServiceType::NotifyReload,
+        uf.service = Some(sysa::unit::types::ServiceSection {
+            service_type: sysa::unit::types::ServiceType::NotifyReload,
             ..Default::default()
         });
         let ir = convert_unit_file(&uf);
@@ -539,8 +539,8 @@ mod tests {
     #[test]
     fn convert_unit_file_carries_dbus_bus_name() {
         let mut uf = unit_file("deepin-authenticate.service", &[]);
-        uf.service = Some(crate::types::ServiceSection {
-            service_type: crate::types::ServiceType::Dbus,
+        uf.service = Some(sysa::unit::types::ServiceSection {
+            service_type: sysa::unit::types::ServiceType::Dbus,
             bus_name: "org.deepin.dde.Authenticate1".to_string(),
             ..Default::default()
         });

@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use sysa::proto::{JobEvent, JobInfo, ListJobsResult, ResourceConfig, SocketListen, UnitSnapshot};
 
 use crate::state::{AllocatorState, Job, JobKind, JobResultKind, JobStatus};
-use crate::unit::types::ResourceControl;
+use sysa::unit::types::ResourceControl;
 
 /// Convert a parsed `ResourceControl` block into the protobuf projection.
 fn rc_to_proto(rc: &ResourceControl) -> ResourceConfig {
@@ -43,7 +43,7 @@ fn rc_to_proto(rc: &ResourceControl) -> ResourceConfig {
 }
 
 /// The resource-control block of a unit, regardless of unit kind.
-fn unit_rc(unit: &crate::unit::types::UnitFile) -> Option<&ResourceControl> {
+fn unit_rc(unit: &sysa::unit::types::UnitFile) -> Option<&ResourceControl> {
     unit.service
         .as_ref()
         .map(|s| &s.rc)
@@ -52,7 +52,7 @@ fn unit_rc(unit: &crate::unit::types::UnitFile) -> Option<&ResourceControl> {
 }
 
 /// `[Service]` projection consumed by the bridge's Service object.
-fn service_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+fn service_snapshot(unit: &sysa::unit::types::UnitFile, snap: &mut UnitSnapshot) {
     let Some(s) = unit.service.as_ref() else {
         return;
     };
@@ -64,14 +64,14 @@ fn service_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot
 }
 
 /// `[Scope]` projection consumed by the bridge's Scope object.
-fn scope_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+fn scope_snapshot(unit: &sysa::unit::types::UnitFile, snap: &mut UnitSnapshot) {
     let Some(s) = unit.scope.as_ref() else { return };
     snap.scope_timeout_stop_sec = s.timeout_stop_sec as u64;
     snap.scope_runtime_max_sec = s.runtime_max_sec as u64;
 }
 
 /// `[Mount]` projection consumed by the bridge's Mount object.
-fn mount_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+fn mount_snapshot(unit: &sysa::unit::types::UnitFile, snap: &mut UnitSnapshot) {
     let Some(m) = unit.mount.as_ref() else { return };
     snap.mount_where = m.where_.clone();
     snap.mount_what = m.what.clone();
@@ -94,7 +94,7 @@ fn parse_mode(value: &str) -> u32 {
 }
 
 /// `[Automount]` projection consumed by the bridge's Automount object.
-fn automount_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+fn automount_snapshot(unit: &sysa::unit::types::UnitFile, snap: &mut UnitSnapshot) {
     let Some(a) = unit.automount.as_ref() else {
         return;
     };
@@ -105,7 +105,7 @@ fn automount_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapsh
 }
 
 /// `[Device]` projection consumed by the bridge's Device object.
-fn device_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+fn device_snapshot(unit: &sysa::unit::types::UnitFile, snap: &mut UnitSnapshot) {
     let Some(d) = unit.device.as_ref() else {
         return;
     };
@@ -122,7 +122,7 @@ fn default_activates(name: &str) -> String {
 /// `[Timer]` projection plus the schedule the timer worker reports through
 /// `UnitStatus.extensions` (epoch seconds).
 fn timer_snapshot(
-    unit: &crate::unit::types::UnitFile,
+    unit: &sysa::unit::types::UnitFile,
     cached: Option<&crate::state::CachedUnitState>,
     snap: &mut UnitSnapshot,
 ) {
@@ -156,7 +156,7 @@ fn timer_snapshot(
 
 /// `[Socket]` projection: every configured `Listen*=` address with its
 /// socket type, plus the service the socket activates.
-fn socket_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot) {
+fn socket_snapshot(unit: &sysa::unit::types::UnitFile, snap: &mut UnitSnapshot) {
     let Some(socket) = unit.socket.as_ref() else {
         return;
     };
@@ -184,7 +184,7 @@ fn socket_snapshot(unit: &crate::unit::types::UnitFile, snap: &mut UnitSnapshot)
 }
 
 /// The `ExecReload=` command line, or empty when unset/not a service unit.
-fn exec_reload_line(unit: &crate::unit::types::UnitFile) -> String {
+fn exec_reload_line(unit: &sysa::unit::types::UnitFile) -> String {
     unit.service
         .as_ref()
         .and_then(|s| s.exec_reload.first())
@@ -198,7 +198,7 @@ fn exec_reload_line(unit: &crate::unit::types::UnitFile) -> String {
 /// (`enabled` when the coarse flag is set; otherwise `static` when nothing
 /// `enable` could act on, `indirect` when `[Install]` only carries `Also=`,
 /// `disabled` when it is installable but unlinked).
-fn unit_file_state(unit: &crate::unit::types::UnitFile) -> String {
+fn unit_file_state(unit: &sysa::unit::types::UnitFile) -> String {
     if unit.transient {
         return "transient".to_string();
     }
@@ -545,10 +545,10 @@ pub fn list_jobs_result(state: &AllocatorState) -> ListJobsResult {
 mod tests {
     use super::*;
     use crate::state::CachedUnitState;
-    use crate::unit::types::{
+    use std::collections::{HashMap, HashSet};
+    use sysa::unit::types::{
         ExecCommand, RestartPolicy, ServiceSection, ServiceType, UnitFile, UnitKind,
     };
-    use std::collections::{HashMap, HashSet};
 
     fn service_unit() -> UnitFile {
         let mut unit = UnitFile::new("sshd.service");
@@ -666,7 +666,7 @@ mod tests {
 
     #[test]
     fn mount_snapshot_maps_mount_section() {
-        use crate::unit::types::MountSection;
+        use sysa::unit::types::MountSection;
 
         let mut state = AllocatorState::new();
         let mut unit = UnitFile::new("boot.mount");
@@ -692,7 +692,7 @@ mod tests {
 
     #[test]
     fn automount_and_device_snapshots_map_their_sections() {
-        use crate::unit::types::{AutomountSection, DeviceSection};
+        use sysa::unit::types::{AutomountSection, DeviceSection};
 
         let mut state = AllocatorState::new();
         let mut automount = UnitFile::new("data.automount");
@@ -727,7 +727,7 @@ mod tests {
 
     #[test]
     fn scope_snapshot_maps_scope_section() {
-        use crate::unit::types::ScopeSection;
+        use sysa::unit::types::ScopeSection;
 
         let mut state = AllocatorState::new();
         let mut unit = UnitFile::new("session-1.scope");
@@ -929,7 +929,7 @@ mod tests {
 
     #[test]
     fn timer_and_socket_snapshots_project_schedule_and_listen_addresses() {
-        use crate::unit::types::{SocketSection, TimerSection};
+        use sysa::unit::types::{SocketSection, TimerSection};
 
         let mut state = AllocatorState::new();
         let mut timer = UnitFile::new("backup.timer");

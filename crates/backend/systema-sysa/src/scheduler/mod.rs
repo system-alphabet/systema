@@ -23,8 +23,8 @@ use crate::state::{
     JobStatus, StartLimitState,
 };
 use crate::system_states::{check_asserts, check_conditions};
-use crate::unit::types::{ExitKind, RestartPolicy, StartLimitAction, UnitFile, UnitKind};
 use sysa::proto::{UnitConfig, UnitDefineRequest, UnitDefineResult};
+use sysa::unit::types::{ExitKind, RestartPolicy, StartLimitAction, UnitFile, UnitKind};
 
 use crate::scheduler::job_type::{job_type_collapse, JobType, UnitActiveState};
 use crate::scheduler::transaction::{
@@ -3212,9 +3212,9 @@ mod tests {
 
     #[test]
     fn build_unit_config_preserves_dbus_bus_name() {
-        let mut unit = crate::unit::types::UnitFile::new("deepin-authenticate.service");
-        unit.service = Some(crate::unit::types::ServiceSection {
-            service_type: crate::unit::types::ServiceType::Dbus,
+        let mut unit = sysa::unit::types::UnitFile::new("deepin-authenticate.service");
+        unit.service = Some(sysa::unit::types::ServiceSection {
+            service_type: sysa::unit::types::ServiceType::Dbus,
             bus_name: "org.deepin.dde.Authenticate1".to_string(),
             ..Default::default()
         });
@@ -3317,7 +3317,7 @@ mod tests {
     /// `FileDescriptorName=`), the netlink fd keeps the socket unit's name.
     #[test]
     fn listener_fds_are_named_by_file_descriptor_name() {
-        use crate::unit::types::{ServiceSection, SocketSection, UnitFile};
+        use sysa::unit::types::{ServiceSection, SocketSection, UnitFile};
 
         let mut kernel = UnitFile::new("systemd-udevd-kernel.socket");
         kernel.socket = Some(SocketSection {
@@ -3642,13 +3642,13 @@ mod tests {
     #[test]
     fn test_unit_delegates() {
         let mut uf = make_unit("plain.service");
-        uf.service = Some(crate::unit::types::ServiceSection::default());
+        uf.service = Some(sysa::unit::types::ServiceSection::default());
         assert!(!unit_delegates(&uf));
         uf.service.as_mut().unwrap().rc.delegate = true;
         assert!(unit_delegates(&uf));
 
         let mut sl = make_unit("app.slice");
-        sl.slice = Some(crate::unit::types::SliceSection::default());
+        sl.slice = Some(sysa::unit::types::SliceSection::default());
         sl.slice.as_mut().unwrap().rc.delegate = true;
         assert!(unit_delegates(&sl));
 
@@ -3672,7 +3672,7 @@ mod tests {
     fn test_socket_config_service_resolution() {
         // No Service= directive: derive "foo.socket" -> "foo.service".
         let mut uf = make_unit("foo.socket");
-        uf.socket = Some(crate::unit::types::SocketSection {
+        uf.socket = Some(sysa::unit::types::SocketSection {
             listen_netlink: vec!["kobject-uevent".to_string()],
             ..Default::default()
         });
@@ -3685,7 +3685,7 @@ mod tests {
 
         // Explicit Service= wins over the derived name.
         let mut uf = make_unit("bar.socket");
-        uf.socket = Some(crate::unit::types::SocketSection {
+        uf.socket = Some(sysa::unit::types::SocketSection {
             listen_stream: vec!["22".to_string()],
             service: "custom-daemon.service".to_string(),
             ..Default::default()
@@ -3705,7 +3705,7 @@ mod tests {
     #[test]
     fn test_build_unit_config_service() {
         let mut uf = make_unit("test.service");
-        uf.service = Some(crate::unit::types::ServiceSection::default());
+        uf.service = Some(sysa::unit::types::ServiceSection::default());
         let config = build_unit_config(&uf, &HashMap::new(), "");
         let directives = sysa::ir::config::parse_json(&config.config_json).unwrap();
         assert_eq!(
@@ -3717,13 +3717,13 @@ mod tests {
     #[test]
     fn test_build_unit_config_automount_preloads_companion_mount() {
         let mut auto = make_unit("mnt-data.automount");
-        auto.automount = Some(crate::unit::types::AutomountSection {
+        auto.automount = Some(sysa::unit::types::AutomountSection {
             where_: "/mnt/data".to_string(),
             timeout_idle_sec: 60,
             ..Default::default()
         });
         let mut mount = make_unit("mnt-data.mount");
-        mount.mount = Some(crate::unit::types::MountSection {
+        mount.mount = Some(sysa::unit::types::MountSection {
             what: "/dev/sdb1".to_string(),
             where_: "/mnt/data".to_string(),
             type_: "ext4".to_string(),
@@ -4267,8 +4267,8 @@ mod tests {
         {
             let mut state = alloc.write();
             state.units.get_mut("demo.service").unwrap().service =
-                Some(crate::unit::types::ServiceSection {
-                    exec_reload: vec![crate::unit::types::ExecCommand::parse(
+                Some(sysa::unit::types::ServiceSection {
+                    exec_reload: vec![sysa::unit::types::ExecCommand::parse(
                         "/usr/bin/kill -HUP $MAINPID",
                     )],
                     ..Default::default()

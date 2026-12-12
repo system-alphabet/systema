@@ -169,8 +169,8 @@ fn job_json(j: &Job) -> Value {
 mod tests {
     use super::*;
     use crate::state::DesiredState;
-    use crate::unit::types::UnitFile;
     use std::collections::HashMap;
+    use sysa::unit::types::UnitFile;
 
     fn state_with_unit() -> AllocatorState {
         let mut units = HashMap::new();

@@ -1625,8 +1625,8 @@ fn apply_state_to_cache(entry: &mut CachedUnitState, status: &UnitStatus) {
 fn revert_cache_to_failed(state: &mut crate::state::AllocatorState, unit_name: &str) {
     let now = now_usec();
     let sub_state = match state.units.get(unit_name).map(|u| u.kind.clone()) {
-        Some(crate::unit::types::UnitKind::Target)
-        | Some(crate::unit::types::UnitKind::Device)
+        Some(sysa::unit::types::UnitKind::Target)
+        | Some(sysa::unit::types::UnitKind::Device)
         | None => "dead",
         _ => "failed",
     };
@@ -1946,11 +1946,11 @@ mod tests {
     use super::*;
 
     use crate::state::AllocatorState;
-    use crate::unit::types::UnitFile;
+    use sysa::unit::types::UnitFile;
 
     #[test]
     fn resolve_socket_service_prefers_directive() {
-        use crate::unit::types::SocketSection;
+        use sysa::unit::types::SocketSection;
 
         let state = Arc::new(parking_lot::RwLock::new(AllocatorState::new()));
         {
@@ -2014,7 +2014,7 @@ mod tests {
         let mut state = crate::state::AllocatorState::new();
         state.units.insert(
             "foo.service".to_string(),
-            crate::unit::types::UnitFile::new("foo.service"),
+            sysa::unit::types::UnitFile::new("foo.service"),
         );
         let entry = state
             .unit_states

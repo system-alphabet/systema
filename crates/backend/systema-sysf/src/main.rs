@@ -17,8 +17,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use clap::Parser;
 use sysa::finder::UnitFinder;
+use sysa::ir::UnitIR;
 use sysa::paths;
-use systema_sysf::ir::UnitIR;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tracing::{error, info, warn};
 

@@ -19,7 +19,7 @@ use anyhow::{Context, Result};
 use configparser::ini::Ini;
 use tracing::warn;
 
-use super::types::*;
+use sysa::unit::types::*;
 
 /// Parse a systemd unit file from a string, applying drop-in files from
 /// the same directory if present.
