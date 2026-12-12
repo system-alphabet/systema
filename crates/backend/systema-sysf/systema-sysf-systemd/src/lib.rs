@@ -2,12 +2,14 @@
 //!
 //! The `systema-sysf.systemd` finder executable: discovers and parses systemd
 //! unit files and converts them into the unified
-//! [`UnitIR`](systema_sysf::ir::UnitIR) representation.  Exposed as a library
-//! as well so the System Allocator can share the unit-file types it receives
-//! as IR; parsing itself stays here — System A never reads unit files.
+//! [`UnitIR`](systema_sysf::ir::UnitIR) representation.  The typed unit model
+//! it builds lives in the shared library (`sysa::unit::types`); parsing itself
+//! stays here — System A never reads unit files.
 
-pub mod config_map;
+// The typed unit model and its IR directive-map conversion live in the shared
+// library so System A can hold them without depending on a finder crate.
+pub use sysa::unit::{config_map, types};
+
 pub mod finder;
 pub mod loader;
 pub mod parser;
-pub mod types;

@@ -1,8 +1,8 @@
 //! The resource-control configuration model.
 //!
 //! [`ResourceConfig`] mirrors the `resource_control` projection of the
-//! unified [`UnitIR`](https://docs.rs/systema-sysf/latest/systema_sysf/ir/struct.ResourceControl.html)
-//! exactly: it is populated from the protobuf `ResourceConfig` message that
+//! unified `UnitIR` (`sysa::ir::ResourceControl`) exactly: it is populated from
+//! the protobuf `ResourceConfig` message that
 //! System A pushes in `UnitResourceEvent`, never parsed from unit files on
 //! disk.  String fields preserve the value as written in the unit file
 //! (`"50%"`, `"1G"`, `"0-3"`); the Linux backend normalises them when

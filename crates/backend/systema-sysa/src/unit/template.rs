@@ -54,7 +54,7 @@ pub fn materialize(allocator: &AllocatorHandle, name: &str) -> Result<bool> {
     let parameters: Vec<String> = sysa::unit_name::instance_of(&canonical)
         .into_iter()
         .collect();
-    let ir = systema_sysf::template::instantiate(&template, &canonical, &parameters);
+    let ir = sysa::unit::template::instantiate(&template, &canonical, &parameters);
     info!(
         "Instantiated '{}' from template '{}' (parameters: {:?})",
         canonical,
@@ -94,7 +94,7 @@ pub fn ensure_defined(allocator: &AllocatorHandle, name: &str) -> Result<String>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use systema_sysf::ir::{ConfigMap, TemplateInfo, UnitIR, UnitType};
+    use sysa::ir::{ConfigMap, TemplateInfo, UnitIR, UnitType};
 
     fn template_ir() -> UnitIR {
         let mut config = ConfigMap::new();

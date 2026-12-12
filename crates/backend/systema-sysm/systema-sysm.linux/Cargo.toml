@@ -18,7 +18,6 @@ path = "src/main.rs"
 # code.  `sysa` stays unconditional because the stub message itself is wrapped
 # in `sysa::l10n::t_()`, exactly like every other user-facing string.
 [target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies]
-systema-sysf = { path = "../../systema-sysf" }
 systema-sysm-common = { path = "../systema-sysm-common" }
 
 tokio.workspace = true

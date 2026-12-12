@@ -1,4 +1,4 @@
-//! Unit file types for System A.
+//! Typed unit model shared by System A and the unit finders.
 //!
 //! These mirror the relevant subset of systemd unit configuration needed for
 //! Phase 1 (service management + target activation).
@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 use serde::Serialize;
 
-use systema_sysf::ir::Condition;
+use crate::ir::Condition;
 
 /// The kind of a systemd unit.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -368,42 +368,42 @@ pub struct UnitSection {
     pub description: String,
     pub documentation: Vec<String>,
     /// Units that must be active before this unit can start.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub requires: HashSet<String>,
     /// Units that should be active before this unit starts (non-fatal).
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub wants: HashSet<String>,
     /// Units that conflict with this unit.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub conflicts: HashSet<String>,
     /// Ordering: start after these units.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub after: HashSet<String>,
     /// Ordering: start before these units.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub before: HashSet<String>,
     /// If these units are stopped, also stop this unit.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub part_of: HashSet<String>,
     /// Bind the lifecycle to these units (if they stop, stop this one).
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub binds_to: HashSet<String>,
     /// Like Requires but the dependency must already be active (not started).
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub requisite: HashSet<String>,
     /// Continuously maintain activation of these units.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub upholds: HashSet<String>,
     /// Units to activate when this unit succeeds.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub on_success: HashSet<String>,
     /// Units to activate when this unit fails.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub on_failure: HashSet<String>,
     /// Action to perform when the unit succeeds (e.g. `poweroff-force`).
     pub success_action: SuccessAction,
     /// When this unit is reloaded, also reload these units.
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub propagates_reload_to: HashSet<String>,
     /// `RequiresMountsFor=` — require every mount unit covering these paths.
     pub requires_mounts_for: Vec<String>,
@@ -560,11 +560,11 @@ impl Default for UnitSection {
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct InstallSection {
     /// Targets that want this unit (used for enable/disable).
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub wanted_by: HashSet<String>,
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub required_by: HashSet<String>,
-    #[serde(with = "crate::types::sorted_set")]
+    #[serde(with = "crate::unit::types::sorted_set")]
     pub also: HashSet<String>,
     pub alias: Vec<String>,
 }
@@ -615,6 +615,10 @@ pub struct ServiceSection {
     pub configuration_directory: Vec<String>,
     pub configuration_directory_mode: u32,
     pub pid_file: String,
+    /// `GuessMainPID=`: whether a `Type=forking` service without `PIDFile=`
+    /// may adopt a daemonized process from its cgroup.  `None` means the
+    /// directive was absent, and systemd's default (yes) applies.
+    pub guess_main_pid: Option<bool>,
     pub restart: RestartPolicy,
     pub restart_sec: u32,
     /// Effective `TimeoutStartSec=` in seconds; `None` means no start timeout
@@ -1399,7 +1403,7 @@ mod tests {
 // Serde helpers
 // ---------------------------------------------------------------------------
 
-/// `#[serde(with = "crate::types::sorted_set")]`
+/// `#[serde(with = "crate::unit::types::sorted_set")]`
 ///
 /// Serializes a `HashSet<String>` as a sorted array so that JSON/YAML dumps
 /// of the allocator cache are deterministic across runs.

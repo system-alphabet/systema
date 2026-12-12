@@ -569,15 +569,13 @@ pub async fn request_unit_definition(allocator: AllocatorHandle, missing: &[Stri
 
         // Commit the synthesized definitions through the same idempotent
         // merge as the finder path (`state.merge_units`).
-        let units: HashMap<String, systema_sysf::ir::UnitIR> =
-            serde_json::from_slice(&result.units_json).map_err(|e| {
-                anyhow::anyhow!(sysa::l10n::fmt(
-                    sysa::l10n::t_(
-                        "Failed to deserialize unit.define result from '{worker_id}': {e}"
-                    ),
-                    &[("worker_id", &worker_id.to_string()), ("e", &e.to_string())]
-                ))
-            })?;
+        let units: HashMap<String, sysa::ir::UnitIR> = serde_json::from_slice(&result.units_json)
+            .map_err(|e| {
+            anyhow::anyhow!(sysa::l10n::fmt(
+                sysa::l10n::t_("Failed to deserialize unit.define result from '{worker_id}': {e}"),
+                &[("worker_id", &worker_id.to_string()), ("e", &e.to_string())]
+            ))
+        })?;
         let (created, updated) = {
             let mut state = allocator.write();
             state.merge_units(&units).map_err(anyhow::Error::msg)?
@@ -2849,7 +2847,7 @@ fn build_unit_config(
     // The worker parses the unit's own section from the flattened directives,
     // so the allocator forwards what the finder/loader produced instead of
     // projecting it into a typed wire message.
-    let mut config = systema_sysf_systemd::config_map::to_config_map(uf);
+    let mut config = sysa::unit::config_map::to_config_map(uf);
 
     // For automount units, merge the companion `.mount` unit's directives so
     // the worker can satisfy kernel trigger requests locally (scheme A).
@@ -2865,7 +2863,7 @@ fn build_unit_config(
                 .filter(|muf| muf.kind == UnitKind::Mount)
         };
         if let Some(companion) = companion {
-            config.extend(systema_sysf_systemd::config_map::to_config_map(companion));
+            config.extend(sysa::unit::config_map::to_config_map(companion));
         }
     }
 
@@ -3194,10 +3192,10 @@ mod tests {
     use std::sync::Arc;
     use std::time::Duration;
     use sysa::ir::Condition;
+    use sysa::ir::{DependencySet, UnitIR, UnitType};
     use sysa::proto::{
         Envelope, UnitCgroupQuery, UnitCgroupResult, UnitDefineRequest, UnitDefineResult,
     };
-    use systema_sysf::ir::{DependencySet, UnitIR, UnitType};
 
     #[tokio::test(start_paused = true)]
     async fn dependency_wait_does_not_dispatch_after_arbitrary_delay() {
@@ -3233,7 +3231,7 @@ mod tests {
         );
     }
 
-    fn directive_map(entries: &[(&str, serde_json::Value)]) -> systema_sysf::ir::ConfigMap {
+    fn directive_map(entries: &[(&str, serde_json::Value)]) -> sysa::ir::ConfigMap {
         entries
             .iter()
             .map(|(key, value)| ((*key).to_string(), value.clone()))
@@ -3244,7 +3242,7 @@ mod tests {
     fn finder_path_and_socket_ir_reaches_worker_config() {
         let path_ir = UnitIR {
             id: "acpid.path".into(),
-            unit_type: Some(systema_sysf::ir::UnitType::Path),
+            unit_type: Some(sysa::ir::UnitType::Path),
             config: Some(directive_map(&[
                 ("PathExists", serde_json::json!(["/run/acpid.socket"])),
                 ("PathChanged", serde_json::json!(["/run/acpid"])),
@@ -3258,7 +3256,7 @@ mod tests {
         };
         let socket_ir = UnitIR {
             id: "udev.socket".into(),
-            unit_type: Some(systema_sysf::ir::UnitType::Socket),
+            unit_type: Some(sysa::ir::UnitType::Socket),
             config: Some(directive_map(&[
                 (
                     "ListenSequentialPacket",
@@ -3367,7 +3365,7 @@ mod tests {
     #[tokio::test]
     async fn request_unit_definition_materializes_an_instance_from_the_ir_template() {
         use crate::state::Allocator;
-        use systema_sysf::ir::TemplateInfo;
+        use sysa::ir::TemplateInfo;
 
         let allocator = Allocator::handle();
         let template = UnitIR {

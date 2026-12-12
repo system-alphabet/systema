@@ -129,9 +129,9 @@ impl<'a> Specifiers<'a> {
                 Some('n') => out.push_str(self.name),
                 Some('N') => out.push_str(self.stem),
                 Some('p') => out.push_str(self.prefix),
-                Some('P') => out.push_str(&sysa::unit_name::unescape(self.prefix)),
+                Some('P') => out.push_str(&crate::unit_name::unescape(self.prefix)),
                 Some('i') => out.push_str(self.instance),
-                Some('I') => out.push_str(&sysa::unit_name::unescape(self.instance)),
+                Some('I') => out.push_str(&crate::unit_name::unescape(self.instance)),
                 Some('%') => out.push('%'),
                 Some(other) => {
                     // Not a name-derived specifier: the producer either

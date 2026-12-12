@@ -15,7 +15,7 @@ use std::str::FromStr;
 use anyhow::Result;
 use tracing::debug;
 
-use systema_sysf::ir::{UnitIR, UnitType};
+use sysa::ir::{UnitIR, UnitType};
 
 /// Policy controlling whether System Init may drive power transitions.
 ///

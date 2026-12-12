@@ -3,13 +3,14 @@
 //! Format-agnostic finder infrastructure: the unified unit intermediate
 //! representation
 //! ([`ir`] — owned by the IPC kernel and re-exported here for path
-//! stability) and the [`Finder`] / [`FinderRegistry`]
-//! abstraction.  Format-specific finders (e.g. the systemd finder in the
+//! stability), the [`Finder`] / [`FinderRegistry`] abstraction, and the
+//! consumer-side template instantiation (re-exported from `sysa::unit`).
+//! Format-specific finders (e.g. the systemd finder in the
 //! `systema-sysf-systemd` crate) implement [`Finder`] and are discovered by
 //! the `systema-sysf` executable from the finder search paths.
 
 pub use sysa::ir;
-pub mod template;
+pub use sysa::unit::template;
 
 use std::collections::HashMap;
 use std::sync::Arc;

@@ -14,7 +14,6 @@ path = "src/main.rs"
 
 [dependencies]
 sysa = { path = "../../../libsysa" }
-systema-sysf = { path = "../../systema-sysf" }
 systema-sysm-common = { path = "../systema-sysm-common" }
 
 tokio.workspace = true

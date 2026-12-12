@@ -1785,7 +1785,7 @@ async fn manager_register_power_units(
 ) -> Result<Envelope> {
     let req = RegisterPowerUnitsRequest::decode(env.payload.as_slice())
         .context(sysa::l10n::t_("bad manager.register_power_units"))?;
-    let units: std::collections::HashMap<String, systema_sysf::ir::UnitIR> =
+    let units: std::collections::HashMap<String, sysa::ir::UnitIR> =
         serde_json::from_slice(&req.units_json)
             .context(sysa::l10n::t_("bad power units JSON payload"))?;
     info!(
@@ -2424,7 +2424,7 @@ mod tests {
 
     use crate::state::{StagingArea, WorkerEntry};
     use crate::unit::types::UnitSection as LocalUnitSection;
-    use systema_sysf::ir::{UnitIR, UnitType};
+    use sysa::ir::{UnitIR, UnitType};
 
     fn test_allocator() -> AllocatorHandle {
         let state = Arc::new(parking_lot::RwLock::new(AllocatorState::new()));

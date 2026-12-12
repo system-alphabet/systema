@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 
 use sysa::finder::UnitFinder;
-use systema_sysf::ir::{ConfigMap, UnitIR, UnitType};
+use sysa::ir::{ConfigMap, UnitIR, UnitType};
 use tracing::{info, warn};
 
 /// A single entry of the mount table in a platform-neutral form.

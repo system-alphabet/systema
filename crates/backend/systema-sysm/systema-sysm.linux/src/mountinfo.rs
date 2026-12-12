@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use anyhow::Result;
-use systema_sysf::ir::UnitIR;
+use sysa::ir::UnitIR;
 use systema_sysm_common::mount_table::{
     build_mount_unit_ir, commit_mount_units, reconcile, MountTableEntry, MountTableSnapshot,
 };

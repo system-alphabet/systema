@@ -325,7 +325,7 @@ fn handle_unit_define_envelope(env: &Envelope, event_pub: &EventPublisher) {
         }
     };
 
-    let mut units: HashMap<String, systema_sysf::ir::UnitIR> = HashMap::new();
+    let mut units: HashMap<String, sysa::ir::UnitIR> = HashMap::new();
     let mut invalid: Vec<String> = Vec::new();
     for name in &req.unit_names {
         match crate::register::synthesize_slice_chain(name) {

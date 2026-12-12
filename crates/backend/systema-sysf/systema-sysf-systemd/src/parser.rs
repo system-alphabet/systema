@@ -1626,6 +1626,9 @@ fn parse_service_section(config: &Ini, svc: &mut ServiceSection, name: &str) -> 
     };
 
     svc.remain_after_exit = get_bool(config, "service", "remainafterexit", false);
+    if config.get("service", "guessmainpid").is_some() {
+        svc.guess_main_pid = Some(get_bool(config, "service", "guessmainpid", true));
+    }
 
     let env = get_str(config, "service", "environment");
     if !env.is_empty() {

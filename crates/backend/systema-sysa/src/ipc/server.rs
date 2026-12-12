@@ -1300,7 +1300,7 @@ async fn try_finder_register(
     let name = reg_msg.name;
     info!("Finder (UID={uid}) registering units (name='{name}')");
 
-    let units: std::collections::HashMap<String, systema_sysf::ir::UnitIR> =
+    let units: std::collections::HashMap<String, sysa::ir::UnitIR> =
         serde_json::from_slice(&reg_msg.units_json).map_err(|e| {
             anyhow::anyhow!(sysa::l10n::fmt(
                 sysa::l10n::t_("Failed to deserialize UnitIR JSON: {error}"),

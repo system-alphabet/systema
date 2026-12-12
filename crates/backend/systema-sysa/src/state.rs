@@ -17,7 +17,7 @@ use tokio::sync::RwLock as TokioRwLock;
 use tracing::{debug, info, warn};
 use uuid::Uuid;
 
-use systema_sysf::ir::UnitIR;
+use sysa::ir::UnitIR;
 
 use crate::unit::types::{SliceSection, SuccessAction, UnitFile, UnitKind};
 
@@ -1206,14 +1206,14 @@ fn apply_ir_patch(ir: &UnitIR, uf: &mut UnitFile) {
     // directives present in the map are touched, so a partial commit patches
     // exactly what it carries.
     if let Some(config) = &ir.config {
-        systema_sysf_systemd::config_map::apply_config_map(uf, config);
+        sysa::unit::config_map::apply_config_map(uf, config);
     }
 }
 
 /// Convert a [`UnitIR`] into a brand-new internal [`UnitFile`] for units
 /// that do not exist in the runtime cache yet.
 ///
-/// This is the reverse of the conversion in `systema-sysf-systemd`'s finder.
+/// This is the reverse of the conversion in `sysa::unit::config_map`.
 /// Because every IR entry except `id` is optional, creating a unit requires
 /// `unit_type` to be present; a missing required field is reported as an
 /// error so the worker that submitted the IR receives the failure.
@@ -1233,8 +1233,8 @@ fn unit_file_from_ir(ir: &UnitIR) -> Result<(String, UnitFile), String> {
     Ok((uf.name.clone(), uf))
 }
 
-fn unit_kind_from_type(ty: &systema_sysf::ir::UnitType) -> UnitKind {
-    use systema_sysf::ir::UnitType;
+fn unit_kind_from_type(ty: &sysa::ir::UnitType) -> UnitKind {
+    use sysa::ir::UnitType;
     match ty {
         UnitType::Service => UnitKind::Service,
         UnitType::Target => UnitKind::Target,
@@ -1391,7 +1391,7 @@ pub fn generate_invocation_id() -> String {
 mod tests {
     use super::*;
     use std::collections::HashMap;
-    use systema_sysf::ir::{ConfigMap, DependencySet, TemplateInfo, UnitType};
+    use sysa::ir::{ConfigMap, DependencySet, TemplateInfo, UnitType};
 
     fn mount_ir(id: &str, where_: &str) -> UnitIR {
         let mut config = ConfigMap::new();
@@ -1469,13 +1469,10 @@ mod tests {
             ..Default::default()
         };
         ir.conditions = Some(vec![
-            systema_sysf::ir::Condition::from_value("PathExists", "|/dev/tpm0"),
-            systema_sysf::ir::Condition::from_value("PathExists", "|/dev/tcm0"),
+            sysa::ir::Condition::from_value("PathExists", "|/dev/tpm0"),
+            sysa::ir::Condition::from_value("PathExists", "|/dev/tcm0"),
         ]);
-        ir.asserts = Some(vec![systema_sysf::ir::Condition::from_value(
-            "PathExists",
-            "/",
-        )]);
+        ir.asserts = Some(vec![sysa::ir::Condition::from_value("PathExists", "/")]);
         stage(&mut state, vec![ir]);
 
         state.commit_staging("test").unwrap();
@@ -2360,7 +2357,7 @@ mod tests {
 
     #[test]
     fn merge_units_stores_templates_without_creating_units() {
-        use systema_sysf::ir::TemplateInfo;
+        use sysa::ir::TemplateInfo;
 
         let mut state = AllocatorState::new();
         let template = UnitIR {
@@ -2420,7 +2417,7 @@ mod tests {
 
     #[test]
     fn merge_units_skips_a_template_without_unit_type() {
-        use systema_sysf::ir::TemplateInfo;
+        use sysa::ir::TemplateInfo;
 
         let mut state = AllocatorState::new();
         let malformed = UnitIR {

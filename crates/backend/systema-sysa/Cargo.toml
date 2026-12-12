@@ -11,8 +11,6 @@ path = "src/main.rs"
 
 [dependencies]
 sysa = { path = "../../libsysa" }
-systema-sysf = { path = "../systema-sysf" }
-systema-sysf-systemd = { path = "../systema-sysf/systema-sysf-systemd" }
 
 tokio.workspace = true
 tokio-util.workspace = true
@@ -30,7 +28,6 @@ parking_lot.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-configparser.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

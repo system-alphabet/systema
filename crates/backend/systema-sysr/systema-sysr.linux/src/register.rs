@@ -18,7 +18,7 @@ use std::sync::OnceLock;
 
 use anyhow::{Context, Result};
 use sysa::finder::UnitFinder;
-use systema_sysf::ir::{DependencySet, UnitIR, UnitType};
+use sysa::ir::{DependencySet, UnitIR, UnitType};
 use tokio::sync::Mutex;
 
 /// Staging area under which System R registers its dynamic slice units.

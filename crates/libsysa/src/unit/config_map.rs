@@ -10,10 +10,10 @@
 //! Unknown keys are ignored when applying: a partial IR update only touches
 //! the directives it actually carries.
 
+use crate::ir::{config, ConfigMap};
 use serde_json::{json, Value};
-use systema_sysf::ir::{config, ConfigMap};
 
-use crate::types::{
+use crate::unit::types::{
     AutomountSection, DeviceSection, ExecCommand, MountSection, PathSection, ResourceControl,
     RestartPolicy, ScopeSection, ServiceSection, ServiceType, SocketSection, SwapSection,
     TimerSection, UnitFile, UnitKind,
@@ -124,6 +124,9 @@ fn put_service(map: &mut ConfigMap, section: &ServiceSection) {
         section.configuration_directory_mode,
     );
     put_str(map, "PIDFile", &section.pid_file);
+    if let Some(value) = section.guess_main_pid {
+        put_bool(map, "GuessMainPID", value);
+    }
     put_str(map, "Restart", section.restart.as_str());
     put_u32(map, "RestartSec", section.restart_sec);
     // `None` (no start timeout) travels as `0`, systemd's spelling of an
@@ -414,6 +417,7 @@ fn apply_service(section: &mut ServiceSection, map: &ConfigMap) {
         &mut section.configuration_directory_mode,
     );
     apply_str(map, "PIDFile", &mut section.pid_file);
+    apply_opt_bool(map, "GuessMainPID", &mut section.guess_main_pid);
     if let Some(value) = config::get_string(map, "Restart") {
         section.restart = RestartPolicy::from(value.as_str());
     }
@@ -624,6 +628,13 @@ fn apply_execs(map: &ConfigMap, key: &str, target: &mut Vec<ExecCommand>) {
 fn apply_bool(map: &ConfigMap, key: &str, target: &mut bool) {
     if map.contains_key(key) {
         *target = config::get_bool(map, key);
+    }
+}
+
+/// Apply a tri-state boolean: `None` keeps the directive's absence visible.
+fn apply_opt_bool(map: &ConfigMap, key: &str, target: &mut Option<bool>) {
+    if map.contains_key(key) {
+        *target = Some(config::get_bool(map, key));
     }
 }
 
