@@ -116,7 +116,7 @@ pub async fn register_unit_object(
         .mirror
         .read()
         .get(unit_name)
-        .map(|s| s.kind.clone())
+        .map(|unit| unit.kind().to_string())
         .unwrap_or_default();
     let path = manager::unit_object_path(unit_name);
 
@@ -468,16 +468,19 @@ pub async fn unregister_job_object(conn: &zbus::Connection, job_id: u64) {
 
 /// Best-effort helper: resolve a possibly-alias unit name to its canonical
 /// mirror name.  When the name is unknown to the mirror, ask System A for the
-/// (alias-resolved) snapshot and upsert it, falling back to the input name
+/// (alias-resolved) view and upsert it, falling back to the input name
 /// unchanged if the server cannot resolve it.
 pub async fn resolve_canonical(ctx: &BridgeContext, name: &str) -> String {
-    if let Some(snap) = ctx.mirror.read().get(name) {
-        return snap.name.clone();
+    if let Some(unit) = ctx.mirror.read().get(name) {
+        return unit.name().to_string();
     }
-    match systema_sysw_common::calls::unit_snapshot(&ctx.client, name).await {
-        Ok(snap) => {
-            ctx.mirror.write().upsert(snap.clone());
-            snap.name
+    match systema_sysw_common::calls::unit_view(&ctx.client, name).await {
+        Ok(view) => {
+            let resolved = sysa::unit::projection::UnitData::from_view(&view)
+                .map(|unit| unit.name().to_string())
+                .unwrap_or_else(|| name.to_string());
+            ctx.mirror.write().upsert(view);
+            resolved
         }
         Err(_) => name.to_string(),
     }
@@ -495,7 +498,7 @@ pub async fn ensure_unit_object(ctx: &Arc<BridgeContext>, name: &str) {
     register_unit_object(conn, ctx, &canonical).await;
 }
 
-/// Convenience: borrow a snapshot from the mirror.
-pub fn snapshot_of(ctx: &BridgeContext, name: &str) -> Option<sysa::proto::UnitSnapshot> {
+/// Convenience: borrow a decoded unit view from the mirror.
+pub fn unit_of(ctx: &BridgeContext, name: &str) -> Option<sysa::unit::projection::UnitData> {
     ctx.mirror.read().get(name).cloned()
 }

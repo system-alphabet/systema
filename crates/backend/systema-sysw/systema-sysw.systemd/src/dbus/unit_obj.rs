@@ -10,6 +10,7 @@ use zbus::OwnedObjectPath;
 
 use super::manager::{job_object_path, UnitLookupError};
 use super::BridgeContext;
+use sysa::unit::projection::UnitData;
 
 /// D-Bus object representing a single loaded unit.
 pub struct UnitObject {
@@ -31,30 +32,31 @@ impl UnitObject {
 
     #[zbus(property)]
     fn description(&self) -> String {
-        self.snapshot().description
+        self.unit().description().to_string()
     }
 
     #[zbus(property)]
     fn documentation(&self) -> Vec<String> {
-        self.snapshot().documentation
+        self.unit().documentation().to_vec()
     }
 
     #[zbus(property)]
     fn load_state(&self) -> String {
-        self.snapshot().load_state
+        self.unit().load_state().to_string()
     }
 
     #[zbus(property)]
     fn active_state(&self) -> String {
-        self.snapshot().active_state
+        self.unit().active_state().to_string()
     }
 
     #[zbus(property)]
     fn sub_state(&self) -> String {
-        if self.snapshot().sub_state.is_empty() {
+        let sub = self.unit().sub_state().to_string();
+        if sub.is_empty() {
             "dead".to_string()
         } else {
-            self.snapshot().sub_state
+            sub
         }
     }
 
@@ -65,7 +67,7 @@ impl UnitObject {
 
     #[zbus(property)]
     fn unit_file_state(&self) -> String {
-        self.snapshot().unit_file_state
+        self.unit().unit_file_state().to_string()
     }
 
     #[zbus(property)]
@@ -75,9 +77,9 @@ impl UnitObject {
 
     #[zbus(property)]
     fn fragment_path(&self) -> String {
-        let snapshot = self.snapshot();
-        if !snapshot.fragment_path.is_empty() {
-            return snapshot.fragment_path;
+        let unit = self.unit();
+        if !unit.fragment_path().is_empty() {
+            return unit.fragment_path().to_string();
         }
         for dir in sysa::paths::instance().unit_search_paths.iter() {
             let path = std::path::Path::new(dir).join(&self.unit_name);
@@ -90,9 +92,9 @@ impl UnitObject {
 
     #[zbus(property)]
     fn drop_in_paths(&self) -> Vec<String> {
-        let snapshot = self.snapshot();
-        if !snapshot.drop_in_paths.is_empty() {
-            return snapshot.drop_in_paths;
+        let unit = self.unit();
+        if !unit.drop_in_paths().is_empty() {
+            return unit.drop_in_paths().to_vec();
         }
         // SysF is replaceable and need not report the drop-ins it applied, so
         // the bridge falls back to systemd's filesystem rule.
@@ -130,7 +132,7 @@ impl UnitObject {
 
     #[zbus(property)]
     fn can_reload(&self) -> bool {
-        !self.snapshot().exec_reload.is_empty()
+        !self.unit().exec_reload_line().is_empty()
     }
 
     #[zbus(property)]
@@ -145,17 +147,17 @@ impl UnitObject {
 
     #[zbus(property)]
     fn requires(&self) -> Vec<String> {
-        self.snapshot().requires
+        self.unit().requires()
     }
 
     #[zbus(property)]
     fn wants(&self) -> Vec<String> {
-        self.snapshot().wants
+        self.unit().wants()
     }
 
     #[zbus(property)]
     fn after(&self) -> Vec<String> {
-        self.snapshot().after
+        self.unit().after()
     }
 
     #[zbus(property)]
@@ -166,7 +168,7 @@ impl UnitObject {
     /// Units activated by this timer or socket (systemd `Triggers`).
     #[zbus(property)]
     fn triggers(&self) -> Vec<String> {
-        let activates = self.snapshot().activates;
+        let activates = self.unit().activates();
         if activates.is_empty() {
             Vec::new()
         } else {
@@ -196,7 +198,7 @@ impl UnitObject {
 
     #[zbus(property)]
     fn transient(&self) -> bool {
-        self.snapshot().transient
+        self.unit().transient()
     }
 
     #[zbus(property)]
@@ -236,22 +238,22 @@ impl UnitObject {
 
     #[zbus(property)]
     fn refs(&self) -> Vec<String> {
-        self.snapshot().refs
+        self.unit().refs().to_vec()
     }
 
     #[zbus(property)]
     fn active_enter_timestamp(&self) -> u64 {
-        self.snapshot().active_enter_timestamp
+        self.unit().active_enter_timestamp()
     }
 
     #[zbus(property)]
     fn inactive_enter_timestamp(&self) -> u64 {
-        self.snapshot().inactive_enter_timestamp
+        self.unit().inactive_enter_timestamp()
     }
 
     #[zbus(property)]
     fn invocation_id(&self) -> Vec<u8> {
-        let id = self.snapshot().invocation_id;
+        let id = self.unit().invocation_id().to_string();
         uuid::Uuid::parse_str(&id)
             .map(|u| u.as_bytes().to_vec())
             .unwrap_or_else(|_| vec![0u8; 16])
@@ -599,7 +601,7 @@ impl UnitObject {
         super::manager::ManagerInterface::new(self.ctx.clone())
     }
 
-    fn snapshot(&self) -> sysa::proto::UnitSnapshot {
+    fn unit(&self) -> UnitData {
         self.ctx
             .mirror
             .read()
@@ -608,16 +610,16 @@ impl UnitObject {
             .unwrap_or_default()
     }
 
-    fn resource(&self) -> Option<sysa::proto::ResourceConfig> {
-        let snap = self.snapshot();
-        match snap.kind.as_str() {
-            "service" | "slice" | "scope" => snap.resource,
+    fn resource(&self) -> Option<sysa::unit::types::ResourceControl> {
+        let unit = self.unit();
+        match unit.kind() {
+            "service" | "slice" | "scope" => unit.resource_control().cloned(),
             _ => None,
         }
     }
 
     fn metrics(&self) -> sysa::proto::UnitCgroupMetrics {
-        self.snapshot().metrics.unwrap_or_default()
+        self.unit().metrics().cloned().unwrap_or_default()
     }
 
     fn metric(&self, key: &str) -> u64 {

@@ -14,9 +14,9 @@ use std::sync::Arc;
 pub enum EventTopic {
     /// A unit's runtime state changed (unified `unit.state_update`).
     UnitStateChange,
-    /// A unit's full snapshot changed (data = encoded `UnitSnapshot`).
+    /// A unit's full view changed (data = encoded `UnitView`).
     UnitChanged,
-    /// A unit was loaded into memory (data = encoded `UnitSnapshot`).
+    /// A unit was loaded into memory (data = encoded `UnitView`).
     UnitNew,
     /// A unit was unloaded from memory (data = encoded `UnitRemovedEvent`).
     UnitRemoved,

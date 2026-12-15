@@ -16,7 +16,7 @@ use crate::mirror::{MirrorHandle, UnitMirror};
 
 /// Prime the mirror from the initial snapshot + job listings.
 async fn seed(ctx: &Arc<dbus::BridgeContext>) -> Result<()> {
-    let units = systema_sysw_common::calls::list_snapshots(&ctx.client).await?;
+    let units = systema_sysw_common::calls::list_views(&ctx.client).await?;
     let jobs = systema_sysw_common::calls::list_jobs(&ctx.client).await?;
     info!(
         "Primed mirror from control plane: {} unit(s), {} job(s)",
@@ -83,20 +83,18 @@ async fn event_loop(ctx: Arc<dbus::BridgeContext>, mut rx: mpsc::UnboundedReceiv
         };
         match event.kind {
             ControlEventKind::UnitNew => {
-                if let Ok(snapshot) =
-                    sysa::proto::UnitSnapshot::decode(event.envelope.payload.as_slice())
-                {
-                    ctx.mirror.write().upsert(snapshot.clone());
-                    if let Some(conn) = dbus::connection(&ctx) {
-                        dbus::register_unit_object(conn, &ctx, &snapshot.name).await;
+                if let Ok(view) = sysa::proto::UnitView::decode(event.envelope.payload.as_slice()) {
+                    let name = sysa::unit::projection::UnitData::from_view(&view)
+                        .map(|unit| unit.name().to_string());
+                    ctx.mirror.write().upsert(view);
+                    if let (Some(conn), Some(name)) = (dbus::connection(&ctx), name) {
+                        dbus::register_unit_object(conn, &ctx, &name).await;
                     }
                 }
             }
             ControlEventKind::UnitChanged => {
-                if let Ok(snapshot) =
-                    sysa::proto::UnitSnapshot::decode(event.envelope.payload.as_slice())
-                {
-                    ctx.mirror.write().upsert(snapshot);
+                if let Ok(view) = sysa::proto::UnitView::decode(event.envelope.payload.as_slice()) {
+                    ctx.mirror.write().upsert(view);
                 }
             }
             ControlEventKind::UnitRemoved => {
@@ -110,12 +108,7 @@ async fn event_loop(ctx: Arc<dbus::BridgeContext>, mut rx: mpsc::UnboundedReceiv
                 if let Ok(metrics) =
                     sysa::proto::UnitCgroupMetrics::decode(event.envelope.payload.as_slice())
                 {
-                    let mut mirror = ctx.mirror.write();
-                    if let Some(snap) = mirror.get(&metrics.unit_name) {
-                        let mut snap = snap.clone();
-                        snap.metrics = Some(metrics);
-                        mirror.upsert(snap);
-                    }
+                    ctx.mirror.write().set_metrics(metrics);
                 }
             }
             ControlEventKind::JobNew => {

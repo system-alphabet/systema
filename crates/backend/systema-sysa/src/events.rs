@@ -64,7 +64,7 @@ pub async fn run(allocator: AllocatorHandle) -> Result<()> {
             let (topic, event) = match ev {
                 crate::state::JobLifecycle::Completed(completion) => {
                     let mut buf = BytesMut::new();
-                    let _ = crate::snapshot::job_completion_event(
+                    let _ = crate::views::job_completion_event(
                         completion.job_id,
                         &completion.unit_name,
                         &completion.result,
@@ -94,14 +94,14 @@ pub async fn run(allocator: AllocatorHandle) -> Result<()> {
         }
     });
 
-    // unit.new — a unit was loaded → push its full snapshot so the bridge
+    // unit.new — a unit was loaded → push its full view so the bridge
     // registers its Unit object.
     let alloc = allocator.clone();
     tokio::spawn(async move {
         while let Some(unit_name) = unit_loaded_rx.recv().await {
-            let snap = crate::snapshot::unit_snapshot(&alloc.read(), &unit_name);
+            let view = crate::views::unit_view(&alloc.read(), &unit_name);
             let mut buf = BytesMut::new();
-            let _ = snap.encode(&mut buf);
+            let _ = view.encode(&mut buf);
             dispatch_control_event(
                 &alloc,
                 sysa::event_bus::EventTopic::UnitNew,

@@ -1,7 +1,7 @@
 //! The bridge's memory-mirror of System A's unit registry.
 //!
 //! The System Wrapper keeps its own projection of unit state, primed from
-//! `list_snapshots` and kept fresh by the `unit.new` / `unit.changed` /
+//! `list_views` and kept fresh by the `unit.new` / `unit.changed` /
 //! `unit.removed` / `job.new` / `job.completed` control-port events.  All
 //! D-Bus property getters read from here — the bridge never touches the
 //! allocator, so D-Bus traffic stays completely off the workload plane.
@@ -9,13 +9,14 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use sysa::proto::{JobInfo, UnitSnapshot};
+use sysa::proto::{JobInfo, UnitCgroupMetrics, UnitView};
+use sysa::unit::projection::UnitData;
 
 pub const ROOT_SLICE_NAME: &str = "-.slice";
 
 #[derive(Default)]
 pub struct UnitMirror {
-    units: HashMap<String, UnitSnapshot>,
+    units: HashMap<String, UnitData>,
     /// Live jobs, mirroring `manager.list_jobs` (running only).
     running_jobs: Vec<JobInfo>,
 }
@@ -27,16 +28,29 @@ impl UnitMirror {
         Self::default()
     }
 
-    /// Prime the mirror from the initial snapshot/job listing.
-    pub fn seed(&mut self, units: Vec<UnitSnapshot>, jobs: Vec<JobInfo>) {
-        self.units = units.into_iter().map(|s| (s.name.clone(), s)).collect();
+    /// Prime the mirror from the initial view/job listing.
+    pub fn seed(&mut self, views: Vec<UnitView>, jobs: Vec<JobInfo>) {
+        self.units = views
+            .iter()
+            .filter_map(UnitData::from_view)
+            .map(|unit| (unit.name().to_string(), unit))
+            .collect();
         self.running_jobs = jobs;
     }
 
-    /// Apply a `unit.new` / `unit.changed` snapshot.
-    pub fn upsert(&mut self, snap: UnitSnapshot) {
-        let name = snap.name.clone();
-        self.units.insert(name, snap);
+    /// Apply a `unit.new` / `unit.changed` view.
+    pub fn upsert(&mut self, view: UnitView) {
+        if let Some(unit) = UnitData::from_view(&view) {
+            let name = unit.name().to_string();
+            self.units.insert(name, unit);
+        }
+    }
+
+    /// Replace one unit's cgroup metrics (`unit.metrics` event).
+    pub fn set_metrics(&mut self, metrics: UnitCgroupMetrics) {
+        if let Some(unit) = self.units.get_mut(&metrics.unit_name) {
+            unit.status.metrics = Some(metrics);
+        }
     }
 
     /// Apply a `unit.removed` event.
@@ -63,7 +77,7 @@ impl UnitMirror {
         self.running_jobs.retain(|j| j.job_id != job_id);
     }
 
-    pub fn get(&self, name: &str) -> Option<&UnitSnapshot> {
+    pub fn get(&self, name: &str) -> Option<&UnitData> {
         self.units.get(name)
     }
 
@@ -77,11 +91,11 @@ impl UnitMirror {
         self.units.len()
     }
 
-    /// The unit whose snapshot is currently `failed`.
+    /// The units whose view is currently `failed`.
     pub fn failed_count(&self) -> u32 {
         self.units
             .values()
-            .filter(|s| s.active_state == "failed")
+            .filter(|unit| unit.active_state() == "failed")
             .count() as u32
     }
 
@@ -96,9 +110,9 @@ impl UnitMirror {
     }
 
     pub fn find_by_pid(&self, pid: u32) -> Option<String> {
-        self.units.values().find_map(|s| {
-            if s.main_pid == pid || s.pids.contains(&pid) {
-                Some(s.name.clone())
+        self.units.values().find_map(|unit| {
+            if unit.main_pid() == pid || unit.pids().contains(&pid) {
+                Some(unit.name().to_string())
             } else {
                 None
             }
@@ -106,9 +120,9 @@ impl UnitMirror {
     }
 
     pub fn find_by_invocation(&self, invocation_id: &str) -> Option<String> {
-        self.units.values().find_map(|s| {
-            if s.invocation_id == invocation_id {
-                Some(s.name.clone())
+        self.units.values().find_map(|unit| {
+            if unit.invocation_id() == invocation_id {
+                Some(unit.name().to_string())
             } else {
                 None
             }
@@ -119,18 +133,30 @@ impl UnitMirror {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sysa::ir::{UnitIR, UnitType};
+    use sysa::proto::UnitStatus;
 
-    fn snap(name: &str) -> UnitSnapshot {
-        UnitSnapshot {
-            name: name.to_string(),
-            ..Default::default()
-        }
+    fn view(name: &str) -> UnitView {
+        UnitData::from_parts(
+            UnitIR {
+                id: name.to_string(),
+                unit_type: Some(UnitType::Service),
+                ..Default::default()
+            },
+            UnitStatus {
+                unit_name: name.to_string(),
+                load_state: "loaded".to_string(),
+                active_state: "inactive".to_string(),
+                ..Default::default()
+            },
+        )
+        .to_view()
     }
 
     #[test]
     fn seed_and_lookup() {
         let mut m = UnitMirror::new();
-        m.seed(vec![snap("a.service"), snap("b.service")], vec![]);
+        m.seed(vec![view("a.service"), view("b.service")], vec![]);
         assert_eq!(m.len(), 2);
         assert!(m.get("a.service").is_some());
         assert_eq!(m.names(), vec!["a.service", "b.service"]);
@@ -139,7 +165,7 @@ mod tests {
     #[test]
     fn upsert_remove_and_removal() {
         let mut m = UnitMirror::new();
-        m.upsert(snap("x.service"));
+        m.upsert(view("x.service"));
         assert!(m.get("x.service").is_some());
         m.remove("x.service");
         assert!(m.get("x.service").is_none());

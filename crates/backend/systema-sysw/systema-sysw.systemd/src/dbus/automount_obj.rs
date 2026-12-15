@@ -5,6 +5,7 @@ use std::sync::Arc;
 use zbus::interface;
 
 use super::BridgeContext;
+use sysa::unit::projection::UnitData;
 
 pub struct AutomountObject {
     pub ctx: Arc<BridgeContext>,
@@ -12,7 +13,7 @@ pub struct AutomountObject {
 }
 
 impl AutomountObject {
-    fn snapshot(&self) -> sysa::proto::UnitSnapshot {
+    fn unit(&self) -> UnitData {
         self.ctx
             .mirror
             .read()
@@ -26,26 +27,26 @@ impl AutomountObject {
 impl AutomountObject {
     #[zbus(property)]
     fn where_(&self) -> String {
-        self.snapshot().automount_where
+        self.unit().automount_where()
     }
 
     #[zbus(property)]
     fn extra_options(&self) -> String {
-        self.snapshot().automount_extra_options
+        self.unit().automount_extra_options()
     }
 
     #[zbus(property)]
     fn directory_mode(&self) -> u32 {
-        self.snapshot().automount_directory_mode
+        self.unit().automount_directory_mode()
     }
 
     #[zbus(property)]
     fn result(&self) -> String {
-        let snapshot = self.snapshot();
-        if let Some(result) = snapshot.extensions.get("automount_result") {
+        let unit = self.unit();
+        if let Some(result) = unit.extensions().get("automount_result") {
             return result.clone();
         }
-        if snapshot.active_state == "failed" || snapshot.extensions.contains_key("last_error") {
+        if unit.active_state() == "failed" || unit.extensions().contains_key("last_error") {
             "resources".to_string()
         } else {
             "success".to_string()
@@ -54,8 +55,8 @@ impl AutomountObject {
 
     #[zbus(property, name = "TimeoutIdleUSec")]
     fn timeout_idle_u_sec(&self) -> u64 {
-        self.snapshot()
-            .automount_timeout_idle_sec
+        self.unit()
+            .automount_timeout_idle_sec()
             .saturating_mul(1_000_000)
     }
 }

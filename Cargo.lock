@@ -1137,6 +1137,7 @@ dependencies = [
  "once_cell",
  "parking_lot",
  "prost",
+ "regex",
  "serde",
  "serde_json",
  "sysa",

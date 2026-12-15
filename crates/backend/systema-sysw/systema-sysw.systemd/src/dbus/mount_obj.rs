@@ -5,6 +5,7 @@ use std::sync::Arc;
 use zbus::interface;
 
 use super::BridgeContext;
+use sysa::unit::projection::UnitData;
 
 pub struct MountObject {
     pub ctx: Arc<BridgeContext>,
@@ -15,32 +16,32 @@ pub struct MountObject {
 impl MountObject {
     #[zbus(property)]
     fn where_(&self) -> String {
-        self.snapshot().mount_where
+        self.unit().mount_where()
     }
 
     #[zbus(property)]
     fn what(&self) -> String {
-        self.snapshot().mount_what
+        self.unit().mount_what()
     }
 
     #[zbus(property)]
     fn options(&self) -> String {
-        self.snapshot().mount_options
+        self.unit().mount_options()
     }
 
     #[zbus(property)]
     fn timeout_u_sec(&self) -> u64 {
-        self.snapshot().mount_timeout_sec as u64 * 1_000_000
+        self.unit().mount_timeout_sec() * 1_000_000
     }
 
     #[zbus(property)]
     fn control_pid(&self) -> u32 {
-        self.snapshot().main_pid
+        self.unit().main_pid()
     }
 
     #[zbus(property)]
     fn result(&self) -> String {
-        match self.snapshot().extensions.get("last_exit_code") {
+        match self.unit().extensions().get("last_exit_code") {
             Some(code) if code != "0" => "exit-code".to_string(),
             _ => "success".to_string(),
         }
@@ -58,7 +59,7 @@ impl MountObject {
 }
 
 impl MountObject {
-    fn snapshot(&self) -> sysa::proto::UnitSnapshot {
+    fn unit(&self) -> UnitData {
         self.ctx
             .mirror
             .read()

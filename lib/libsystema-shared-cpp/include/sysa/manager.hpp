@@ -8,7 +8,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
+#include <vector>
 #include <systema_shared.h>
 #include <utility>
 
@@ -31,6 +33,22 @@ struct ControlEvent
 {
     ControlEventKind kind = ControlEventKind::unit_changed;
     Bytes payload;
+};
+
+/// Filters for `ControlClient::query_units`.
+///
+/// Every populated field is ANDed; the values inside one vector are ORed.
+/// An empty vector or string imposes no restriction.  Every string is plain
+/// text, or an unanchored Rust regex when `is_regex` is true.
+struct UnitQuery
+{
+    std::vector<std::string> types;
+    std::vector<std::string> load_states;
+    std::vector<std::string> active_states;
+    std::vector<std::string> sub_states;
+    std::string name;
+    bool enabled_only = false;
+    bool is_regex = false;
 };
 
 /// Control-port client for `manager.*` on `control.socket`.
@@ -239,14 +257,47 @@ private:
     }
 
 public:
-    /// Fetch the full current unit set (protobuf `ListSnapshotsResult`).
-    [[nodiscard]] Expected<Bytes> list_snapshots() const { return take_reply(sysa_control_client_list_snapshots); }
+    /// Fetch the full current unit set (protobuf `ListViewsResult`).
+    [[nodiscard]] Expected<Bytes> list_views() const { return take_reply(sysa_control_client_list_views); }
 
-    /// Fetch one unit's snapshot (protobuf `UnitSnapshotResult`).
-    template <StringLike Name> [[nodiscard]] Expected<Bytes> unit_snapshot(Name const& name) const
+    /// Query loaded units (protobuf `QueryUnitsResult`).
+    [[nodiscard]] Expected<Bytes> query_units(UnitQuery const& query) const
+    {
+        detail::CString name{query.name};
+        detail::CStringArray types{query.types};
+        detail::CStringArray load_states{query.load_states};
+        detail::CStringArray active_states{query.active_states};
+        detail::CStringArray sub_states{query.sub_states};
+
+        SysaUnitQuery raw{};
+        raw.name = name.get();
+        raw.types = types.data();
+        raw.type_count = types.size();
+        raw.load_states = load_states.data();
+        raw.load_state_count = load_states.size();
+        raw.active_states = active_states.data();
+        raw.active_state_count = active_states.size();
+        raw.sub_states = sub_states.data();
+        raw.sub_state_count = sub_states.size();
+        raw.enabled_only = query.enabled_only ? 1 : 0;
+        raw.is_regex = query.is_regex ? 1 : 0;
+
+        detail::clear_last_error();
+        std::uint8_t* data = nullptr;
+        std::size_t size = 0;
+        const auto raw_status = sysa_control_client_query_units(handle_, &raw, &data, &size);
+        if (raw_status != SYSA_STATUS_OK)
+        {
+            return std::unexpected(detail::take_error(detail::to_status(raw_status)));
+        }
+        return Bytes{data, size};
+    }
+
+    /// Fetch one unit's view (protobuf `UnitViewResult`).
+    template <StringLike Name> [[nodiscard]] Expected<Bytes> unit_view(Name const& name) const
     {
         detail::CString name_text{name};
-        return take_named_reply(sysa_control_client_unit_snapshot, name_text.get());
+        return take_named_reply(sysa_control_client_unit_view, name_text.get());
     }
 
     /// Cancel one running job (protobuf `CancelJobResult`).

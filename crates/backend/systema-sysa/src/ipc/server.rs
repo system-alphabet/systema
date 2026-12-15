@@ -1828,12 +1828,12 @@ async fn handle_state_update(
             });
 
             // Control-plane lifecycle: a unit's state changed → push its
-            // full snapshot to control-port subscribers (the System Wrapper
+            // full view to control-port subscribers (the System Wrapper
             // bridge updates its mirror's Unit interface).
-            let snap_buf = {
+            let view_buf = {
                 let state = allocator.read();
                 let mut buf = bytes::BytesMut::new();
-                let _ = crate::snapshot::unit_snapshot(&state, &status.unit_name).encode(&mut buf);
+                let _ = crate::views::unit_view(&state, &status.unit_name).encode(&mut buf);
                 buf
             };
             dispatched.push(Event {
@@ -1841,7 +1841,7 @@ async fn handle_state_update(
                 unit_name: status.unit_name.clone(),
                 worker_id: sender.to_string(),
                 timestamp: tokio::time::Instant::now(),
-                data: bytes::Bytes::from(snap_buf),
+                data: bytes::Bytes::from(view_buf),
             });
         }
     }

@@ -341,147 +341,79 @@ message SimpleManagerResult {
 }
 
 // ──────────────────────────────────────────────────────────────────
-// Control bus: unit snapshots & queries
+// Control bus: unit views & queries
 // ──────────────────────────────────────────────────────────────────
-// One configured socket listening address (`ListenStream=`, …).
-message SocketListen {
-    // "Stream", "Datagram", "SequentialPacket", "FIFO", "Netlink" or
-    // "Special".
-    string kind = 1;
-    // Raw directive value, e.g. "/run/myapp.sock" or "22".
-    string address = 2;
+// One unit's current state: its configuration IR plus runtime status.
+//
+// The configuration is the same JSON-serialized `UnitIR` the finder/staging
+// flows exchange (description, documentation, dependencies, flattened
+// type-specific `config` directives, install info, unit-file state); the
+// runtime side is the `UnitStatus` message.  Everything a bridge needs to
+// serve `org.freedesktop.systemd1.Unit` and the per-type interfaces is
+// derivable from these two halves.
+message UnitView {
+    // JSON-serialized `UnitIR`.
+    bytes ir_json = 1;
+    // Runtime status of the unit.
+    UnitStatus status = 2;
 }
 
-// A full point-in-time snapshot of one unit's state: everything the
-// systemd1-compatible bridge needs to serve `org.freedesktop.systemd1.Unit`
-// and the per-type unit interfaces without reaching into the allocator.
-message UnitSnapshot {
-    // Canonical unit name, e.g. "sshd.service".
-    string name = 1;
-    // Unit kind, e.g. "service", "scope", "slice", "socket", "mount".
-    string kind = 2;
-    // "loaded" / "not-found".
-    string load_state = 3;
-    // Runtime active state: "active", "inactive", "activating",
-    // "deactivating", "failed".
-    string active_state = 4;
-    // Worker-reported sub-state, e.g. "running", "dead".
-    string sub_state = 5;
-    // True when the unit has no on-disk file.
-    bool transient = 6;
-    // [Unit] Description=.
-    string description = 7;
-    // [Unit] Documentation=.
-    repeated string documentation = 8;
-    // [Unit] Requires=.
-    repeated string requires = 9;
-    // [Unit] Wants=.
-    repeated string wants = 10;
-    // [Unit] After=.
-    repeated string after = 11;
-    // [Install] WantedBy= link set.
-    repeated string wanted_by = 12;
-    // [Service] ExecReload= (drives CanReload).
-    string exec_reload = 13;
-    // Main process PID of the current activation (0 = none).
-    uint32 main_pid = 14;
-    // Invocation ID of the current activation (UUID v4 string).
-    string invocation_id = 15;
-    // Active-enter timestamp (µs since Unix epoch; 0 = never).
-    uint64 active_enter_timestamp = 16;
-    // Inactive-enter timestamp (µs since Unix epoch; 0 = never).
-    uint64 inactive_enter_timestamp = 17;
-    // Worker-reported runtime extensions (e.g. "last_exit_code").
-    map<string, string> extensions = 18;
-    // PIDs wrapped by a scope unit (PIDs=).
-    repeated uint32 pids = 19;
-    // Controller of a scope unit (D-Bus name or empty).
-    string controller = 20;
-    // ID of the running job for this unit (0 = none).
-    uint64 running_job_id = 21;
-    // systemd `UnitFileState`: "enabled", "enabled-runtime", "linked",
-    // "linked-runtime", "alias", "masked", "masked-runtime", "static",
-    // "indirect", "disabled", "generated", "transient" or "not-found".
-    string unit_file_state = 22;
-    // Resource-control limits ([Service]/[Slice]/[Scope] rc projection).
-    ResourceConfig resource = 23;
-    // Latest cgroup metrics snapshot for this unit (System R).
-    UnitCgroupMetrics metrics = 24;
-    // Units that hold a reference to this one (systemd `Refs=`).
-    repeated string refs = 25;
-    // [Service] Type=, e.g. "simple", "notify", "oneshot".
-    string service_type = 26;
-    // [Service] Restart=, e.g. "no", "on-failure", "always".
-    string restart = 27;
-    // [Service] RestartSec=.
-    uint64 restart_sec = 28;
-    // [Service] NotifyAccess=, e.g. "none", "main", "all".
-    string notify_access = 29;
-    // [Service] BusName= (D-Bus activation name, may be empty).
-    string bus_name = 30;
-    // [Scope] TimeoutStopSec=.
-    uint64 scope_timeout_stop_sec = 31;
-    // [Scope] RuntimeMaxSec=.
-    uint64 scope_runtime_max_sec = 32;
-    // [Mount] Where= (mount point path).
-    string mount_where = 33;
-    // [Mount] What= (device or remote filesystem).
-    string mount_what = 34;
-    // [Mount] Options=.
-    string mount_options = 35;
-    // [Mount] TimeoutSec=.
-    uint64 mount_timeout_sec = 36;
-    // On-disk unit file path (systemd `FragmentPath`); empty for transient
-    // units.
-    string fragment_path = 37;
-    // Drop-in snippets applied on top of the unit file, in application
-    // order (systemd `DropInPaths`).
-    repeated string drop_in_paths = 38;
-    // [Timer] next elapse (µs since Unix epoch; 0 = not scheduled).
-    uint64 timer_next_elapse = 39;
-    // [Timer] last trigger (µs since Unix epoch; 0 = never).
-    uint64 timer_last_trigger = 40;
-    // Unit activated by a timer or socket (systemd `Activates=`).
-    string activates = 41;
-    // [Socket] configured listening addresses.
-    repeated SocketListen socket_listen = 42;
-    // [Automount] Where= (autofs mount point).
-    string automount_where = 43;
-    // [Automount] ExtraOptions=.
-    string automount_extra_options = 44;
-    // [Automount] DirectoryMode= as a numeric mode (default 0755).
-    uint32 automount_directory_mode = 45;
-    // [Automount] TimeoutIdleSec=.
-    uint64 automount_timeout_idle_sec = 46;
-    // [Device] SysfsPath= (fallback when the worker does not report the
-    // discovered sysfs path in `extensions["sysfs_path"]`).
-    string device_sysfs_path = 47;
-    // Runtime unit markers (systemd `Markers`): "needs-start",
-    // "needs-reload", "needs-restart" or "needs-stop".
-    repeated string markers = 48;
-}
-
-// `manager.unit_snapshot` — fetch the snapshot of one unit.
-message UnitSnapshotRequest {
+// `manager.unit_view` — fetch the view of one unit.
+message UnitViewRequest {
     string name = 1;
 }
 
-// Reply to UnitSnapshotRequest.
-message UnitSnapshotResult {
+// Reply to UnitViewRequest.
+message UnitViewResult {
     bool success = 1;
     string message = 2;
-    UnitSnapshot unit = 3;
+    UnitView unit = 3;
 }
 
-// `manager.list_snapshots` — fetch snapshots of every loaded unit (used by
-// a bridge to prime its local mirror on connect).
-message ListSnapshotsRequest {}
+// `manager.list_views` — fetch views of every loaded unit (used by a bridge
+// to prime its local mirror on connect).
+message ListViewsRequest {}
 
-// Reply to ListSnapshotsRequest.
-message ListSnapshotsResult {
+// Reply to ListViewsRequest.
+message ListViewsResult {
     bool success = 1;
     string message = 2;
-    repeated UnitSnapshot units = 3;
+    repeated UnitView units = 3;
+}
+
+// Filter for QueryUnitsRequest.  Every populated field is ANDed; the values
+// inside one repeated field are ORed.  An empty field imposes no restriction.
+// `is_regex` selects how every string value in this message is interpreted.
+message UnitQuery {
+    // Unit type strings ("service", "socket", ...).
+    repeated string types = 1;
+    // LoadState values ("loaded", "not-found", ...).
+    repeated string load_states = 2;
+    // ActiveState values ("active", "inactive", "failed", ...).
+    repeated string active_states = 3;
+    // SubState values ("running", "dead", "listening", ...).
+    repeated string sub_states = 4;
+    // Unit name filter matched against the canonical unit name.  Empty
+    // disables the filter.
+    string name = 5;
+    // Restrict to units whose unit file is enabled.
+    bool enabled_only = 6;
+    // When true, every string value above is an unanchored Rust regex matched
+    // with its own case rules; when false, every value is plain text matched
+    // case-insensitively.
+    bool is_regex = 7;
+}
+
+// `manager.query_units` — filtered views of loaded units.
+message QueryUnitsRequest {
+    UnitQuery query = 1;
+}
+
+// Reply to QueryUnitsRequest, in canonical-name order.
+message QueryUnitsResult {
+    bool success = 1;
+    string message = 2;
+    repeated UnitView units = 3;
 }
 
 // One running (or recently finished) job, for `manager.list_jobs`.

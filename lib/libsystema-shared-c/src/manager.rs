@@ -14,7 +14,8 @@ use systema_shared::manager::{ControlClient, ControlEventKind, ControlEventStrea
 use systema_shared::proto::{
     CancelJobRequest, ClearJobsRequest, EnqueueJobRequest, EnqueueMarkedJobsRequest, GetJobRequest,
     GetUnitByInvocationRequest, GetUnitByPidRequest, JobOrderRequest, ListJobsRequest,
-    ListSnapshotsRequest, LoadUnitRequest, SetUnitMarkersRequest, UnitSnapshotRequest,
+    ListViewsRequest, LoadUnitRequest, QueryUnitsRequest, SetUnitMarkersRequest, UnitQuery,
+    UnitViewRequest,
 };
 use tokio::sync::Mutex;
 
@@ -50,9 +51,9 @@ const INDEFINITE_WAIT: Duration = Duration::from_secs(365 * 24 * 60 * 60);
 #[repr(C)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum SysaControlEventKind {
-    /// Full `UnitSnapshot`; the unit's configuration or active state changed.
+    /// Full `UnitView`; the unit's configuration or active state changed.
     UnitChanged = 0,
-    /// Full `UnitSnapshot`; a unit was loaded into memory.
+    /// Full `UnitView`; a unit was loaded into memory.
     UnitNew = 1,
     /// `UnitRemovedEvent`; a unit was unloaded / removed from memory.
     UnitRemoved = 2,
@@ -82,6 +83,29 @@ pub struct SysaControlClient {
     client: Arc<ControlClient>,
     events: Arc<Mutex<ControlEventStream>>,
     flavor: CString,
+}
+
+/// Filters for [`sysa_control_client_query_units`].
+///
+/// Every populated field is ANDed; the values inside one array are ORed.
+/// Empty arrays and a null or empty `name` impose no restriction.  Every
+/// string is plain text, or an unanchored Rust regex when `is_regex` is
+/// nonzero.  All pointers are borrowed for the duration of the call.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct SysaUnitQuery {
+    pub name: *const c_char,
+    pub types: *const *const c_char,
+    pub type_count: usize,
+    pub load_states: *const *const c_char,
+    pub load_state_count: usize,
+    pub active_states: *const *const c_char,
+    pub active_state_count: usize,
+    pub sub_states: *const *const c_char,
+    pub sub_state_count: usize,
+    pub enabled_only: u8,
+    /// Nonzero: every string above is a Rust regex.
+    pub is_regex: u8,
 }
 
 /// What one `next_event` call observed.
@@ -386,9 +410,9 @@ pub extern "C" fn sysa_control_client_reload_or_restart(
     )
 }
 
-/// Fetch the full current unit set (protobuf `ListSnapshotsResult`).
+/// Fetch the full current unit set (protobuf `ListViewsResult`).
 #[no_mangle]
-pub extern "C" fn sysa_control_client_list_snapshots(
+pub extern "C" fn sysa_control_client_list_views(
     client: *const SysaControlClient,
     out: *mut *mut u8,
     out_len: *mut usize,
@@ -403,16 +427,82 @@ pub extern "C" fn sysa_control_client_list_snapshots(
             out_len,
             raw_call(
                 handle,
-                "manager.list_snapshots",
-                ListSnapshotsRequest::default().encode_to_vec(),
+                "manager.list_views",
+                ListViewsRequest::default().encode_to_vec(),
             ),
         )
     })
 }
 
-/// Fetch one unit's snapshot (protobuf `UnitSnapshotResult`).
+/// Query loaded units (protobuf `QueryUnitsResult`).
 #[no_mangle]
-pub extern "C" fn sysa_control_client_unit_snapshot(
+pub extern "C" fn sysa_control_client_query_units(
+    client: *const SysaControlClient,
+    query: *const SysaUnitQuery,
+    out: *mut *mut u8,
+    out_len: *mut usize,
+) -> SysaStatus {
+    ffi_try!(SysaStatus::Internal, {
+        if client.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "client is null");
+        }
+        if query.is_null() {
+            return crate::error::fail(SysaStatus::InvalidArgument, "query is null");
+        }
+        let query = unsafe { &*query };
+        let name = if query.name.is_null() {
+            String::new()
+        } else {
+            match unsafe { crate::ffi::require_str(query.name, "name") } {
+                Ok(value) => value.to_string(),
+                Err(status) => return status,
+            }
+        };
+        let types = match read_string_array(query.types, query.type_count, "types") {
+            Ok(values) => values,
+            Err(status) => return status,
+        };
+        let load_states =
+            match read_string_array(query.load_states, query.load_state_count, "load_states") {
+                Ok(values) => values,
+                Err(status) => return status,
+            };
+        let active_states = match read_string_array(
+            query.active_states,
+            query.active_state_count,
+            "active_states",
+        ) {
+            Ok(values) => values,
+            Err(status) => return status,
+        };
+        let sub_states =
+            match read_string_array(query.sub_states, query.sub_state_count, "sub_states") {
+                Ok(values) => values,
+                Err(status) => return status,
+            };
+        let request = QueryUnitsRequest {
+            query: Some(UnitQuery {
+                types,
+                load_states,
+                active_states,
+                sub_states,
+                name,
+                enabled_only: query.enabled_only != 0,
+                is_regex: query.is_regex != 0,
+            }),
+        };
+        let handle = unsafe { &*client };
+        write_reply(
+            out,
+            out_len,
+            raw_call(handle, "manager.query_units", request.encode_to_vec()),
+        )
+    })
+}
+
+/// Fetch one unit's view (protobuf `UnitViewResult`).
+#[no_mangle]
+pub extern "C" fn sysa_control_client_unit_view(
     client: *const SysaControlClient,
     name: *const c_char,
     out: *mut *mut u8,
@@ -426,12 +516,12 @@ pub extern "C" fn sysa_control_client_unit_snapshot(
             Ok(value) => value.to_string(),
             Err(status) => return status,
         };
-        let request = UnitSnapshotRequest { name };
+        let request = UnitViewRequest { name };
         let handle = unsafe { &*client };
         write_reply(
             out,
             out_len,
-            raw_call(handle, "manager.unit_snapshot", request.encode_to_vec()),
+            raw_call(handle, "manager.unit_view", request.encode_to_vec()),
         )
     })
 }

@@ -278,6 +278,9 @@ pub struct UnitIR {
     pub unit_type: Option<UnitType>,
     /// Human-readable description.
     pub description: Option<String>,
+    /// `[Unit] Documentation=` entries, in file order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub documentation: Vec<String>,
     /// Source format, e.g. "systemd", "sysv", "openrc", "runit".
     pub source_format: Option<String>,
     /// The file path this unit was loaded from, if applicable.

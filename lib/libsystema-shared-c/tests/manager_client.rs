@@ -15,15 +15,32 @@ use systema_shared::ipc::{
 use systema_shared::proto::{
     CancelJobResult, EnqueueJobRequest, EnqueueJobResult, EnqueueJobUnitResult,
     EnqueueMarkedJobsResult, GetJobResult, IpcVersionRequest, IpcVersionResult, JobEvent, JobInfo,
-    JobOrderResult, ListJobsResult, ListSnapshotsResult, ManagerHelloRequest, ManagerHelloResult,
-    SetUnitMarkersResult, SimpleManagerResult, UnitSnapshot,
+    JobOrderResult, ListJobsResult, ListViewsResult, ManagerHelloRequest, ManagerHelloResult,
+    SetUnitMarkersResult, SimpleManagerResult, UnitStatus, UnitView,
 };
+
+fn test_view(name: &str, active_state: &str) -> UnitView {
+    let ir = systema_shared::ir::UnitIR {
+        id: name.to_string(),
+        unit_type: Some(systema_shared::ir::UnitType::Service),
+        ..Default::default()
+    };
+    UnitView {
+        ir_json: serde_json::to_vec(&ir).unwrap(),
+        status: Some(UnitStatus {
+            unit_name: name.to_string(),
+            load_state: "loaded".to_string(),
+            active_state: active_state.to_string(),
+            ..Default::default()
+        }),
+    }
+}
 use systema_shared_c::manager::{
     sysa_control_client_call, sysa_control_client_cancel_job, sysa_control_client_clear_jobs,
     sysa_control_client_enqueue, sysa_control_client_enqueue_marked_jobs,
     sysa_control_client_flavor, sysa_control_client_free, sysa_control_client_get_job,
     sysa_control_client_get_job_after, sysa_control_client_get_job_before,
-    sysa_control_client_list_snapshots, sysa_control_client_new, sysa_control_client_next_event,
+    sysa_control_client_list_views, sysa_control_client_new, sysa_control_client_next_event,
     sysa_control_client_reload, sysa_control_client_reload_or_restart, sysa_control_client_restart,
     sysa_control_client_set_unit_markers, sysa_control_client_start, sysa_control_client_stop,
     sysa_control_client_try_restart, SysaControlClient, SysaControlEventKind,
@@ -159,20 +176,15 @@ async fn serve_manager(listener: tokio::net::UnixListener) {
                     .await;
                 }
             }
-            "manager.list_snapshots" => {
+            "manager.list_views" => {
                 reply(
                     &mut framed,
                     env.request_id,
-                    "manager.list_snapshots.result",
-                    ListSnapshotsResult {
+                    "manager.list_views.result",
+                    ListViewsResult {
                         success: true,
                         message: String::new(),
-                        units: vec![UnitSnapshot {
-                            name: "sshd.service".to_string(),
-                            kind: "service".to_string(),
-                            active_state: "active".to_string(),
-                            ..Default::default()
-                        }],
+                        units: vec![test_view("sshd.service", "active")],
                     },
                 )
                 .await;
@@ -372,12 +384,17 @@ fn control_client_round_trips_and_streams_events() {
     let mut out = ptr::null_mut();
     let mut len = 0usize;
     assert_eq!(
-        sysa_control_client_list_snapshots(client, &mut out, &mut len),
+        sysa_control_client_list_views(client, &mut out, &mut len),
         SysaStatus::Ok
     );
-    let snapshots = ListSnapshotsResult::decode(take_bytes(out, len).as_slice()).unwrap();
-    assert_eq!(snapshots.units.len(), 1);
-    assert_eq!(snapshots.units[0].name, "sshd.service");
+    let views = ListViewsResult::decode(take_bytes(out, len).as_slice()).unwrap();
+    assert_eq!(views.units.len(), 1);
+    let ir: systema_shared::ir::UnitIR = serde_json::from_slice(&views.units[0].ir_json).unwrap();
+    assert_eq!(ir.id, "sshd.service");
+    assert_eq!(
+        views.units[0].status.as_ref().unwrap().active_state,
+        "active"
+    );
 
     // With no further events, a bounded wait reports a timeout.
     let mut kind = SysaControlEventKind::UnitChanged;

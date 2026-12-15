@@ -5,6 +5,7 @@ use std::sync::Arc;
 use zbus::interface;
 
 use super::BridgeContext;
+use sysa::unit::projection::UnitData;
 
 pub struct ScopeObject {
     pub ctx: Arc<BridgeContext>,
@@ -15,22 +16,22 @@ pub struct ScopeObject {
 impl ScopeObject {
     #[zbus(property)]
     fn controller(&self) -> String {
-        self.snapshot().controller
+        self.unit().controller().to_string()
     }
 
     #[zbus(property)]
     fn timeout_stop_usec(&self) -> u64 {
-        self.snapshot().scope_timeout_stop_sec as u64 * 1_000_000
+        self.unit().scope_timeout_stop_sec() * 1_000_000
     }
 
     #[zbus(property)]
     fn runtime_max_usec(&self) -> u64 {
-        self.snapshot().scope_runtime_max_sec as u64 * 1_000_000
+        self.unit().scope_runtime_max_sec() * 1_000_000
     }
 
     #[zbus(property)]
     fn result(&self) -> String {
-        match self.snapshot().extensions.get("last_exit_code") {
+        match self.unit().extensions().get("last_exit_code") {
             Some(code) if code != "0" => "exit-code".to_string(),
             _ => "success".to_string(),
         }
@@ -56,7 +57,7 @@ impl ScopeObject {
 }
 
 impl ScopeObject {
-    fn snapshot(&self) -> sysa::proto::UnitSnapshot {
+    fn unit(&self) -> UnitData {
         self.ctx
             .mirror
             .read()

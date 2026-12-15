@@ -23,8 +23,9 @@ use sysa::proto::{
     EnqueueMarkedJobsRequest, EnqueueMarkedJobsResult, GetJobRequest, GetJobResult, JobInfo,
     JobOrderRequest, JobOrderResult, LoadUnitRequest, LoadUnitResult, RefUnitRequest,
     RefUnitResult, ResetFailedRequest, ResetFailedUnitRequest, SimpleManagerResult,
-    TransientProperty, TransientUnitRequest, UnitSnapshot,
+    TransientProperty, TransientUnitRequest,
 };
+use sysa::unit::projection::UnitData;
 
 // --------------------------------------------------------------------------
 // Helper: D-Bus path encoding
@@ -408,8 +409,9 @@ pub(crate) async fn waiting_jobs(
 /// (path, state) with state "enabled"/"disabled"/"static" etc.
 type UnitFileInfo = (String, String);
 
-fn unit_info_entry(snap: &UnitSnapshot) -> UnitInfo {
-    let job = (snap.running_job_id != 0).then_some(snap.running_job_id);
+fn unit_info_entry(unit: &UnitData) -> UnitInfo {
+    let running_job = unit.running_job_id();
+    let job = (running_job != 0).then_some(running_job);
     let (job_id, job_type) = job
         .filter(|id| *id <= u32::MAX as u64)
         .map(|id| (id as u32, String::new()))
@@ -420,17 +422,17 @@ fn unit_info_entry(snap: &UnitSnapshot) -> UnitInfo {
         OwnedObjectPath::try_from("/").unwrap()
     };
     (
-        snap.name.clone(),
-        snap.description.clone(),
-        snap.load_state.clone(),
-        snap.active_state.clone(),
-        if snap.sub_state.is_empty() {
+        unit.name().to_string(),
+        unit.description().to_string(),
+        unit.load_state().to_string(),
+        unit.active_state().to_string(),
+        if unit.sub_state().is_empty() {
             "dead".to_string()
         } else {
-            snap.sub_state.clone()
+            unit.sub_state().to_string()
         },
         String::new(),
-        unit_object_path(&snap.name),
+        unit_object_path(unit.name()),
         job_id,
         job_type,
         job_path,
@@ -851,7 +853,7 @@ impl ManagerInterface {
             .mirror
             .read()
             .get(&name)
-            .map(|snapshot| snapshot.load_state == "loaded")
+            .map(|unit| unit.load_state() == "loaded")
             .unwrap_or(false);
         if loaded {
             super::ensure_unit_object(&self.ctx, &name).await;
@@ -863,9 +865,9 @@ impl ManagerInterface {
         // starting it, so `status` behaves like it does under systemd.  The
         // fresh snapshot replaces the `not-found` one before the object is
         // registered, otherwise its properties would lie.
-        match systema_sysw_common::calls::load_unit_snapshot(&self.ctx.client, &name).await {
-            Ok((load, snapshot)) => {
-                self.ctx.mirror.write().upsert(snapshot);
+        match systema_sysw_common::calls::load_unit_view(&self.ctx.client, &name).await {
+            Ok((load, view)) => {
+                self.ctx.mirror.write().upsert(view);
                 super::ensure_unit_object(&self.ctx, &load.name).await;
                 Ok(unit_object_path(&load.name))
             }
@@ -949,7 +951,7 @@ impl ManagerInterface {
             .mirror
             .read()
             .get(&name)
-            .map(|snapshot| invocation_id_bytes(&snapshot.invocation_id))
+            .map(|unit| invocation_id_bytes(unit.invocation_id()))
             .unwrap_or_else(|| vec![0; 16]);
         // systemd re-checks the PIDFD after the lookup and reports a vanished
         // process instead of answering with a stale unit.
@@ -1388,8 +1390,8 @@ impl ManagerInterface {
         let mut result = Vec::new();
         for name in names {
             let canonical = super::resolve_canonical(&self.ctx, &name).await;
-            if let Some(snap) = super::snapshot_of(&self.ctx, &canonical) {
-                result.push(unit_info_entry(&snap));
+            if let Some(unit) = super::unit_of(&self.ctx, &canonical) {
+                result.push(unit_info_entry(&unit));
             }
         }
         Ok(result)
@@ -1481,14 +1483,14 @@ impl ManagerInterface {
             .names()
             .iter()
             .filter_map(|n| mirror.get(n))
-            .map(|snap| {
+            .map(|unit| {
                 (
                     format!(
                         "{}/{}",
                         sysa::paths::instance().systemd_lib_unit_dir,
-                        snap.name
+                        unit.name()
                     ),
-                    snap.unit_file_state.clone(),
+                    unit.unit_file_state().to_string(),
                 )
             })
             .collect();
@@ -1510,23 +1512,23 @@ impl ManagerInterface {
             .names()
             .iter()
             .filter_map(|n| mirror.get(n))
-            .filter(|snap| {
-                if !states.is_empty() && !states.iter().any(|s| s == &snap.unit_file_state) {
+            .filter(|unit| {
+                if !states.is_empty() && !states.iter().any(|s| s == unit.unit_file_state()) {
                     return false;
                 }
-                if !patterns.is_empty() && !patterns.iter().any(|p| matches_glob(p, &snap.name)) {
+                if !patterns.is_empty() && !patterns.iter().any(|p| matches_glob(p, unit.name())) {
                     return false;
                 }
                 true
             })
-            .map(|snap| {
+            .map(|unit| {
                 (
                     format!(
                         "{}/{}",
                         sysa::paths::instance().systemd_lib_unit_dir,
-                        snap.name
+                        unit.name()
                     ),
-                    snap.unit_file_state.clone(),
+                    unit.unit_file_state().to_string(),
                 )
             })
             .collect();
@@ -1541,8 +1543,8 @@ impl ManagerInterface {
             .and_then(|n| n.to_str())
             .unwrap_or(file);
         let mirror = self.ctx.mirror.read();
-        if let Some(snap) = mirror.get(base) {
-            return Ok(snap.unit_file_state.clone());
+        if let Some(unit) = mirror.get(base) {
+            return Ok(unit.unit_file_state().to_string());
         }
         // Not in the mirror — decide the state from the filesystem layout
         // alone.  This is where masked units (skipped by the Finder), aliases
@@ -1565,10 +1567,10 @@ impl ManagerInterface {
     ) -> zbus::fdo::Result<Vec<(String, u32, String)>> {
         debug!("D-Bus GetUnitProcesses: unit={}", name);
         let mirror = self.ctx.mirror.read();
-        let Some(snap) = mirror.get(name) else {
+        let Some(unit) = mirror.get(name) else {
             return Ok(Vec::new());
         };
-        let Some(metrics) = &snap.metrics else {
+        let Some(metrics) = unit.metrics() else {
             return Ok(Vec::new());
         };
         let cgroup_path = metrics.control_group.trim_end_matches('/');
@@ -2565,17 +2567,26 @@ mod tests {
     }
 
     #[test]
-    fn unit_info_from_snapshot_defaults() {
-        let snap = UnitSnapshot {
-            name: "foo.service".to_string(),
-            description: "Foo".to_string(),
-            load_state: "loaded".to_string(),
-            active_state: "active".to_string(),
-            sub_state: "running".to_string(),
-            running_job_id: 42,
-            ..Default::default()
-        };
-        let info = unit_info_entry(&snap);
+    fn unit_info_from_view_defaults() {
+        use sysa::ir::{UnitIR, UnitType};
+        use sysa::proto::UnitStatus;
+        let unit = UnitData::from_parts(
+            UnitIR {
+                id: "foo.service".to_string(),
+                unit_type: Some(UnitType::Service),
+                description: Some("Foo".to_string()),
+                ..Default::default()
+            },
+            UnitStatus {
+                unit_name: "foo.service".to_string(),
+                load_state: "loaded".to_string(),
+                active_state: "active".to_string(),
+                sub_state: "running".to_string(),
+                running_job_id: 42,
+                ..Default::default()
+            },
+        );
+        let info = unit_info_entry(&unit);
         assert_eq!(info.0, "foo.service");
         assert_eq!(info.1, "Foo");
         assert_eq!(info.2, "loaded");

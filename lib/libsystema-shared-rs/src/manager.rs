@@ -8,7 +8,7 @@
 //! Reconnection is the caller's job: [`ControlClient::connect`] returns an
 //! error when the session cannot be established, and the event stream /
 //! pending RPCs fail closed once the peer disconnects so the flavor can
-//! reconnect and rebuild its mirror from `list_snapshots`.
+//! reconnect and rebuild its mirror from `list_views`.
 //!
 //! The socket path is a parameter instead of being discovered here: the
 //! path registry lives in `sysa`, which depends on this crate, so the crate
@@ -38,9 +38,9 @@ use crate::proto::{
 /// The well-known event methods System A pushes to control sessions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ControlEventKind {
-    /// Full `UnitSnapshot`; the unit's configuration or active state changed.
+    /// Full `UnitView`; the unit's configuration or active state changed.
     UnitChanged,
-    /// Full `UnitSnapshot`; a unit was loaded into memory.
+    /// Full `UnitView`; a unit was loaded into memory.
     UnitNew,
     /// `UnitRemovedEvent`; a unit was unloaded / removed from memory.
     UnitRemoved,
@@ -509,41 +509,66 @@ pub mod calls {
 
     use crate::proto::{
         GetUnitByInvocationRequest, GetUnitByPidRequest, GetUnitByPidResult, JobInfo,
-        ListJobsRequest, ListJobsResult, ListSnapshotsRequest, ListSnapshotsResult,
-        LoadUnitRequest, LoadUnitResult, UnitSnapshot, UnitSnapshotRequest, UnitSnapshotResult,
+        ListJobsRequest, ListJobsResult, ListViewsRequest, ListViewsResult, LoadUnitRequest,
+        LoadUnitResult, QueryUnitsRequest, QueryUnitsResult, UnitView, UnitViewRequest,
+        UnitViewResult,
     };
 
     use super::ControlClient;
 
     /// Fetch the full current unit set (initial mirror population).
-    pub async fn list_snapshots(client: &ControlClient) -> Result<Vec<UnitSnapshot>> {
-        let reply: ListSnapshotsResult = client
-            .call("manager.list_snapshots", &ListSnapshotsRequest::default())
+    pub async fn list_views(client: &ControlClient) -> Result<Vec<UnitView>> {
+        let reply: ListViewsResult = client
+            .call("manager.list_views", &ListViewsRequest::default())
             .await?;
         if !reply.success {
-            anyhow::bail!("list_snapshots: {}", reply.message);
+            anyhow::bail!("list_views: {}", reply.message);
         }
         Ok(reply.units)
     }
 
-    /// Fetch one unit's snapshot without loading it.  This also resolves
-    /// alias names server-side (the returned snapshot carries the canonical
-    /// name).
-    pub async fn unit_snapshot(client: &ControlClient, name: &str) -> Result<UnitSnapshot> {
-        let reply: UnitSnapshotResult = client
+    /// Query loaded units with `query` and return the matching views in
+    /// canonical-name order.
+    ///
+    /// Every populated field is ANDed and the values inside one repeated
+    /// field are ORed.  With `is_regex` every value is a Rust regex,
+    /// otherwise it is plain text; an invalid regex surfaces as an error
+    /// (the server answers with `manager.error`).
+    pub async fn query_units(
+        client: &ControlClient,
+        query: &crate::proto::UnitQuery,
+    ) -> Result<Vec<UnitView>> {
+        let reply: QueryUnitsResult = client
             .call(
-                "manager.unit_snapshot",
-                &UnitSnapshotRequest {
+                "manager.query_units",
+                &QueryUnitsRequest {
+                    query: Some(query.clone()),
+                },
+            )
+            .await?;
+        if !reply.success {
+            anyhow::bail!("query_units: {}", reply.message);
+        }
+        Ok(reply.units)
+    }
+
+    /// Fetch one unit's view without loading it.  This also resolves alias
+    /// names server-side (the returned IR carries the canonical id).
+    pub async fn unit_view(client: &ControlClient, name: &str) -> Result<UnitView> {
+        let reply: UnitViewResult = client
+            .call(
+                "manager.unit_view",
+                &UnitViewRequest {
                     name: name.to_string(),
                 },
             )
             .await?;
         if !reply.success {
-            anyhow::bail!("unit_snapshot {name}: {}", reply.message);
+            anyhow::bail!("unit_view {name}: {}", reply.message);
         }
         reply
             .unit
-            .ok_or_else(|| anyhow::anyhow!("unit_snapshot {name}: no unit in reply"))
+            .ok_or_else(|| anyhow::anyhow!("unit_view {name}: no unit in reply"))
     }
 
     /// Current running jobs, for mirror seeding and `ListJobs`.
@@ -557,11 +582,11 @@ pub mod calls {
         Ok(reply.jobs)
     }
 
-    /// Confirm a unit is registered and fetch its snapshot.
-    pub async fn load_unit_snapshot(
+    /// Confirm a unit is registered and fetch its view.
+    pub async fn load_unit_view(
         client: &ControlClient,
         name: &str,
-    ) -> Result<(LoadUnitResult, UnitSnapshot)> {
+    ) -> Result<(LoadUnitResult, UnitView)> {
         let load: LoadUnitResult = client
             .call(
                 "manager.load_unit",
@@ -573,17 +598,17 @@ pub mod calls {
         if !load.success {
             anyhow::bail!("load_unit {name}: {}", load.message);
         }
-        let snap: UnitSnapshotResult = client
+        let reply: UnitViewResult = client
             .call(
-                "manager.unit_snapshot",
-                &UnitSnapshotRequest {
+                "manager.unit_view",
+                &UnitViewRequest {
                     name: name.to_string(),
                 },
             )
             .await?;
-        let unit = snap
+        let unit = reply
             .unit
-            .ok_or_else(|| anyhow::anyhow!("unit_snapshot {name}: no unit"))?;
+            .ok_or_else(|| anyhow::anyhow!("unit_view {name}: no unit"))?;
         Ok((load, unit))
     }
 
@@ -623,9 +648,26 @@ mod tests {
     use super::*;
     use crate::ipc::{make_envelope, recv_envelope, send_envelope};
     use crate::proto::{
-        EnqueueJobRequest, EnqueueJobResult, JobEvent, ListSnapshotsResult, ManagerHelloResult,
-        SimpleManagerResult, UnitSnapshot,
+        EnqueueJobRequest, EnqueueJobResult, JobEvent, ListViewsResult, ManagerHelloResult,
+        SimpleManagerResult, UnitStatus, UnitView,
     };
+
+    fn test_view(name: &str, active_state: &str) -> UnitView {
+        let ir = crate::ir::UnitIR {
+            id: name.to_string(),
+            unit_type: Some(crate::ir::UnitType::Service),
+            ..Default::default()
+        };
+        UnitView {
+            ir_json: serde_json::to_vec(&ir).unwrap(),
+            status: Some(UnitStatus {
+                unit_name: name.to_string(),
+                load_state: "loaded".to_string(),
+                active_state: active_state.to_string(),
+                ..Default::default()
+            }),
+        }
+    }
 
     /// Minimal in-test control-bus server: performs the hello handshake,
     /// answers `manager.*` RPCs, and emits pre-scripted event envelopes.
@@ -696,22 +738,17 @@ mod tests {
                             send_envelope(&mut self.framed, &event).await?;
                         }
                     }
-                    "manager.list_snapshots" => {
-                        let reply = ListSnapshotsResult {
+                    "manager.list_views" => {
+                        let reply = ListViewsResult {
                             success: true,
                             message: String::new(),
-                            units: vec![UnitSnapshot {
-                                name: "sshd.service".to_string(),
-                                kind: "service".to_string(),
-                                active_state: "active".to_string(),
-                                ..Default::default()
-                            }],
+                            units: vec![test_view("sshd.service", "active")],
                         };
                         let reply = make_envelope(
                             env.request_id,
                             "system-a",
                             "mock-server",
-                            "manager.list_snapshots.result",
+                            "manager.list_views.result",
                             reply,
                         )?;
                         send_envelope(&mut self.framed, &reply).await?;
@@ -875,10 +912,11 @@ mod tests {
 
         // manager.hello handshake succeeded during connect; now exercise an
         // RPC through the same framed pair.
-        let snaps = calls::list_snapshots(&client).await.unwrap();
-        assert_eq!(snaps.len(), 1);
-        assert_eq!(snaps[0].name, "sshd.service");
-        assert_eq!(snaps[0].active_state, "active");
+        let views = calls::list_views(&client).await.unwrap();
+        assert_eq!(views.len(), 1);
+        let ir: crate::ir::UnitIR = serde_json::from_slice(&views[0].ir_json).unwrap();
+        assert_eq!(ir.id, "sshd.service");
+        assert_eq!(views[0].status.as_ref().unwrap().active_state, "active");
 
         // The fixed-action convenience method funnels into `manager.enqueue`.
         let started = client.start(&["sshd.service"]).await.unwrap();

@@ -5,6 +5,7 @@ use std::sync::Arc;
 use zbus::interface;
 
 use super::BridgeContext;
+use sysa::unit::projection::UnitData;
 
 pub struct DeviceObject {
     pub ctx: Arc<BridgeContext>,
@@ -12,7 +13,7 @@ pub struct DeviceObject {
 }
 
 impl DeviceObject {
-    fn snapshot(&self) -> sysa::proto::UnitSnapshot {
+    fn unit(&self) -> UnitData {
         self.ctx
             .mirror
             .read()
@@ -26,12 +27,11 @@ impl DeviceObject {
 impl DeviceObject {
     #[zbus(property, name = "SysFSPath")]
     fn sys_fs_path(&self) -> String {
-        let snapshot = self.snapshot();
-        snapshot
-            .extensions
+        let unit = self.unit();
+        unit.extensions()
             .get("sysfs_path")
             .filter(|path| !path.is_empty())
             .cloned()
-            .unwrap_or(snapshot.device_sysfs_path)
+            .unwrap_or_else(|| unit.device_sysfs_path())
     }
 }

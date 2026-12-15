@@ -26,7 +26,9 @@ message Envelope {
     bytes payload = 5;
 }
 
-// Runtime state snapshot returned by a "status" call.
+// Runtime state of a unit.  Carries only runtime-observed data; all
+// configuration (description, dependencies, directives, unit-file state)
+// lives in the unit's `UnitIR`.
 message UnitStatus {
     // Unit name.
     string unit_name = 1;
@@ -41,6 +43,31 @@ message UnitStatus {
     // Worker-specific key-value extensions for properties that don't fit
     // the common schema (e.g. "exec_main_code", "n_accepted").
     map<string, string> extensions = 6;
+    // Unit load state: "loaded" / "not-found".
+    string load_state = 7;
+    // True when the unit was created at runtime with no on-disk file.
+    bool transient = 8;
+    // Active-enter timestamp (µs since Unix epoch; 0 = never).
+    uint64 active_enter_timestamp = 9;
+    // Inactive-enter timestamp (µs since Unix epoch; 0 = never).
+    uint64 inactive_enter_timestamp = 10;
+    // PIDs wrapped by a scope unit (PIDs=), or otherwise owned by the unit.
+    repeated uint32 pids = 11;
+    // Controller of a scope unit (D-Bus name or "pid:<n>"; empty when none).
+    string controller = 12;
+    // ID of the running job for this unit (0 = none).
+    uint64 running_job_id = 13;
+    // Units that hold a reference to this one (systemd `Refs=`).
+    repeated string refs = 14;
+    // Runtime unit markers (systemd `Markers`): "needs-start",
+    // "needs-reload", "needs-restart" or "needs-stop".
+    repeated string markers = 15;
+    // Latest cgroup metrics snapshot for this unit (System R).
+    UnitCgroupMetrics metrics = 16;
+    // Next elapse reported by a timer worker (µs since epoch; 0 = none).
+    uint64 timer_next_elapse = 17;
+    // Last trigger reported by a timer worker (µs since epoch; 0 = never).
+    uint64 timer_last_trigger = 18;
 }
 
 // --- Staging area administration (root / systema-uid only) ---

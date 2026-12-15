@@ -78,15 +78,15 @@ impl FallbackProperties {
             .mirror
             .read()
             .get(&canonical)
-            .map(|snapshot| snapshot.load_state == "loaded")
+            .map(|unit| unit.load_state() == "loaded")
             .unwrap_or(false);
         if loaded {
             super::ensure_unit_object(&self.ctx, &canonical).await;
             return Ok(canonical);
         }
-        match systema_sysw_common::calls::load_unit_snapshot(&self.ctx.client, &canonical).await {
-            Ok((load, snapshot)) => {
-                self.ctx.mirror.write().upsert(snapshot);
+        match systema_sysw_common::calls::load_unit_view(&self.ctx.client, &canonical).await {
+            Ok((load, view)) => {
+                self.ctx.mirror.write().upsert(view);
                 super::ensure_unit_object(&self.ctx, &load.name).await;
                 Ok(load.name)
             }
@@ -122,7 +122,7 @@ impl Properties {
             .mirror
             .read()
             .get(&self.unit_name)
-            .map(|s| s.kind.clone())
+            .map(|unit| unit.kind().to_string())
             .unwrap_or_default()
     }
 

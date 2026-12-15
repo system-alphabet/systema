@@ -19,7 +19,7 @@ use uuid::Uuid;
 
 use sysa::ir::UnitIR;
 
-use sysa::unit::types::{SliceSection, SuccessAction, UnitFile, UnitKind};
+use sysa::unit::types::{SliceSection, UnitFile, UnitKind};
 
 /// systemd's root slice unit name (`-.slice`).
 ///
@@ -761,7 +761,8 @@ impl AllocatorState {
             .filter(|ir| ir.alias_of.is_none() && !ir.is_template())
         {
             if !self.units.contains_key(&ir.id) {
-                new_units.push(unit_file_from_ir(ir)?);
+                let uf = sysa::unit::projection::unit_file_from_ir(ir)?;
+                new_units.push((uf.name.clone(), uf));
             }
         }
 
@@ -774,7 +775,7 @@ impl AllocatorState {
             .filter(|ir| ir.alias_of.is_none() && !ir.is_template())
         {
             if let Some(existing) = self.units.get_mut(&ir.id) {
-                apply_ir_patch(ir, existing);
+                sysa::unit::projection::apply_ir_patch(ir, existing);
                 updated += 1;
             }
         }
@@ -1120,136 +1121,6 @@ fn rewrite_alias_refs(names: &mut HashSet<String>, aliases: &HashMap<String, Str
         );
     }
     *names = rewritten;
-}
-
-/// Apply a partial [`UnitIR`] update onto an existing [`UnitFile`].
-///
-/// Only entries actually provided by the IR (`Some` fields) are overwritten;
-/// everything else keeps its current value.  This is the merge semantics of
-/// `commit_staging` for units that already exist in the runtime cache.
-fn apply_ir_patch(ir: &UnitIR, uf: &mut UnitFile) {
-    if let Some(kind) = &ir.unit_type {
-        uf.kind = unit_kind_from_type(kind);
-    }
-    if let Some(description) = &ir.description {
-        uf.unit.description.clone_from(description);
-    }
-    // The Finder reports where the unit file lives and which drop-ins it
-    // applied; the snapshot exposes both as FragmentPath/DropInPaths.
-    if let Some(path) = &ir.source_path {
-        uf.source_path = Some(path.clone());
-    }
-    if let Some(paths) = &ir.drop_in_paths {
-        uf.drop_in_paths.clone_from(paths);
-    }
-    if let Some(slice) = &ir.slice {
-        uf.unit.slice.clone_from(slice);
-    }
-    // A pinned owner is an explicit Finder decision; an omitted field means
-    // "no opinion", so an existing pin is kept rather than cleared.
-    if let Some(owner) = &ir.owner {
-        uf.owner = Some(owner.clone());
-    }
-
-    // Map dependency fields when the whole dependency set is provided.
-    if let Some(deps) = &ir.dependencies {
-        uf.unit.after.clone_from(&deps.after);
-        uf.unit.before.clone_from(&deps.before);
-        uf.unit.requires.clone_from(&deps.requires);
-        uf.unit.wants.clone_from(&deps.wants);
-        uf.unit.conflicts.clone_from(&deps.conflicts);
-        uf.unit.binds_to.clone_from(&deps.binds_to);
-        uf.unit.requisite.clone_from(&deps.requisite);
-        uf.unit.part_of.clone_from(&deps.part_of);
-        uf.unit.upholds.clone_from(&deps.upholds);
-        uf.unit.on_success.clone_from(&deps.on_success);
-        uf.unit.on_failure.clone_from(&deps.on_failure);
-        uf.unit
-            .propagates_reload_to
-            .clone_from(&deps.propagates_reload_to);
-        uf.unit.success_action = SuccessAction::from(deps.success_action.as_str());
-        uf.unit.default_dependencies = deps.default_dependencies;
-    }
-
-    if let Some(wanted) = &ir.wanted_by {
-        uf.install.wanted_by = wanted.iter().cloned().collect();
-    }
-    if let Some(required) = &ir.required_by {
-        uf.install.required_by = required.iter().cloned().collect();
-    }
-    // Enablement is the Finder's verdict on the unit search paths; System A
-    // records it and never re-derives it from `[Install]`.
-    if let Some(enabled) = ir.enabled {
-        uf.enabled = enabled;
-    }
-    // The Finder also reports the full `systemctl is-enabled` state; only it
-    // can see which search-path directory holds an enablement link.
-    if let Some(state) = &ir.unit_file_state {
-        uf.file_state = Some(state.clone());
-    }
-    if !ir.aliases.is_empty() {
-        uf.install.alias.clear();
-        uf.install.alias.extend(ir.aliases.iter().cloned());
-    }
-
-    // Conditions/asserts are parsed by the Finder and must reach the
-    // scheduler, which evaluates them right before a start job runs.
-    if let Some(conditions) = &ir.conditions {
-        uf.unit.conditions.clone_from(conditions);
-    }
-    if let Some(asserts) = &ir.asserts {
-        uf.unit.asserts.clone_from(asserts);
-    }
-
-    // The unit's own section travels as flattened systemd directives.  Apply
-    // them to the typed model the loader and the D-Bus layer consume; only the
-    // directives present in the map are touched, so a partial commit patches
-    // exactly what it carries.
-    if let Some(config) = &ir.config {
-        sysa::unit::config_map::apply_config_map(uf, config);
-    }
-}
-
-/// Convert a [`UnitIR`] into a brand-new internal [`UnitFile`] for units
-/// that do not exist in the runtime cache yet.
-///
-/// This is the reverse of the conversion in `sysa::unit::config_map`.
-/// Because every IR entry except `id` is optional, creating a unit requires
-/// `unit_type` to be present; a missing required field is reported as an
-/// error so the worker that submitted the IR receives the failure.
-fn unit_file_from_ir(ir: &UnitIR) -> Result<(String, UnitFile), String> {
-    let unit_type = ir.unit_type.as_ref().ok_or_else(|| {
-        sysa::l10n::fmt(
-            sysa::l10n::t_("cannot create new unit \"{id}\": missing required field \"unit_type\""),
-            &[("id", &(ir.id).to_string())],
-        )
-    })?;
-    let mut uf = UnitFile::new(&ir.id);
-    uf.kind = unit_kind_from_type(unit_type);
-    // systemd defaults for units that don't specify StartLimit* explicitly.
-    uf.unit.start_limit_interval_sec = 10;
-    uf.unit.start_limit_burst = 5;
-    apply_ir_patch(ir, &mut uf);
-    Ok((uf.name.clone(), uf))
-}
-
-fn unit_kind_from_type(ty: &sysa::ir::UnitType) -> UnitKind {
-    use sysa::ir::UnitType;
-    match ty {
-        UnitType::Service => UnitKind::Service,
-        UnitType::Target => UnitKind::Target,
-        UnitType::Mount => UnitKind::Mount,
-        UnitType::Automount => UnitKind::Automount,
-        UnitType::Timer => UnitKind::Timer,
-        UnitType::Socket => UnitKind::Socket,
-        UnitType::Slice => UnitKind::Slice,
-        UnitType::Scope => UnitKind::Scope,
-        UnitType::Swap => UnitKind::Swap,
-        UnitType::Path => UnitKind::Path,
-        UnitType::Device => UnitKind::Device,
-        UnitType::Power => UnitKind::Power,
-        UnitType::Other(s) => UnitKind::Unknown(s.clone()),
-    }
 }
 
 // --------------------------------------------------------------------------

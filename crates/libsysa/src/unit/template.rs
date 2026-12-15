@@ -155,6 +155,7 @@ mod tests {
             id: "getty@.service".to_string(),
             unit_type: Some(crate::ir::UnitType::Service),
             description: Some("Getty on %I".to_string()),
+            documentation: Vec::new(),
             source_format: Some("systemd".to_string()),
             source_path: None,
             drop_in_paths: None,

@@ -43,6 +43,10 @@ impl UnitStatus {
     }
 
     /// Convert into a protobuf `UnitStatus` message.
+    ///
+    /// The extended runtime fields (load state, pids, metrics, ...) are
+    /// populated by System A's control plane and stay at their defaults for
+    /// worker-reported status.
     pub fn into_proto(self) -> crate::proto::UnitStatus {
         crate::proto::UnitStatus {
             unit_name: self.unit_name,
@@ -51,6 +55,7 @@ impl UnitStatus {
             main_pid: self.main_pid,
             invocation_id: self.invocation_id,
             extensions: self.extensions,
+            ..Default::default()
         }
     }
 

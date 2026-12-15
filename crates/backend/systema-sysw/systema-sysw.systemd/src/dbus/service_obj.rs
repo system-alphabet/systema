@@ -5,6 +5,7 @@ use std::sync::Arc;
 use zbus::interface;
 
 use super::BridgeContext;
+use sysa::unit::projection::UnitData;
 
 pub struct ServiceObject {
     pub ctx: Arc<BridgeContext>,
@@ -15,7 +16,7 @@ pub struct ServiceObject {
 impl ServiceObject {
     #[zbus(property)]
     fn r#type(&self) -> String {
-        let t = self.snapshot().service_type;
+        let t = self.unit().service_type();
         if t.is_empty() {
             "simple".to_string()
         } else {
@@ -25,22 +26,22 @@ impl ServiceObject {
 
     #[zbus(property)]
     fn main_pid(&self) -> u32 {
-        self.snapshot().main_pid
+        self.unit().main_pid()
     }
 
     #[zbus(property)]
     fn control_pid(&self) -> u32 {
-        self.snapshot().main_pid
+        self.unit().main_pid()
     }
 
     #[zbus(property)]
     fn bus_name(&self) -> String {
-        self.snapshot().bus_name
+        self.unit().bus_name()
     }
 
     #[zbus(property)]
     fn exec_main_pid(&self) -> u32 {
-        self.snapshot().main_pid
+        self.unit().main_pid()
     }
 
     #[zbus(property)]
@@ -58,7 +59,7 @@ impl ServiceObject {
 
     #[zbus(property)]
     fn restart(&self) -> String {
-        let r = self.snapshot().restart;
+        let r = self.unit().restart();
         if r.is_empty() {
             "no".to_string()
         } else {
@@ -68,12 +69,12 @@ impl ServiceObject {
 
     #[zbus(property)]
     fn restart_u_sec(&self) -> u64 {
-        self.snapshot().restart_sec as u64 * 1_000_000
+        self.unit().restart_sec() * 1_000_000
     }
 
     #[zbus(property)]
     fn notify_access(&self) -> String {
-        let n = self.snapshot().notify_access;
+        let n = self.unit().notify_access();
         if n.is_empty() {
             "none".to_string()
         } else {
@@ -103,7 +104,7 @@ impl ServiceObject {
 }
 
 impl ServiceObject {
-    fn snapshot(&self) -> sysa::proto::UnitSnapshot {
+    fn unit(&self) -> UnitData {
         self.ctx
             .mirror
             .read()
@@ -113,8 +114,8 @@ impl ServiceObject {
     }
 
     fn last_exit_code(&self) -> Option<i32> {
-        self.snapshot()
-            .extensions
+        self.unit()
+            .extensions()
             .get("last_exit_code")
             .and_then(|code| code.parse::<i32>().ok())
     }

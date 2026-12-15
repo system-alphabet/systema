@@ -12,5 +12,6 @@
 //! Finder's job.
 
 pub mod config_map;
+pub mod projection;
 pub mod template;
 pub mod types;

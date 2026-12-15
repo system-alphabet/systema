@@ -32,8 +32,8 @@ pub enum ControlEventKind {
 
 | `ControlEventKind` | 信封方法 | `envelope.payload` |
 | --- | --- | --- |
-| `UnitChanged` | `unit.changed` | `UnitSnapshot`：配置或活动状态变化 |
-| `UnitNew` | `unit.new` | `UnitSnapshot`：单元载入内存 |
+| `UnitChanged` | `unit.changed` | `UnitView`：配置或活动状态变化 |
+| `UnitNew` | `unit.new` | `UnitView`：单元载入内存 |
 | `UnitRemoved` | `unit.removed` | `UnitRemovedEvent`：单元卸载 |
 | `UnitMetrics` | `unit.metrics` | `UnitCgroupMetrics`：cgroup 指标 |
 | `JobNew` | `job.new` | `JobEvent`：新 job 入队 |

@@ -14,11 +14,11 @@ mod events;
 mod ipc;
 mod reload_task;
 mod scheduler;
-mod snapshot;
 mod state;
 mod system_states;
 mod unit;
 mod unitstate;
+mod views;
 
 use anyhow::Result;
 use clap::Parser;

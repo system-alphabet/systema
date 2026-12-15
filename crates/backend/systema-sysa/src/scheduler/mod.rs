@@ -4868,6 +4868,7 @@ mod tests {
             id: id.to_string(),
             unit_type: Some(UnitType::Slice),
             description: None,
+            documentation: Vec::new(),
             source_format: Some("dynamic".to_string()),
             source_path: None,
             drop_in_paths: None,

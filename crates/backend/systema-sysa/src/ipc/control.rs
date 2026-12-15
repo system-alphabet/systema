@@ -35,20 +35,21 @@ use sysa::proto::{
     GetJobRequest, GetJobResult, GetUnitByInvocationRequest, GetUnitByPidRequest,
     GetUnitByPidResult, JobOrderRequest, JobOrderResult, KillUnitRequest, ListUnitsRequest,
     ListUnitsResult, LoadUnitRequest, LoadUnitResult, ManagerHelloRequest, ManagerHelloResult,
-    ManagerValue, RefUnitRequest, RefUnitResult, RegisterPowerUnitsRequest,
-    RegisterPowerUnitsResult, ResetFailedUnitRequest, SetUnitMarkersRequest, SetUnitMarkersResult,
-    SetUnitPropertiesRequest, SimpleManagerResult, StartUnitsRequest, StartUnitsResult,
-    StopUnitsRequest, StopUnitsResult, TransientProperty, TransientUnitRequest, UnitInfo,
-    UnitSnapshotRequest, UnitStartResult, UnitStateEntry, UnitStateEof, UnitStateListRequest,
+    ManagerValue, QueryUnitsRequest, QueryUnitsResult, RefUnitRequest, RefUnitResult,
+    RegisterPowerUnitsRequest, RegisterPowerUnitsResult, ResetFailedUnitRequest,
+    SetUnitMarkersRequest, SetUnitMarkersResult, SetUnitPropertiesRequest, SimpleManagerResult,
+    StartUnitsRequest, StartUnitsResult, StopUnitsRequest, StopUnitsResult, TransientProperty,
+    TransientUnitRequest, UnitInfo, UnitStartResult, UnitStateEntry, UnitStateEof,
+    UnitStateListRequest, UnitViewRequest,
 };
 
 use crate::scheduler::job_type::JobType;
-use crate::snapshot;
 use crate::state::{
     next_request_id, next_task_id, normalize_unit_markers, AllocatorHandle, AllocatorState,
     DesiredState, JobKind, JobMode, JobResultKind, UNIT_MARKER_NEEDS_RELOAD,
     UNIT_MARKER_NEEDS_RESTART, UNIT_MARKER_NEEDS_START, UNIT_MARKER_NEEDS_STOP,
 };
+use crate::views;
 use sysa::unit::types::{
     ExecCommand, PathSection, ResourceControl, ServiceSection, ServiceType, TimerSection, UnitFile,
     UnitKind,
@@ -594,8 +595,9 @@ async fn dispatch(allocator: &AllocatorHandle, env: Envelope) -> Result<Option<E
         "manager.unref_unit" => manager_ref_unit(allocator, env, false).await?,
         "manager.abandon_scope" => manager_abandon_scope(allocator, env).await?,
         "manager.kill_unit" => manager_kill_unit(allocator, env).await?,
-        "manager.unit_snapshot" => manager_unit_snapshot(allocator, env).await?,
-        "manager.list_snapshots" => manager_list_snapshots(allocator).await?,
+        "manager.unit_view" => manager_unit_view(allocator, env).await?,
+        "manager.list_views" => manager_list_views(allocator).await?,
+        "manager.query_units" => manager_query_units(allocator, env).await?,
         "manager.list_jobs" => manager_list_jobs(allocator).await?,
         "manager.get_job" => manager_get_job(allocator, env).await?,
         "manager.get_job_after" => {
@@ -1196,34 +1198,60 @@ async fn manager_abandon_scope(allocator: &AllocatorHandle, env: Envelope) -> Re
     ok_result("manager.abandon_scope.result")
 }
 
-/// `manager.unit_snapshot` — fetch one unit's full snapshot.
-async fn manager_unit_snapshot(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
-    let req = UnitSnapshotRequest::decode(env.payload.as_slice())
-        .context(sysa::l10n::t_("bad manager.unit_snapshot"))?;
-    let snap = snapshot::unit_snapshot(&allocator.read(), &req.name);
+/// `manager.unit_view` — fetch one unit's configuration IR plus runtime status.
+async fn manager_unit_view(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
+    let req = UnitViewRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.unit_view"))?;
+    let view = views::unit_view(&allocator.read(), &req.name);
     make_envelope(
         next_request_id(),
         "system-a",
         "",
-        "manager.unit_snapshot.result",
-        sysa::proto::UnitSnapshotResult {
+        "manager.unit_view.result",
+        sysa::proto::UnitViewResult {
             success: true,
             message: String::new(),
-            unit: Some(snap),
+            unit: Some(view),
         },
     )
 }
 
-/// `manager.list_snapshots` — fetch every loaded unit's snapshot (used by a
-/// bridge to prime its local mirror on connect).
-async fn manager_list_snapshots(allocator: &AllocatorHandle) -> Result<Envelope> {
-    let units = snapshot::list_snapshots(&allocator.read());
+/// `manager.list_views` — fetch every loaded unit's view (used by a bridge to
+/// prime its local mirror on connect).
+async fn manager_list_views(allocator: &AllocatorHandle) -> Result<Envelope> {
+    let units = views::list_views(&allocator.read());
     make_envelope(
         next_request_id(),
         "system-a",
         "",
-        "manager.list_snapshots.result",
-        sysa::proto::ListSnapshotsResult {
+        "manager.list_views.result",
+        sysa::proto::ListViewsResult {
+            success: true,
+            message: String::new(),
+            units,
+        },
+    )
+}
+
+/// `manager.query_units` — filtered views of loaded units.
+async fn manager_query_units(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
+    let req = QueryUnitsRequest::decode(env.payload.as_slice())
+        .context(sysa::l10n::t_("bad manager.query_units"))?;
+    let query = req.query.unwrap_or_default();
+    let units = views::query_units(&allocator.read(), &query).map_err(|error| {
+        let detail = error.to_string();
+        anyhow::anyhow!(sysa::l10n::fmt(
+            sysa::l10n::t_("Invalid regex '{pattern}': {error}"),
+            &[("pattern", error.pattern()), ("error", &detail)],
+        ))
+    })?;
+    info!("manager.query_units returning {} unit(s)", units.len());
+    make_envelope(
+        next_request_id(),
+        "system-a",
+        "",
+        "manager.query_units.result",
+        QueryUnitsResult {
             success: true,
             message: String::new(),
             units,
@@ -1275,7 +1303,7 @@ async fn manager_cancel_job(allocator: &AllocatorHandle, env: Envelope) -> Resul
 
 /// `manager.list_jobs` — list the allocator's live jobs.
 async fn manager_list_jobs(allocator: &AllocatorHandle) -> Result<Envelope> {
-    let result = snapshot::list_jobs_result(&allocator.read());
+    let result = views::list_jobs_result(&allocator.read());
     make_envelope(
         next_request_id(),
         "system-a",
@@ -1289,7 +1317,7 @@ async fn manager_list_jobs(allocator: &AllocatorHandle) -> Result<Envelope> {
 async fn manager_get_job(allocator: &AllocatorHandle, env: Envelope) -> Result<Envelope> {
     let req = GetJobRequest::decode(env.payload.as_slice())
         .context(sysa::l10n::t_("bad manager.get_job"))?;
-    let job = snapshot::get_job(&allocator.read(), req.job_id);
+    let job = views::get_job(&allocator.read(), req.job_id);
     let result = match job {
         Some(job) => GetJobResult {
             success: true,
@@ -1322,9 +1350,9 @@ async fn manager_job_order(
         .with_context(|| sysa::l10n::fmt(sysa::l10n::t_("bad {method}"), &[("method", method)]))?;
     let state = allocator.read();
     let jobs = if after {
-        snapshot::jobs_after(&state, req.job_id)
+        views::jobs_after(&state, req.job_id)
     } else {
-        snapshot::jobs_before(&state, req.job_id)
+        views::jobs_before(&state, req.job_id)
     };
     drop(state);
     let result = match jobs {

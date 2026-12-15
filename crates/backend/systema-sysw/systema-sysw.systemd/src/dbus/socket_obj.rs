@@ -5,6 +5,7 @@ use std::sync::Arc;
 use zbus::interface;
 
 use super::BridgeContext;
+use sysa::unit::projection::UnitData;
 
 pub struct SocketObject {
     pub ctx: Arc<BridgeContext>,
@@ -15,7 +16,7 @@ pub struct SocketObject {
 impl SocketObject {
     #[zbus(property)]
     fn result(&self) -> String {
-        match self.snapshot().extensions.get("last_exit_code") {
+        match self.unit().extensions().get("last_exit_code") {
             Some(code) if code != "0" => "exit-code".to_string(),
             _ => "success".to_string(),
         }
@@ -40,16 +41,12 @@ impl SocketObject {
     /// reads this with a fatally-checked `Properties.Get`.
     #[zbus(property)]
     fn listen(&self) -> Vec<(String, String)> {
-        self.snapshot()
-            .socket_listen
-            .into_iter()
-            .map(|listen| (listen.kind, listen.address))
-            .collect()
+        self.unit().socket_listen()
     }
 
     #[zbus(property)]
     fn control_pid(&self) -> u32 {
-        self.snapshot().main_pid
+        self.unit().main_pid()
     }
 
     #[zbus(property)]
@@ -79,7 +76,7 @@ impl SocketObject {
 }
 
 impl SocketObject {
-    fn snapshot(&self) -> sysa::proto::UnitSnapshot {
+    fn unit(&self) -> UnitData {
         self.ctx
             .mirror
             .read()

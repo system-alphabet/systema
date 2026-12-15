@@ -203,7 +203,7 @@ dependency. It owns `org.freedesktop.systemd1` on the system bus and serves:
   `Scope`.
 
 It keeps an in-memory mirror of System A's unit state, primed through
-`manager.unit_snapshot` / `manager.list_snapshots`.
+`manager.unit_view` / `manager.list_views`.
 
 `systema-syss` uses D-Bus only as a *client* (waiting for a `BusName=` to become owned
 for `Type=dbus`).
